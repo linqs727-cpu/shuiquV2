@@ -1,4 +1,5 @@
-const LEVELS: Level[] = require('./levels');
+const { registerLevels } = require('./level-config');
+const LEVELS: Level[] = registerLevels(require('./levels'), require('./level-pack'));
 const { rotateMask, validRole } = require('./catalog');
 const LEVEL = LEVELS[0];
 
@@ -10,6 +11,8 @@ type Level = {
   id: number; n: number; shape: string[]; source: Source; sources?: Source[];
   blocks: [number, number, string][]; pre: number; walkOrder: string; breadth?: boolean;
   bonusRow?: number; zones?: Zone[]; challengeType: string;
+  materialQueue?: number[]; initialPipes?: (Pipe & { row: number; col: number })[];
+  timeLimitSeconds?: number;
 };
 type Terrain = Record<string, string | undefined>;
 type Pipe = { mask: number; source: string };
@@ -117,13 +120,18 @@ function solution(level:Level,terrain:Terrain) {
 function freshRound(now:number,index=0,saved:Save={},role=0){
   const level=LEVELS[index],bag=saved.bag?[...saved.bag]:[null,null,null,null];
   const assisted=index>=5&&(saved.failStreak||0)>=3;
-  const terrain=levelTerrain(level,assisted),sol=solution(level,terrain);
+  const terrain=levelTerrain(level,assisted),sol=level.materialQueue?null:solution(level,terrain);
   const pipes:Record<string,Pipe>={};
-  for(const cell of sol.order.slice(0,level.pre))pipes[cell]={mask:sol.nodes.get(cell)!,source:'pre'};
-  const route=sol.order.slice(level.pre),queue=route.map(cell=>sol.nodes.get(cell)!);
+  if(sol){
+    for(const cell of sol.order.slice(0,level.pre))pipes[cell]={mask:sol.nodes.get(cell)!,source:'pre'};
+  }else{
+    for(const {row,col,mask,source} of level.initialPipes!)pipes[key(row,col)]={mask,source};
+  }
+  const route=sol?sol.order.slice(level.pre):[];
+  const queue=sol?route.map(cell=>sol.nodes.get(cell)!):[...level.materialQueue!];
   const [firstKey,target]=route;
   let wrenchLesson=null,roleLesson=null;
-  if(!saved.rewards?.includes(level.id)&&firstKey&&target){
+  if(sol&&!saved.rewards?.includes(level.id)&&firstKey&&target){
     if(level.id===5&&bag.includes('rotate')&&queue[0]===10&&queue[1]===10&&rotateMask(5)===10){
       queue[1]=5;wrenchLesson={phase:'first',firstKey,target,wrong:5,expected:10};
     }
@@ -141,10 +149,12 @@ function freshRound(now:number,index=0,saved:Save={},role=0){
       roleLesson={id:'market',phase:'stash',firstKey,secondKey:target,needed,later};
     }
   }
-  queue.push(...sol.rockExtras.map(ex=>ex.mask));
-  const pool=index===0?BASIC_MASKS:MASKS,random=rng(1703+index);
-  for(let i=0;i<120;i++)queue.push(pool[Math.floor(random()*pool.length)]);
-  const total=landCount(level,terrain),base=Math.round(55+total*2+(index===0?15:index===1?10:0));
+  if(sol){
+    queue.push(...sol.rockExtras.map(ex=>ex.mask));
+    const pool=index===0?BASIC_MASKS:MASKS,random=rng(1703+index);
+    for(let i=0;i<120;i++)queue.push(pool[Math.floor(random()*pool.length)]);
+  }
+  const total=landCount(level,terrain),base=level.timeLimitSeconds??Math.round(55+total*2+(index===0?15:index===1?10:0));
   return {
     level,index,role:validRole(level,role),terrain,queue,pipes,total,base,remaining:base,elapsed:0,bag,
     wrenchLesson,roleLesson,assisted,revives:0,reviveAdded:0,repair:null,awaitingRevive:false,

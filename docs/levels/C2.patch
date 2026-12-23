@@ -1,0 +1,1050 @@
+diff --git a/tools/level-editor/bundle.cjs b/tools/level-editor/bundle.cjs
+index 21769ea..c6b1e2d 100644
+--- a/tools/level-editor/bundle.cjs
++++ b/tools/level-editor/bundle.cjs
+@@ -8,7 +8,7 @@ const native = [
+   'game/shared/level-pack.js', 'game/shared/rules.js', 'game/shared/progress.js',
+   'game/scenes/session.js', 'game/scenes/campaign.js', 'game/scenes/tools.js',
+ ];
+-const editor = ['model.js', 'engine.js'].map(name => 'tools/level-editor/' + name);
++const editor = ['model.js', 'engine.js', 'generator.js', 'story.js'].map(name => 'tools/level-editor/' + name);
+ 
+ function sourceBundle() {
+   const hash = createHash('sha256');
+diff --git a/tools/level-editor/model.js b/tools/level-editor/model.js
+index c3f4d06..bb6b879 100644
+--- a/tools/level-editor/model.js
++++ b/tools/level-editor/model.js
+@@ -51,6 +51,9 @@ function validateExtension(base, extension) {
+   }
+   requireValue(Array.isArray(extension.zones) && extension.zones.length <= 12, '最多 12 个扩展分区');
+   requireValue(Array.isArray(extension.dialogues) && extension.dialogues.length <= 40, '最多 40 条对话');
++  if (base.challengeType === 'zones' && extension.requiresExtendedZoneScoring) {
++    requireValue(extension.zones.length > 0, '扩展区域挑战需要有效分区');
++  }
+   const terrain = rules.levelTerrain(base);
+   const zoneIds = new Set();
+   const allCells = new Set();
+diff --git a/tools/level-editor/index.html b/tools/level-editor/index.html
+index dc2189f..dfc208c 100644
+--- a/tools/level-editor/index.html
++++ b/tools/level-editor/index.html
+@@ -6,6 +6,7 @@
+   <title>水渠大作战 · 关卡编辑器</title>
+   <link rel="stylesheet" href="/editor.css">
+   <script defer src="/core.js"></script>
++  <script defer src="/advanced.js"></script>
+   <script defer src="/editor.js"></script>
+ </head>
+ <body>
+@@ -16,6 +17,7 @@
+       <label class="button" for="import">导入 JSON / ZIP</label><input type="file" id="import" accept=".json,.zip" hidden>
+       <button id="seed-batch">载入第 21–50 关</button>
+       <button id="backup">导出草稿库</button>
++      <button id="generate">模板生成</button>
+     </div>
+   </header>
+   <main>
+@@ -104,6 +106,9 @@
+       <button id="trial-proof">验证本局操作</button>
+     </div>
+     <p id="trial-result" aria-live="polite"></p>
++    <details id="trial-events" hidden><summary>对话触发记录</summary><ol id="trial-log"></ol>
++      <div id="trial-simulate" class="controls"></div>
++    </details>
+   </dialog>
+ </body>
+ </html>
+diff --git a/tools/level-editor/editor.css b/tools/level-editor/editor.css
+index 7f775f0..255035f 100644
+--- a/tools/level-editor/editor.css
++++ b/tools/level-editor/editor.css
+@@ -96,3 +96,8 @@ dialog::backdrop { background: #203b30a8; }
+ #trial { width: 700px; }
+ #trial .controls { margin-top: 10px; }
+ .trial-message { border: 1px solid #abc0ac; background: #edf4e8; padding: 8px; margin-top: 7px; border-radius: 6px; }
++.trial-message p { margin: 5px 0; }
++.advanced-list { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 4px; }
++.advanced-list li { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; padding: 4px; border-bottom: 1px solid var(--line); font-size: 12px; }
++.advanced-list strong { flex: 1; }
++#trial-log { max-height: 105px; overflow: auto; font-size: 12px; }
+diff --git a/tools/level-editor/editor.js b/tools/level-editor/editor.js
+index c4e8e42..ec0724e 100644
+--- a/tools/level-editor/editor.js
++++ b/tools/level-editor/editor.js
+@@ -57,6 +57,7 @@
+   function commit(entry) {
+     if (!writable()) return;
+     const old = drafts.get(selected);
++    advanced?.sync(entry);
+     if (model.signature(old) === model.signature(entry)) return;
+     history[selected] = [...(history[selected] || []), old].slice(-16);
+     redo[selected] = [];
+@@ -512,7 +513,8 @@
+     delete checks[id];
+     renderStatus();
+     model.validate(entry);
+-    const base = model.baseCandidate(entry, true).base;
++    const internal = entry.base.challengeType === 'zones' && entry.extension?.requiresExtendedZoneScoring;
++    const base = internal ? advanced.trialBase(entry) : model.baseCandidate(entry, true).base;
+     output.textContent = '正在运行真实规则验证…';
+     let result;
+     if (actions) result = engine.replay(bundle.scope(), base, actions);
+@@ -530,6 +532,11 @@
+       output.textContent = result ? '当前路线未达到通关标准。' : '结构通过，有限搜索未取得证明 · unknown';
+       return;
+     }
++    if (internal) {
++      save();
++      output.textContent = 'V3 结构与基础真实回放通过。扩展分区计分在内部试玩显示，当前无法导出兼容候选。';
++      return;
++    }
+     const hash = await digest(entry);
+     if (model.signature(drafts.get(id)) !== identity) return;
+     checks[id] = { proof: { hash, ruleVersion: bundle.ruleVersion, result } };
+@@ -629,8 +636,10 @@
+     $('trial-lesson').hidden = live.overlay !== 'lesson';
+     $('trial-state').textContent = Math.ceil(r.remaining) + ' 秒 · 剩余弃件 ' + r.discards + ' · ' +
+       (live.speech || '点选田格开始');
++    const extra = advanced?.trialResult(trial) || '';
+     $('trial-result').textContent = r.result ? (r.result.passed ? '通过' : '失败') + ' · ' +
+       Math.round(r.result.rate * 100) + '% 灌溉 · ' + r.result.stars + ' 星 · ' + r.result.points + ' 分' : '';
++    if (extra) $('trial-result').textContent += ' · ' + extra;
+     $('trial-proof').disabled = !(r.result && trial.verified && trial.entry.base.id >= 21 && trial.actions.at(-1)?.op === 'flow');
+     if (board) {
+       renderBoard($('trial-board'), r.level, r);
+@@ -654,7 +663,13 @@
+   $('redo').onclick = safe(() => reverse('redo'));
+   $('save').onclick = safe(() => { save(); notice('当前草稿已保存到此浏览器。'); });
+   $('backup').onclick = () => download([...drafts.values()].map(entry => entry.extension ? model.full(entry) : entry.base), 'canal-drafts.json');
+-  $('export-base').onclick = safe(() => download(model.baseCandidate(state(), false).base, 'level_' + selected + '.json'));
++  $('export-base').onclick = safe(async () => {
++    const { base, exclusions } = model.baseCandidate(state(), true);
++    if (exclusions.length && !await show('仅基础数据兼容导出', [
++      element('p', '基础 JSON 将排除 ' + exclusions.join('、') + '。完整扩展继续保存在草稿。'),
++    ], [['确认仅基础数据', true], ['取消', null]])) return;
++    download(base, 'level_' + base.id + '.json');
++  });
+   $('export-full').onclick = safe(() => {
+     model.validate(state());
+     download(model.full(state()), 'level_' + selected + '_v3.json');
+@@ -738,6 +753,7 @@
+   if (window.installCanalAdvanced) advanced = window.installCanalAdvanced({
+     $, bundle, rules, model, engine, state, edit, writable, render, notice, show, labeled, element,
+     button, option, safe, importValues, usedIds, nextId, renderTrial,
++    library: () => [...legacy.values(), ...drafts.values()],
+   });
+   render();
+ })().catch(error => { document.getElementById('notice').textContent = error.message; });
+diff --git a/tests/level-editor-browser.cjs b/tests/level-editor-browser.cjs
+index c49613b..fdb7642 100644
+--- a/tests/level-editor-browser.cjs
++++ b/tests/level-editor-browser.cjs
+@@ -110,6 +110,44 @@ async function main() {
+     await click('#dialog button:last-child');
+     await until(() => has('#notice', '已取消'), 'atomic cancellation');
+     assert.equal(await count('#library .level'), 51);
++    if (process.env.CANAL_CHECK_ADVANCED) {
++      await click('#generate');
++      await click('#dialog .controls button:first-child');
++      await until(() => has('#dialog p', '10 / 10'), 'batch completion');
++      assert.ok(await count('#dialog li') === 10);
++      await click('#dialog .controls button:nth-child(2)');
++      await until(() => has('#selection-title', '52'), 'generated draft imported');
++      await click('#validate');
++      await until(() => has('#verification', '3 星'), 'generated proof rechecked');
++      await click('#library [data-id="21"]');
++      await click('#advanced-controls section:first-child button:first-child');
++      await click('#dialog .controls button:first-child');
++      await until(() => has('#advanced-controls', '0 格 · 80%'), 'new region saved');
++      await evaluate(`document.getElementById('tool').value='rectangle';
++        for (const cell of ['0,0','1,1']) document.querySelector('#board [data-cell="'+cell+'"]')
++          .dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));`);
++      await click('#advanced-controls section:first-child .controls button:nth-child(2)');
++      assert.equal(await has('#advanced-controls', '4 格 · 80%'), true);
++      await click('#advanced-controls section:first-child li button:last-child');
++      await evaluate('document.querySelector("#dialog input[type=number]").value="85"');
++      await click('#dialog .controls button:first-child');
++      await until(() => has('#advanced-controls', '仅在编辑器模拟评分'), 'independent zone goal');
++      await click('#export-base');
++      await until(() => has('#notice', '不等价'), 'blocked incompatible export');
++      await evaluate(`const mode=document.querySelector('#advanced-controls section:nth-child(2) select');
++        mode.value='tutorial'; mode.dispatchEvent(new Event('change'));`);
++      await click('#advanced-controls section:nth-child(2) .controls button:first-child');
++      await until(() => has('#advanced-controls', '进入'), 'dialogue generated');
++      await click('#play');
++      await until(() => has('#trial-message', '教学暂停'), 'real session event enters tutorial pause');
++      await click('#trial-board [data-cell="1,2"]');
++      assert.equal(await count('#trial-board [data-cell="1,2"] .pipe-icon'), 0);
++      await click('#trial-message button');
++      await click('#trial-board [data-cell="1,2"]');
++      assert.equal(await count('#trial-board [data-cell="1,2"] .pipe-icon'), 1);
++      assert.ok(await count('#trial-log li') >= 1);
++      await click('#trial-close');
++    }
+     assert.deepEqual(errors, []);
+     if (process.argv[2]) {
+       const result = await send('Page.captureScreenshot', { format: 'png' });
+diff --git a/tools/level-editor/advanced.js b/tools/level-editor/advanced.js
+new file mode 100644
+index 0000000..3fd2631
+--- /dev/null
++++ b/tools/level-editor/advanced.js
+@@ -0,0 +1,456 @@
++'use strict';
++
++window.installCanalAdvanced = function install(ctx) {
++  const { $, bundle, model, rules, engine, state, edit, writable, render, notice, show, labeled,
++    element, button, option, safe, importValues, usedIds, nextId, library } = ctx;
++  const load = bundle.scope();
++  const generator = load('tools/level-editor/generator.js');
++  const story = load('tools/level-editor/story.js');
++  const advancedStorage = 'canal-level-editor-v3-generation-1';
++  let storage = { proofs: {}, storyOrigins: {} };
++  try { storage = JSON.parse(localStorage.getItem(advancedStorage) || 'null') || storage; } catch {}
++  const save = () => localStorage.setItem(advancedStorage, JSON.stringify(storage));
++  const colors = ['#2e806c', '#956c21', '#71579e', '#3c7b9b', '#a34f55', '#947538'];
++  const eventNames = {
++    enter: '进入', firstPlace: '首次铺设', firstConnect: '首次连接', placements: '累计铺设', streak: '连击',
++    undo: '撤回', invalid: '非法操作', blockedRock: '点到石块', discard: '弃件', timeLeft: '剩余秒数',
++    flow: '放水', pass: '通关', threeStar: '三星', fail: '失败', zoneFailed: '区域未达标',
++    zonePassed: '区域达标', skillUsed: '角色技能', itemUsed: '道具使用', roleUnlock: '角色解锁',
++  };
++  const speakers = { current: '当前角色', shi: '阿石', ten: '阿十', real: '阿实', market: '阿市',
++    grandma: '老奶奶', farmer: '村民', aunt: '婶婶', boy: '小孩' };
++  let activeZone = null;
++  let showColors = true;
++  let activeTrial = null;
++  let batch = null;
++  option($('layer'), 'zone', '扩展分区');
++
++  function getExtension(entry) {
++    return entry.extension ||= model.emptyExtension(entry.base);
++  }
++  function sync(entry) {
++    const ext = entry.extension;
++    if (!ext?.zones.length) {
++      if (ext) ext.requiresExtendedZoneScoring = false;
++      return;
++    }
++    if (entry.base.challengeType !== 'zones') {
++      ext.requiresExtendedZoneScoring = false;
++      return;
++    }
++    const rectangles = ext.zones.map(zone => zone.cells.length && zone.target === 80 && model.rectangular(zone));
++    ext.requiresExtendedZoneScoring = rectangles.some(rect => !rect);
++    if (ext.requiresExtendedZoneScoring) delete entry.base.zones;
++    else entry.base.zones = ext.zones.map((zone, index) => ({ name: zone.name, rect: rectangles[index] }));
++  }
++  function zoneAt(key, entry) {
++    if (!showColors) return undefined;
++    return entry?.extension?.zones.find(zone => zone.cells.includes(key));
++  }
++  function paint(entry, cells, erase) {
++    const { base } = entry;
++    const zones = getExtension(entry).zones;
++    const zone = zones.find(zone => zone.id === activeZone);
++    if (!zone) return notice('请在扩展区域中选择一个分区。', true);
++    const next = new Set(zone.cells);
++    for (const [row, col] of cells) {
++      const key = rules.key(row, col);
++      if (erase) next.delete(key);
++      else if (base.shape[row][col] !== 'f') notice('分区只选有效田格 · ' + key, true);
++      else if (zones.some(other => other.id !== zone.id && other.cells.includes(key))) notice('格子已属另一分区 · ' + key, true);
++      else next.add(key);
++    }
++    zone.cells = [...next];
++  }
++  async function editZone(index) {
++    const ext = state().extension;
++    const prior = ext?.zones[index];
++    const name = labeled('分区名', prior?.name || '分区 ' + ((ext?.zones.length || 0) + 1));
++    const color = labeled('颜色', prior?.color || colors[(ext?.zones.length || 0) % colors.length], { type: 'color' });
++    const target = labeled('目标灌溉率（%）', prior?.target || 80, { type: 'number', min: 1, max: 100 });
++    name.input.required = true;
++    const choice = await show('扩展分区', [name.label, color.label, target.label], [
++      ['保存', 'save'], ...(prior ? [['删除分区', 'delete']] : []), ['取消', null],
++    ]);
++    if (!choice) return;
++    edit(entry => {
++      const zones = getExtension(entry).zones;
++      if (choice === 'delete') {
++        zones.splice(index, 1);
++        activeZone = null;
++        if (!zones.length && entry.base.challengeType === 'zones') {
++          entry.base.challengeType = 'none';
++          entry.base.challenge = '无额外挑战';
++          delete entry.base.zones;
++        }
++      } else {
++        if (!prior && zones.length >= 12) throw new Error('最多添加 12 个分区');
++        const id = prior?.id || 'zone-' + Date.now().toString(36);
++        const zone = { id, name: name.input.value.trim(), color: color.input.value,
++          target: Number(target.input.value), cells: prior?.cells || [] };
++        if (prior) zones[index] = zone;
++        else zones.push(zone);
++        activeZone = id;
++        $('layer').value = 'zone';
++      }
++    });
++  }
++
++  async function editDialogue(index) {
++    const dialogues = state().extension?.dialogues || [];
++    const prior = dialogues[index] || { event: 'enter', speaker: 'current', text: '', style: 'bubble',
++      threshold: 1, maxShows: 1, enabled: true };
++    const event = labeled('事件', prior.event, { options: Object.entries(eventNames) });
++    const speaker = labeled('角色', prior.speaker, { options: Object.entries(speakers) });
++    const text = labeled('对话文字', prior.text, { lines: true });
++    const style = labeled('样式', prior.style, { options: [['bubble', '普通气泡'], ['tutorial', '暂停教学']] });
++    const threshold = labeled('阈值（累计次数、连击或剩余秒数）', prior.threshold, { type: 'number', min: 1, max: 299 });
++    const maxShows = labeled('每局最多出现', prior.maxShows, { type: 'number', min: 1, max: 5 });
++    const enabled = labeled('状态', String(prior.enabled), { options: [['true', '启用'], ['false', '停用']] });
++    text.input.required = true;
++    text.input.maxLength = 180;
++    const choice = await show('事件对话', [event.label, speaker.label, text.label, style.label,
++      threshold.label, maxShows.label, enabled.label], [['保存', 'save'], ['预览', 'preview'],
++      ...(prior.id ? [['删除', 'delete']] : []), ['取消', null]]);
++    if (!choice) return;
++    if (choice === 'preview') {
++      return show(speakers[speaker.input.value], [element('p', text.input.value)], [['关闭', null]]);
++    }
++    edit(entry => {
++      const records = getExtension(entry).dialogues;
++      if (choice === 'delete') records.splice(index, 1);
++      else {
++        if (!prior.id && records.length >= 40) throw new Error('最多添加 40 条对话');
++        const record = {
++          id: prior.id || 'line-' + Date.now().toString(36), event: event.input.value, speaker: speaker.input.value,
++          text: text.input.value.trim(), style: style.input.value, threshold: Number(threshold.input.value),
++          maxShows: Number(maxShows.input.value), enabled: enabled.input.value === 'true',
++        };
++        if (prior.id) records[index] = record;
++        else records.push(record);
++      }
++    });
++  }
++  function moveDialogue(index, delta) {
++    edit(entry => {
++      const lines = getExtension(entry).dialogues;
++      if (lines[index + delta]) [lines[index], lines[index + delta]] = [lines[index + delta], lines[index]];
++    });
++  }
++  async function regenerateStory() {
++    const current = state();
++    const ext = current.extension || model.emptyExtension(current.base);
++    if (ext.dialogues.length && !await show('重新生成剧情', [
++      element('p', '本次会替换当前对话列表。请先备份需要保留的手工稿。'),
++    ], [['确认替换', true], ['取消', null]])) return;
++    storage.storyOrigins[current.base.id] = story.contextKey(current.base, ext);
++    edit(entry => {
++      const next = getExtension(entry);
++      next.dialogues = story.generateStory(entry.base, next);
++    });
++    save();
++    render();
++  }
++  function advancedRender() {
++    const entry = state(), ext = entry.extension;
++    const root = $('advanced-controls');
++    if (entry.base.id <= 20) {
++      root.replaceChildren();
++      return;
++    }
++    const section = element('section');
++    const options = element('div', undefined, 'controls');
++    const add = button('新增区域', safe(() => editZone(ext?.zones.length || 0)));
++    add.disabled = !writable();
++    const activate = button(entry.base.challengeType === 'zones' ? '关闭分区挑战' : '启用分区挑战', safe(() => {
++      edit(({ base }) => {
++        const on = base.challengeType !== 'zones';
++        base.challengeType = on ? 'zones' : 'none';
++        base.challenge = on ? '各区达到设定目标' : '无额外挑战';
++      });
++    }));
++    activate.disabled = !writable();
++    options.append(add, activate, button(showColors ? '隐藏分区颜色' : '显示分区颜色', () => { showColors = !showColors; render(); }));
++    const zoneList = element('ul', undefined, 'advanced-list');
++    for (const [index, zone] of (ext?.zones || []).entries()) {
++      const line = element('li');
++      line.style.borderLeft = '4px solid ' + zone.color;
++      const select = button(zone.name, () => { activeZone = zone.id; $('layer').value = 'zone'; render(); });
++      select.setAttribute('aria-pressed', String(zone.id === activeZone));
++      const config = button('设置', safe(() => editZone(index)));
++      config.disabled = !writable();
++      line.append(select, element('span', zone.cells.length + ' 格 · ' + zone.target + '%'), config);
++      zoneList.append(line);
++    }
++    section.append(element('h3', '扩展分区'), options, zoneList);
++    if (ext?.requiresExtendedZoneScoring) section.append(element('p', '当前挑战仅在编辑器模拟评分。'));
++    const storySection = element('section');
++    const mode = labeled('剧情模式', ext?.storyMode || 'normal', {
++      options: [['normal', '普通剧情'], ['tutorial', '教学剧情']],
++    });
++    const role = labeled('教学角色文案', ext?.lesson?.newRole || 'none', {
++      options: [['none', '无'], ...Object.entries(speakers).filter(([id]) => ['shi', 'ten', 'real', 'market'].includes(id))],
++    });
++    const gift = labeled('赠礼文案参考', ext?.lesson?.giftItem || 'none', {
++      options: [['none', '无'], ['wrench', '扳手'], ['bomb', '炸药'], ['time', '沙漏'], ['cross', '十字水渠'],
++        ['hammer', '回收锤'], ['hint', '指南针'], ['cart', '推车']],
++    });
++    mode.input.disabled = role.input.disabled = gift.input.disabled = !writable();
++    mode.input.onchange = safe(() => edit(entry => { getExtension(entry).storyMode = mode.input.value; }));
++    const lesson = safe(() => edit(entry => {
++      const ext = getExtension(entry);
++      if (role.input.value === 'none' && gift.input.value === 'none') delete ext.lesson;
++      else ext.lesson = { newRole: role.input.value, giftItem: gift.input.value };
++    }));
++    role.input.onchange = gift.input.onchange = lesson;
++    const regenerate = button('按地图生成对话', safe(regenerateStory));
++    const addDialogue = button('添加对话', safe(() => editDialogue(ext?.dialogues.length || 0)));
++    regenerate.disabled = addDialogue.disabled = !writable();
++    const storyOptions = element('div', undefined, 'controls');
++    storyOptions.append(regenerate, addDialogue);
++    const list = element('ul', undefined, 'advanced-list');
++    for (const [index, line] of (ext?.dialogues || []).entries()) {
++      const item = element('li');
++      const change = button('编辑', safe(() => editDialogue(index)));
++      const before = button('↑', safe(() => moveDialogue(index, -1)), '向上移动');
++      const after = button('↓', safe(() => moveDialogue(index, 1)), '向下移动');
++      change.disabled = !writable();
++      before.disabled = !writable() || index === 0;
++      after.disabled = !writable() || index + 1 === ext.dialogues.length;
++      item.append(element('strong', (line.enabled ? '' : '停用 · ') + eventNames[line.event] + ' · ' + speakers[line.speaker]),
++        change, before, after, element('p', line.text));
++      list.append(item);
++    }
++    storySection.append(element('h3', '事件剧情'), mode.label, role.label, gift.label, storyOptions, list);
++    const original = storage.storyOrigins[entry.base.id];
++    if (ext && original && original !== story.contextKey(entry.base, ext)) storySection.append(element('p', '地图或剧情条件已变化。请复核现有文案。'));
++    root.replaceChildren(section, storySection);
++  }
++
++  async function generateBatch() {
++    const id = labeled('起始关号', nextId(), { type: 'number', min: 21, max: Number.MAX_SAFE_INTEGER });
++    const seed = labeled('起始种子', 20261223, { type: 'number', min: 0, max: 4294967295 });
++    const n = labeled('画布边长', 6, { type: 'number', min: 6, max: 8 });
++    const count = labeled('生成数量', 10, { type: 'number', min: 1, max: 50 });
++    const template = labeled('模板', 'auto', { options: [['auto', '轮换模板'], ...Object.entries(generator.TEMPLATES)] });
++    const difficulty = labeled('难度', 2, { type: 'number', min: 1, max: 5 });
++    const challenge = labeled('挑战', 'auto', { options: [
++      ['auto', '按模板'], ['none', '无'], ['zones', '分区'], ['bonus', '奖池'], ['branch', '分流'],
++      ['dryAll', '干裂田'], ['noCross', '不用十字道具'], ['noDiscard', '不弃件'], ['noSkill', '不用技能'],
++    ] });
++    const time = labeled('固定秒数（留空按操作数估时）', '', { type: 'number', min: 1, max: 300 });
++    const pre = labeled('预铺件数', 2, { type: 'number', min: 0, max: 6 });
++    const obstacles = labeled('额外障碍数', 0, { type: 'number', min: 0, max: 3 });
++    const recommended = labeled('推荐角色 ID，逗号分隔', '');
++    const sources = labeled('水源', 'single', { options: [['single', '按模板'], ['multiple', '增加外源']] });
++    if (!await show('模板与种子生成 · ' + generator.VERSION,
++      [id, seed, n, count, template, difficulty, challenge, time, pre, obstacles, recommended, sources].map(row => row.label),
++      [['生成', true], ['取消', null]])) return;
++    const start = Number(id.input.value);
++    const total = Number(count.input.value);
++    if (!Number.isSafeInteger(start + total - 1) || !Number.isInteger(total) || total < 1 || total > 50) {
++      throw new Error('关号范围或数量无效');
++    }
++    const resultDialog = $('dialog');
++    const progress = element('p');
++    const list = element('ul', undefined, 'advanced-list');
++    const accepted = [];
++    const failed = [];
++    const existing = new Set(usedIds());
++    const shapes = new Map();
++    const networks = new Map();
++    for (const { base } of library()) {
++      try {
++        const fingerprints = generator.diversity(base, rules.solution(base, rules.levelTerrain(base)));
++        shapes.set(fingerprints.shape, base.id);
++        networks.set(fingerprints.network, base.id);
++      } catch {
++        // Incomplete drafts can still be edited while other levels are generated.
++      }
++    }
++    const stop = button('停止生成', () => { batch.stopped = true; });
++    const importButton = button('将成功项导入草稿库', safe(async () => {
++      const values = accepted.map(item => item.entry.base);
++      resultDialog.close();
++      await importValues(values);
++      for (const item of accepted) {
++        storage.proofs[item.entry.base.id] = { signature: model.signature(item.entry), actions: item.proof.actions,
++          version: bundle.ruleVersion };
++      }
++      save();
++    }));
++    importButton.disabled = true;
++    const preserve = button('保留待调整草稿', safe(async () => {
++      resultDialog.close();
++      await importValues(failed.map(entry => entry.base));
++    }));
++    preserve.disabled = true;
++    const controls = element('div', undefined, 'controls');
++    controls.append(stop, importButton, preserve, button('关闭', () => resultDialog.close()));
++    $('dialog-body').replaceChildren(element('h2', '生成结果'), progress, list, controls);
++    resultDialog.onclose = () => { if (batch) batch.stopped = true; };
++    resultDialog.showModal();
++    const job = batch = { stopped: false };
++    const templates = Object.keys(generator.TEMPLATES);
++    for (let i = 0; i < total && !job.stopped; i++) {
++      await new Promise(resolve => setTimeout(resolve, 0));
++      if (job.stopped) break;
++      const id = start + i, currentSeed = (Number(seed.input.value) + i) >>> 0;
++      const chosen = template.input.value === 'auto' ? templates[i % templates.length] : template.input.value;
++      const line = element('li');
++      const label = id + ' · ' + generator.TEMPLATES[chosen] + ' · seed ' + currentSeed;
++      try {
++        if (existing.has(id)) throw new Error('关号已占用');
++        const result = generator.generate(bundle.scope, {
++          id, seed: currentSeed, template: chosen, n: Number(n.input.value), difficulty: Number(difficulty.input.value),
++          challenge: challenge.input.value, time: Number(time.input.value), preCount: Number(pre.input.value),
++          obstacleCount: Number(obstacles.input.value), roles: recommended.input.value.split(/[,，\s]+/).filter(Boolean),
++          multiSource: sources.input.value === 'multiple',
++        });
++        const { fingerprints, proof } = result;
++        const duplicate = shapes.get(fingerprints.shape) || networks.get(fingerprints.network);
++        shapes.set(fingerprints.shape, id);
++        networks.set(fingerprints.network, id);
++        accepted.push(result);
++        line.textContent = label + ' · ' + proof.stars + ' 星 · ' + Math.round(proof.rate * 100) + '% · ' +
++          (proof.actions.length - 1) + ' 步 / ' + proof.seconds.toFixed(1) + ' 秒 · 分流件 ' + result.branch +
++          (duplicate ? ' · 与 ' + duplicate + ' 号结构相似' : '');
++      } catch (error) {
++        if (error.draft) failed.push(error.draft);
++        line.textContent = label + (error.draft ? ' · 待调整 / unknown · ' : ' · 未生成 · ') + error.message;
++      }
++      list.append(line);
++      progress.textContent = (i + 1) + ' / ' + total + ' · 成功 ' + accepted.length;
++    }
++    stop.disabled = true;
++    importButton.disabled = !accepted.length;
++    preserve.disabled = !failed.length;
++    if (job.stopped) progress.textContent += ' · 已停止';
++  }
++  $('generate').onclick = safe(generateBatch);
++
++  function trialBase(entry) {
++    if (entry.base.id < 21) return entry.base;
++    const base = entry.base;
++    if (base.challengeType === 'zones' && entry.extension?.requiresExtendedZoneScoring) {
++      const playable = { ...base, challengeType: 'none' };
++      delete playable.zones;
++      return playable;
++    }
++    return model.baseCandidate(entry, true).base;
++  }
++  function startTrial(trial) {
++    activeTrial = trial;
++    const panel = $('trial-message');
++    panel.hidden = true;
++    panel.replaceChildren();
++    $('trial-log').replaceChildren();
++    const ext = trial.entry.extension;
++    $('trial-events').hidden = !ext;
++    $('trial-zones').textContent = '';
++    trial.dialogues = { queue: [], displayed: null, placements: 0, firstPlace: false, firstConnect: false,
++      skill: false, settled: false, serial: 0 };
++    trial.emit = story.eventTracker(ext?.dialogues || [], (record, detail) => {
++      const comment = detail.simulated ? ' · 模拟' : detail.internal ? ' · 编辑器区域' : '';
++      $('trial-log').append(element('li', eventNames[detail.event] + comment + ' · ' + record.id + ' · 第 ' +
++        detail.count + ' 次' + (detail.zone ? ' · ' + detail.zone : '') + ' · ' + record.text));
++      trial.dialogues.queue.push({ record, detail });
++      present(trial);
++    });
++    const simulations = ['skillUsed', 'itemUsed', 'roleUnlock'].map(event =>
++      button('模拟' + eventNames[event], () => trial.emit(event, { simulated: true })));
++    $('trial-simulate').replaceChildren(...simulations);
++    trial.emit('enter');
++    areaStatus(trial, false);
++  }
++  function present(trial) {
++    if (activeTrial !== trial || !$('trial').open || trial.dialogues.displayed || !trial.dialogues.queue.length) return;
++    const info = trial.dialogues.displayed = trial.dialogues.queue.shift();
++    const panel = $('trial-message');
++    const tutorial = info.record.style === 'tutorial';
++    trial.frozen = tutorial;
++    const close = () => {
++      if (activeTrial !== trial || trial.dialogues.displayed !== info) return;
++      trial.dialogues.displayed = null;
++      trial.frozen = false;
++      panel.hidden = true;
++      present(trial);
++    };
++    const role = trial.game.catalog.ROLES[trial.game.state.round.role];
++    panel.replaceChildren(element('strong', speakers[info.record.speaker === 'current' ? role.id : info.record.speaker] +
++      (tutorial ? ' · 教学暂停' : '') + (info.detail.simulated ? ' · 内部模拟' : '')),
++    element('p', info.record.text), button(tutorial ? '继续试玩' : '跳过', close));
++    panel.hidden = false;
++    if (!tutorial) setTimeout(close, 4400);
++  }
++  function areaStatus(trial, settled) {
++    const { round } = trial.game.state;
++    const stats = story.coverage(round, trial.entry.extension);
++    $('trial-zones').textContent = stats.map(zone => zone.name + ' ' +
++      (settled ? zone.percent.toFixed(0) + '% / ' : '') + zone.target + '%').join(' · ');
++    return stats;
++  }
++  function finishTrial(trial) {
++    const r = trial.game.state.round;
++    if (!r.result || trial.dialogues.settled) return;
++    trial.dialogues.settled = true;
++    trial.emit('flow');
++    const stats = areaStatus(trial, true);
++    for (const zone of stats) trial.emit(zone.percent >= zone.target ? 'zonePassed' : 'zoneFailed',
++      { internal: true, zone: zone.name });
++    trial.emit(r.result.passed ? 'pass' : 'fail');
++    if ((score(trial) ?? r.result.stars) === 3) trial.emit('threeStar');
++  }
++  function score(trial) {
++    if (!trial.entry.extension?.requiresExtendedZoneScoring || trial.entry.base.challengeType !== 'zones') return;
++    const round = trial.game.state.round;
++    if (!round.result) return;
++    return round.result.stars === 3 && story.coverage(round, trial.entry.extension).some(zone => zone.percent < zone.target) ?
++      2 : round.result.stars;
++  }
++  return {
++    sync, zoneAt, paint, render: advancedRender, trialBase, startTrial,
++    findGeneratedProof(entry) {
++      const item = storage.proofs[entry.base.id];
++      if (item?.signature === model.signature(entry) && item.version === bundle.ruleVersion) {
++        return engine.replay(bundle.scope(), entry.base, item.actions);
++      }
++    },
++    onAction(trial, type, cell, before, step) {
++      const round = trial.game.state.round;
++      const info = trial.dialogues;
++      if (step?.op === 'place') {
++        info.placements++;
++        if (!info.firstPlace) {
++          trial.emit('firstPlace');
++          info.firstPlace = true;
++        }
++        if (!info.firstConnect && rules.matchedPorts(round, cell, step.mask).length) {
++          trial.emit('firstConnect');
++          info.firstConnect = true;
++        }
++        trial.emit('placements', { count: info.placements, counter: ++info.serial });
++        if (round.streak > before.streak) trial.emit('streak', { count: round.streak, counter: ++info.serial });
++      } else if (step?.op === 'undo') trial.emit('undo');
++      else if (step?.op === 'discard') trial.emit('discard');
++      else if (type === 'cell' && !round.ended && !trial.game.state.overlay && !round.mode) {
++        trial.emit('invalid');
++        if (round.terrain[cell] === 'rock') trial.emit('blockedRock');
++      }
++      if (!info.skill && (round.skillUsed || round.stashCycle)) {
++        trial.emit('skillUsed');
++        info.skill = true;
++      }
++      finishTrial(trial);
++    },
++    onTick(trial, before) {
++      const round = trial.game.state.round;
++      if (!round.ended && before > round.remaining) trial.emit('timeLeft', { before, after: round.remaining });
++      finishTrial(trial);
++    },
++    trialResult(trial) {
++      const rating = score(trial);
++      return rating === undefined ? '' : '内部区域模拟 ' + rating + ' 星';
++    },
++  };
++};
+diff --git a/tools/level-editor/generator.js b/tools/level-editor/generator.js
+new file mode 100644
+index 0000000..66ad8f0
+--- /dev/null
++++ b/tools/level-editor/generator.js
+@@ -0,0 +1,198 @@
++const rules = require('../../game/shared/rules');
++const model = require('./model');
++const engine = require('./engine');
++
++const VERSION = 'editor-seeded-1';
++const TEMPLATES = {
++  stair: '错落阶梯', wings: '双翼哑铃', island: '环岛', comb: '梳齿', gorge: '峡谷折廊',
++  springs: '双田泉眼', drought: '干裂花田', rocks: '可选清石', bonus: '预铺奖励池',
++};
++const SCENES = { stair: 'terrace', wings: 'garden', island: 'lake', comb: 'courtyard',
++  gorge: 'gorge', springs: 'creek', drought: 'drought', rocks: 'forest', bonus: 'harvest' };
++
++function tileFor(template, n, row, col, width) {
++  const middle = Math.floor(n / 2);
++  switch (template) {
++    case 'stair':
++      return col >= Math.max(0, row - width + 1) && col <= Math.min(n - 1, row + width - 1);
++    case 'wings':
++      return col < width - 1 || col >= n - width + 1 || row === middle;
++    case 'island':
++      return row < width - 1 || col < width - 1 || row >= n - width + 1 || col >= n - width + 1;
++    case 'comb':
++      return row === middle || ((col + width) % 2 === 0 && row > 0);
++    case 'gorge':
++      return (row < 2 && col < n - 1) || (row >= n - 2 && col > 0) ||
++        (col === n - 2 && row > 0) || (row === middle && col >= middle);
++    case 'springs':
++      return row < middle || row > middle;
++    case 'drought':
++      return row < n - 1 || (col > 0 && col < n - 1);
++    case 'rocks':
++      return row > 0 || col < middle;
++    default:
++      return row < width || row === width && col > 0;
++  }
++}
++
++function challengeFor(template, challenge) {
++  if (challenge !== 'auto') return challenge;
++  return { drought: 'dryAll', bonus: 'bonus', rocks: 'noCross', comb: 'branch' }[template] || 'noDiscard';
++}
++
++function generate(scope, args) {
++  const { id, seed, template, n, difficulty, time, biomes, roles, preCount, obstacleCount } = args;
++  if (!Object.hasOwn(TEMPLATES, template) || !Number.isInteger(n) || n < 6 || n > 8 ||
++    !Number.isInteger(seed) || seed < 0 || seed > 4294967295 ||
++    !Number.isInteger(difficulty) || difficulty < 1 || difficulty > 5 ||
++    !Number.isInteger(preCount) || preCount < 0 || preCount > 6 ||
++    !Number.isInteger(obstacleCount) || obstacleCount < 0 || obstacleCount > 3) {
++    throw new Error('模板参数越界');
++  }
++  const random = rules.rng(seed);
++  const base = model.newBase(id, n);
++  base.generatorVersion = VERSION;
++  base.seed = seed;
++  base.name = TEMPLATES[template] + ' ' + id;
++  base.theme = TEMPLATES[template];
++  base.biome = biomes || SCENES[template];
++  base.difficulty = difficulty;
++  base.walkOrder = ['ESWN', 'NESW', 'SENW', 'WSEN'][Math.floor(random() * 4)];
++  if (roles?.length) base.recommendedRoles = roles;
++  const width = 2 + Math.floor(random() * 2);
++  const flip = random() < .5;
++  for (let row = 0; row < n; row++) {
++    for (let col = 0; col < n; col++) {
++      const r = flip ? n - row - 1 : row;
++      if (tileFor(template, n, r, col, width)) model.paint(base, row, col, 'field');
++    }
++  }
++  const challenge = challengeFor(template, args.challenge);
++  const entries = [];
++  for (let row = 0; row < n; row++) if (base.shape[row][0] === 'f') entries.push(row);
++  const bottom = template === 'springs' ? entries.filter(row => row < n / 2) : entries;
++  const sourceRow = bottom[Math.floor(random() * bottom.length)];
++  base.source = { side: 'W', row: sourceRow, col: 0 };
++  base.sourceRow = sourceRow;
++  if (template === 'springs') {
++    const last = entries.at(-1);
++    model.paint(base, last, 2, 'spring');
++  }
++  if (template === 'drought' || challenge === 'dryAll') {
++    const dry = entries.find(row => row !== sourceRow && base.shape[row][1] === 'f') ?? sourceRow;
++    if (base.shape[dry][1] !== 'f') throw new Error('模板没有可用干裂田格');
++    model.paint(base, dry, 1, 'dry');
++  }
++  if (template === 'bonus' || challenge === 'bonus') {
++    const rows = entries.filter(row => base.shape[row][n - 1] === 'f');
++    if (!rows.length) throw new Error('模板没有可用的右侧奖池入口');
++    base.bonusRow = rows[Math.floor(random() * rows.length)];
++  }
++  if (args.multiSource && template !== 'springs') {
++    const rows = entries.filter(row => row !== sourceRow);
++    if (rows.length) {
++      const row = rows[Math.floor(random() * rows.length)];
++      base.sources = [base.source, { side: 'W', row, col: 0 }];
++    }
++  }
++  const free = [];
++  for (let row = 0; row < n; row++) {
++    for (let col = 1; col < n - 1; col++) {
++      if (model.terrainAt(base, row, col) === 'field') free.push([row, col]);
++    }
++  }
++  const count = Math.max(template === 'rocks' ? 1 : 0, obstacleCount);
++  for (let i = 0; i < count && free.length; i++) {
++    const [row, col] = free.splice(Math.floor(random() * free.length), 1)[0];
++    model.paint(base, row, col, template === 'rocks' ? 'rock' : 'tree');
++  }
++  base.challengeType = challenge;
++  base.challenge = {
++    none: '无额外挑战', noDiscard: '不用弃件', branch: '形成有效分流', noCross: '不用十字道具',
++    dryAll: '灌溉全部干裂地', bonus: '连通奖励蓄水池', zones: '每个区域灌溉率≥80%', noSkill: '不用角色技能',
++  }[challenge];
++  if (challenge === 'zones') {
++    const middle = Math.floor(n / 2);
++    base.zones = [
++      { name: '上田', rect: [0, 0, middle - 1, n - 1] },
++      { name: '下田', rect: [middle, 0, n - 1, n - 1] },
++    ];
++  }
++  if (challenge === 'branch') base.breadth = true;
++  const plan = rules.solution(base, rules.levelTerrain(base));
++  if (plan.order.length < 6) throw new Error('可规划连通田格不足');
++  if (base.bonusRow != null && !plan.nodes.has(rules.key(base.bonusRow, base.n - 1))) {
++    throw new Error('奖池入口未在规划水路内');
++  }
++  const countPre = Math.min(preCount, plan.order.length - 4);
++  const order = plan.order.slice(countPre);
++  base.pre = countPre;
++  base.timeLimitSeconds = time || Math.min(300, Math.max(70, Math.ceil((order.length * 1.6 + 5) / .62)));
++  base.initialPipes = plan.order.slice(0, countPre).map(cell => {
++    const [row, col] = rules.pos(cell);
++    return { row, col, mask: plan.nodes.get(cell), source: 'pre' };
++  });
++  let placements = order;
++  if (difficulty >= 4) {
++    placements = [];
++    for (let index = 0; index < order.length; index += 3) {
++      const group = order.slice(index, index + 3);
++      if (random() < .5) group.reverse();
++      placements.push(...group);
++    }
++  }
++  const actions = placements.map(cell => {
++    const [row, col] = rules.pos(cell);
++    return { op: 'place', row, col, mask: plan.nodes.get(cell) };
++  });
++  actions.push({ op: 'flow', ms: 4000 });
++  base.materialQueue = [...placements.map(cell => plan.nodes.get(cell)), ...plan.rockExtras.map(extra => extra.mask)];
++  for (let i = 0; i < 120; i++) base.materialQueue.push(rules.MASKS[Math.floor(random() * rules.MASKS.length)]);
++  const entry = model.record(base);
++  model.validate(entry);
++  let proof;
++  try {
++    proof = engine.replay(scope(), base, actions);
++    if (proof.stars !== 3) throw new Error('候选未达三星 · ' + Math.round(proof.rate * 100) + '% · ' + proof.stars + ' 星');
++  } catch (error) {
++    error.draft = entry;
++    throw error;
++  }
++  const fingerprints = diversity(base, plan);
++  const branch = [...plan.nodes.values()].filter(mask => [7, 11, 13, 14, 15].includes(mask)).length;
++  return { entry, proof, fingerprints, branch, difficulty };
++}
++
++function canonical(cells, edges = []) {
++  const transforms = [
++    ([r, c]) => [r, c], ([r, c]) => [r, -c], ([r, c]) => [-r, c], ([r, c]) => [-r, -c],
++    ([r, c]) => [c, r], ([r, c]) => [c, -r], ([r, c]) => [-c, r], ([r, c]) => [-c, -r],
++  ];
++  return transforms.map(f => {
++    const coords = cells.map(f);
++    const row = Math.min(...coords.map(point => point[0]));
++    const col = Math.min(...coords.map(point => point[1]));
++    const key = ([r, c]) => (r - row) + ',' + (c - col);
++    const links = edges.map(edge => edge.map(end => key(f(end))).sort().join('–')).sort();
++    return coords.map(key).sort().join('/') + '|' + links.join('/');
++  }).sort()[0];
++}
++
++function diversity(base, plan) {
++  const cells = [];
++  for (let row = 0; row < base.n; row++) {
++    for (let col = 0; col < base.n; col++) if (base.shape[row][col] !== '.') cells.push([row, col]);
++  }
++  const edges = [];
++  for (const [cell, mask] of plan.nodes) {
++    const [r, c] = rules.pos(cell);
++    for (const direction of rules.DIRS.slice(1, 3)) {
++      const target = [r + direction.dr, c + direction.dc];
++      const other = plan.nodes.get(rules.key(...target));
++      if ((mask & direction.bit) && (other & direction.opp)) edges.push([[r, c], target]);
++    }
++  }
++  return { shape: canonical(cells), network: canonical(cells, edges) };
++}
++
++module.exports = { VERSION, TEMPLATES, generate, canonical, diversity };
+diff --git a/tools/level-editor/story.js b/tools/level-editor/story.js
+new file mode 100644
+index 0000000..a312f44
+--- /dev/null
++++ b/tools/level-editor/story.js
+@@ -0,0 +1,66 @@
++const rules = require('../../game/shared/rules');
++
++function contextKey(base, extension) {
++  return JSON.stringify([base.biome, base.theme, base.tip, base.shape, base.blocks, base.source, base.sources,
++    base.bonusRow, base.challengeType, base.zones, extension.zones, extension.storyMode, extension.lesson]);
++}
++
++function generateStory(base, extension) {
++  const terrain = base.blocks.map(([, , type]) => type);
++  const tutoring = extension.storyMode === 'tutorial';
++  const records = [];
++  function line(event, speaker, text, threshold = 1, style = tutoring ? 'tutorial' : 'bubble') {
++    records.push({ id: 'template-' + (records.length + 1), event, speaker, text, style, threshold,
++      maxShows: 1, enabled: true });
++  }
++  const scenes = { garden: '菜畦', courtyard: '院边', gorge: '峡谷', forest: '林地', drought: '旱田',
++    creek: '溪边', terrace: '梯田', lake: '湖边', harvest: '丰年田' };
++  const names = { shi: '阿石', ten: '阿十', real: '阿实', market: '阿市' };
++  const items = { wrench: '扳手', bomb: '炸药', time: '沙漏', cross: '十字水渠',
++    hammer: '回收锤', hint: '指南针', cart: '推车' };
++  let briefing = '这片' + (scenes[base.biome] || '田') + '等着水呢，先找外侧水源。';
++  if (tutoring && names[extension.lesson?.newRole]) briefing += '今天' + names[extension.lesson.newRole] + '也来帮忙。';
++  if (tutoring && items[extension.lesson?.giftItem]) briefing += '村里人提到了' + items[extension.lesson.giftItem] + '。';
++  line('enter', 'farmer', briefing);
++  if ((base.sources || []).length > 1) line('firstPlace', 'ten', '两处池子各有入口，可以分开铺渠。');
++  if (terrain.includes('spring')) line('firstPlace', 'grandma', '泉眼自己也会供水，四周的渠口可以接上。');
++  if (terrain.includes('rock')) line('blockedRock', 'shi', '石头占着田格。可以从旁边绕过去。', 1, 'bubble');
++  if (terrain.includes('dry')) line('firstConnect', 'aunt', '干裂的田角也留个出口，让清水过去。');
++  if (base.bonusRow != null) line('placements', 'market', '右边是奖池，通水后还有额外积分。', 4);
++  if (extension.zones.length) line('zoneFailed', 'boy', '还有区域没有浇足，看看各区的目标。', 1, 'bubble');
++  line('timeLeft', 'current', '时间快到了，看看主路，准备放水吧。', 10, 'bubble');
++  line('pass', 'farmer', '水来了，田里有盼头啦！', 1, 'bubble');
++  line('fail', 'farmer', '下回沿着相对的渠口再试试。', 1, 'bubble');
++  return records;
++}
++
++function coverage(round, extension) {
++  const wet = round.result?.sim.visited || rules.simulate(round).visited;
++  return (extension?.zones || []).map(zone => {
++    const land = zone.cells.filter(cell => rules.countsAsLand(round.terrain[cell]));
++    const count = land.filter(cell => wet.has(cell)).length;
++    return { id: zone.id, name: zone.name, target: zone.target,
++      percent: land.length ? count / land.length * 100 : 0, count, total: land.length };
++  });
++}
++
++function eventTracker(dialogues, onTrigger) {
++  const shown = new Map();
++  const last = new Map();
++  return function emit(event, detail = {}) {
++    for (const record of dialogues) {
++      const count = shown.get(record.id) || 0;
++      if (!record.enabled || record.event !== event || count >= record.maxShows) continue;
++      if (event === 'placements' || event === 'streak') {
++        if (!detail.count || detail.count % record.threshold !== 0 || last.get(record.id) === detail.counter) continue;
++        last.set(record.id, detail.counter);
++      }
++      if (event === 'timeLeft' && !(detail.before > record.threshold && detail.after <= record.threshold)) continue;
++      shown.set(record.id, count + 1);
++      onTrigger(record, { event, count: count + 1, simulated: !!detail.simulated,
++        internal: !!detail.internal, zone: detail.zone });
++    }
++  };
++}
++
++module.exports = { contextKey, generateStory, coverage, eventTracker };
+diff --git a/tests/level-editor-advanced.cjs b/tests/level-editor-advanced.cjs
+new file mode 100644
+index 0000000..9bb6c6c
+--- /dev/null
++++ b/tests/level-editor-advanced.cjs
+@@ -0,0 +1,86 @@
++const assert = require('node:assert/strict');
++const vm = require('node:vm');
++const { sourceBundle } = require('../tools/level-editor/bundle.cjs');
++const candidates = require('../tools/level-development/levels_21_50.json');
++const proofs = require('../tools/level-development/level_proofs.json');
++
++const bundle = vm.runInThisContext(sourceBundle());
++const load = bundle.scope();
++const model = load('tools/level-editor/model.js');
++const engine = load('tools/level-editor/engine.js');
++const gen = load('tools/level-editor/generator.js');
++const story = load('tools/level-editor/story.js');
++const { TEMPLATES, canonical } = gen;
++
++const parameters = { id: 51, n: 6, seed: 20261223, difficulty: 2, time: 0, challenge: 'auto',
++  preCount: 2, obstacleCount: 0, roles: ['ten'] };
++const make = (template, i, options) => gen.generate(bundle.scope, {
++  ...parameters, template, id: 51 + i, seed: parameters.seed + i, ...options,
++});
++for (const [i, template] of Object.keys(TEMPLATES).entries()) {
++  const a = make(template, i);
++  assert.equal(a.proof.stars, 3);
++  assert.deepEqual(a, make(template, i));
++  assert.deepEqual(engine.replay(bundle.scope(), a.entry.base, a.proof.actions), a.proof);
++}
++assert.notDeepEqual(make('stair', 0), make('stair', 0, { seed: 14 }));
++assert.throws(() => make('wings', 1, { time: 1 }), /倒计时|三星/);
++assert.throws(() => make('wings', 1, { n: 9 }), /越界/);
++const points = [[0, 1], [1, 1], [1, 2], [2, 2]];
++const edges = [[[0, 1], [1, 1]]];
++const transform = ([r, c]) => [c + 3, 8 - r];
++assert.equal(canonical(points, edges), canonical(points.map(transform), edges.map(edge => edge.map(transform))));
++assert.notEqual(canonical(points), canonical([[0, 0], [0, 1], [0, 2], [0, 3]]));
++
++const edit = model.record(model.clone(candidates[0]));
++edit.base.challengeType = 'zones';
++edit.base.zones = [{ name: '上田', rect: [0, 0, 1, 1] }];
++edit.extension = model.emptyExtension(edit.base);
++edit.extension.zones = [{ id: 'one', name: '上田', color: '#225544', target: 80, cells: ['0,0', '0,1', '1,0', '1,1'] }];
++assert.equal(model.validate(edit), edit);
++assert.equal(model.equivalentZones(edit.base, edit.extension), true);
++assert.deepEqual(model.baseCandidate(edit).base.zones, edit.base.zones);
++edit.extension.dialogues = story.generateStory(edit.base, edit.extension);
++assert.throws(() => model.baseCandidate(edit), /需要确认/);
++assert.deepEqual(model.baseCandidate(edit, true).exclusions, ['剧情和教学配置']);
++edit.extension.zones[0].target = 85;
++edit.extension.zones[0].cells.pop();
++edit.extension.requiresExtendedZoneScoring = true;
++delete edit.base.zones;
++assert.equal(model.validate(edit), edit);
++assert.throws(() => model.baseCandidate(edit, true), /不等价/);
++const played = engine.createTrial(bundle.scope(), { ...edit.base, challengeType: 'none' });
++for (const { row, col } of proofs[0].actions.slice(0, -1)) played.dispatch('cell', { cell: row + ',' + col });
++played.dispatch('flow');
++assert.equal(story.coverage(played.state.round, edit.extension)[0].percent, 100);
++const broken = model.clone(edit);
++broken.extension.zones.push({ ...broken.extension.zones[0], id: 'two' });
++assert.throws(() => model.validate(broken), /重叠/);
++broken.extension.zones[1].cells = ['7,7'];
++assert.throws(() => model.validate(broken), /越界/);
++broken.extension.levelRevision++;
++assert.throws(() => model.validate(broken), /修订/);
++assert.deepEqual(model.readImport(model.full(edit))[0], edit);
++
++const baseRule = { style: 'bubble', speaker: 'current', text: '测试', maxShows: 2, enabled: true };
++const dialogue = [
++  { ...baseRule, id: 'count', event: 'placements', threshold: 2 },
++  { ...baseRule, id: 'time', event: 'timeLeft', threshold: 10 },
++  { ...baseRule, id: 'fake', event: 'itemUsed', threshold: 1 },
++  { ...baseRule, id: 'disabled', event: 'enter', threshold: 1, enabled: false },
++];
++const log = [];
++const detect = story.eventTracker(dialogue, (record, detail) => log.push([record.id, detail.count, detail.simulated]));
++detect('placements', { count: 1, counter: 1 });
++detect('placements', { count: 2, counter: 2 });
++detect('placements', { count: 2, counter: 2 });
++detect('placements', { count: 4, counter: 4 });
++detect('placements', { count: 6, counter: 6 });
++detect('timeLeft', { before: 10.1, after: 9.8 });
++detect('timeLeft', { before: 9.8, after: 9.1 });
++detect('itemUsed', { simulated: true });
++detect('enter');
++assert.deepEqual(log, [['count', 1, false], ['count', 2, false], ['time', 1, false], ['fake', 1, true]]);
++story.eventTracker(dialogue, (record, detail) => log.push([record.id, detail.count]))('placements', { count: 2, counter: 2 });
++assert.deepEqual(log.at(-1), ['count', 1]);
++console.log('PASS nine deterministic templates, real replay, normalized diversity, V3 projection/gates, events and trigger reset');
+diff --git a/docs/levels/C2-production-tools.md b/docs/levels/C2-production-tools.md
+new file mode 100644
+index 0000000..129ec69
+--- /dev/null
++++ b/docs/levels/C2-production-tools.md
+@@ -0,0 +1,27 @@
++# P2 C2 · 种子生成、分区与事件
++
++沿用门 C1 编辑器和[游戏基线](baseline.json)。本阶段仅变化 `tools/level-editor/` 中的模板、对话、界面和模块接线，以及测试与报告。
++
++| 文件 | 目的 |
++| --- | --- |
++| `tools/level-editor/generator.js` | 九种形状模板、固定种子、按现有水路规则规划、固定队列、逐步现实操作证明和方向/平移归一化多样性检查。 |
++| `tools/level-editor/story.js` | 本地剧情模板、实际事件阈值与每局次数、区域灌溉分母和覆盖。 |
++| `tools/level-editor/advanced.js`、`index.html`、`editor.css`、`editor.js` | 批量生成、取消和失败反馈、区域绘制、人工对话调整、教学暂停和内部试玩事件。 |
++| `tools/level-editor/bundle.cjs`、`model.js` | 内部模块接线及完整扩展校验。 |
++| `tests/level-editor-advanced.cjs`、`tests/level-editor-browser.cjs` | 确定性、矩形兼容、真实浏览器高级闭环和事件边界。 |
++
++「模板生成」支持模板轮换、种子、数量、画布、难度、挑战、时间、预铺、障碍、推荐角色、多水源参数。相同版本及参数复现相同的关卡和动作。成功结果展示步数、估时、分流件和灌溉率。形状、水路的规范化指纹会与库中已有配置和当前批次比较。预算内未获得足够证明的结构有效配置可保存为待调整草稿。生成与验证均调用本机正式规则。
++
++扩展区域与底层地图分开。可以逐格、拖绘、矩形或用橡皮修改。草稿保存每区目标，试玩在放水前显示目标，放水后显示实际覆盖。启用分区挑战时，80% 且与原生矩形评分等价才可投影。其他区域目标在编辑器模拟挑战结果，基础通关沿用正式规则。已知不兼容区域直接阻断候选。纯标注和事件剧情经过明确确认才可仅导出基础数据，完整版仍保存在草稿。
++
++剧情从场景和地形生成，可调事件、角色、文字、样式、阈值、排序及每局次数。进入、铺设、连通、撤回、非法格、石块、弃件、倒计时、放水和结算从真实试玩动作派发。普通气泡约 4.4 秒，可跳过。教学气泡暂停内部计时与操作，继续后恢复。区域事件标记为编辑器区域计算。试玩可手动模拟技能、道具和角色解锁事件，日志明确标记模拟。现有角色技能另可实际触发；道具和角色解锁仅提供事件模拟。内部剧情和区域能力不进入玩家游戏。
++
++| 检查 | 状态与证据 |
++| --- | --- |
++| 种子及证明 | 通过。`node tests/level-editor-advanced.cjs` 验证九种模板复现、真实三星回放、时间约束失败、旋转/平移归一和不同结构。 |
++| 扩展协议 | 通过。同一命令验证任意区域往返、坐标、重复、区域覆盖、80% 投影及非等价导出拒绝。 |
++| 事件及试玩 | 通过。Node 验证阈值倍数、时间跨越、次数、禁用、重复抑制与重玩复位。Edge 运行 `$env:CANAL_CHECK_ADVANCED='1'; node tests/level-editor-browser.cjs docs/levels/C2-editor.png`，操作真实 10 关批量生成、证明复验、矩形投影、非等价阻断以及教学暂停后继续铺设。 [截图](C2-editor.png) |
++| 玩家回归与范围 | 通过。P0 与 C1 已有套件复跑通过。玩家工程未在本阶段改动。 |
++| 人工验收 | 未测。C2 为内部能力；高级区域与剧情不作为本批微信发布内容。 |
++
++门 C2 自动项通过。高级功能与玩家发布审核分别处理。

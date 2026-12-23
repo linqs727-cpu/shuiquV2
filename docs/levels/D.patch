@@ -1,0 +1,1014 @@
+diff --git a/tools/level-development/build-preview.cjs b/tools/level-development/build-preview.cjs
+index f5ab19e..753d3b6 100644
+--- a/tools/level-development/build-preview.cjs
++++ b/tools/level-development/build-preview.cjs
+@@ -11,13 +11,20 @@ const runtimeEntries = [
+   'app.js', 'game.js', 'game.json', 'project.config.json', 'service.config.js',
+ ];
+ 
+-function buildPreview() {
++function buildPreview({ extraFile, outputParent = os.tmpdir() } = {}) {
+   const drafts = parseBaseJson(fs.readFileSync(batchFile, 'utf8'));
+   if (!Array.isArray(drafts) || drafts.length !== 30 || drafts.some(level => level.status !== 'draft')) {
+     throw new Error('联调批次必须是 21–50 共 30 个待审草稿');
+   }
++  if (extraFile) {
++    const extra = parseBaseJson(fs.readFileSync(extraFile, 'utf8'));
++    if (Array.isArray(extra) || extra.id !== 51 || extra.status !== 'draft') {
++      throw new Error('仅接受第 51 关单关测试草稿');
++    }
++    drafts.push(extra);
++  }
+   const levels = registerLevels(legacy, drafts).slice(legacy.length);
+-  const output = fs.mkdtempSync(path.join(os.tmpdir(), 'canal-v36-draft-preview-'));
++  const output = fs.mkdtempSync(path.join(path.resolve(outputParent), 'canal-v36-draft-preview-'));
+   for (const name of runtimeEntries) {
+     fs.cpSync(path.join(project, name), path.join(output, name), {
+       recursive: true, filter: source => !source.endsWith('.~#0'),
+@@ -30,5 +37,8 @@ function buildPreview() {
+   return output;
+ }
+ 
+-if (require.main === module) console.log(buildPreview());
++if (require.main === module) {
++  const [extraFile, outputParent] = process.argv.slice(2);
++  console.log(buildPreview({ extraFile, outputParent }));
++}
+ module.exports = { buildPreview };
+diff --git a/tests/level-editor-browser.cjs b/tests/level-editor-browser.cjs
+index fdb7642..2ed6710 100644
+--- a/tests/level-editor-browser.cjs
++++ b/tests/level-editor-browser.cjs
+@@ -43,9 +43,7 @@ function client(socket) {
+   return { send, evaluate, errors };
+ }
+ 
+-async function main() {
+-  const server = makeServer();
+-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
++async function browserSession(use) {
+   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'canal-editor-edge-'));
+   const exe = process.env.CANAL_BROWSER || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+   const browser = spawn(exe, ['--headless=new', '--no-first-run', '--disable-gpu',
+@@ -67,13 +65,25 @@ async function main() {
+       socket.addEventListener('error', reject, { once: true });
+     });
+     const { send, evaluate, errors } = client(socket);
++    await send('Runtime.enable');
++    await send('Page.enable');
++    return await use({ send, evaluate, errors });
++  } finally {
++    socket?.close();
++    browser.kill();
++  }
++}
++
++async function main() {
++  const server = makeServer();
++  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
++  try {
++    await browserSession(async ({ send, evaluate, errors }) => {
+     const local = 'http://127.0.0.1:' + server.address().port;
+     const has = (selector, text) => evaluate('document.querySelector(' + JSON.stringify(selector) +
+       ')?.textContent.includes(' + JSON.stringify(text) + ')');
+     const click = selector => evaluate('document.querySelector(' + JSON.stringify(selector) + ').click()');
+     const count = selector => evaluate('document.querySelectorAll(' + JSON.stringify(selector) + ').length');
+-    await send('Runtime.enable');
+-    await send('Page.enable');
+     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 950, deviceScaleFactor: 1, mobile: false });
+     await send('Page.navigate', { url: local });
+     await until(() => has('#selection-title', '初到田埂'), 'legacy data visible');
+@@ -91,6 +101,38 @@ async function main() {
+     await click('#trial-undo');
+     assert.equal(await count('#trial-board [data-cell="1,2"] .pipe-icon'), 0);
+     await click('#trial-close');
++    if (process.env.CANAL_LEVEL_51_EXPORT) {
++      const downloadDir = fs.mkdtempSync(path.join(os.tmpdir(), 'canal-51-export-'));
++      await send('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: downloadDir });
++      await click('#generate');
++      await evaluate(`const editor=document.querySelector('#dialog form');
++        editor.querySelectorAll('input')[3].value='1';
++        editor.querySelector('select').value='stair';`);
++      await click('#dialog .controls button:first-child');
++      await until(() => has('#dialog p', '1 / 1'), 'one seeded draft generated');
++      await click('#dialog .controls button:nth-child(2)');
++      await until(() => has('#selection-title', '51'), 'draft 51 imported');
++      await evaluate(`const name=document.querySelector('[name="name"]');
++        name.value='青渠新田'; name.dispatchEvent(new Event('change'));`);
++      await until(() => has('#selection-meta', '修订 2'), 'draft manually revised via editor');
++      await click('#validate');
++      await until(() => has('#verification', '3 星'), 'real proof for exported revision');
++      await click('#play');
++      await until(() => has('#trial-title', '青渠新田'), 'new draft is playable');
++      await click('#trial-close');
++      assert.equal(await evaluate('document.getElementById("candidate").disabled'), true);
++      await click('#export-base');
++      const downloaded = path.join(downloadDir, 'level_51.json');
++      await until(() => fs.existsSync(downloaded), 'download from base compatibility export');
++      const bytes = fs.readFileSync(downloaded);
++      const base = JSON.parse(bytes);
++      assert.deepEqual([base.id, base.levelRevision, base.name, base.status], [51, 2, '青渠新田', 'draft']);
++      const destination = path.resolve(process.env.CANAL_LEVEL_51_EXPORT);
++      if (fs.existsSync(destination)) assert.deepEqual(fs.readFileSync(destination), bytes);
++      else fs.writeFileSync(destination, bytes, { flag: 'wx' });
++      console.log('PASS Edge: seeded level 51, manual edit control, native verification, draft-only JSON downloaded.');
++      return;
++    }
+     await click('#new');
+     await click('#dialog button:first-child');
+     await until(() => has('#selection-title', '51'), 'blank 51 created');
+@@ -147,6 +189,27 @@ async function main() {
+       assert.equal(await count('#trial-board [data-cell="1,2"] .pipe-icon'), 1);
+       assert.ok(await count('#trial-log li') >= 1);
+       await click('#trial-close');
++      await click('#generate');
++      await evaluate(`document.querySelectorAll('#dialog input')[3].value='50';
++        const observer=new MutationObserver(() => {
++          if (document.querySelector('#dialog h2')?.textContent==='生成结果') {
++            observer.disconnect();
++            document.querySelector('#dialog .controls button').click();
++          }
++        });
++        observer.observe(document.querySelector('#dialog-body'),{childList:true});
++        document.querySelector('#dialog .controls button:first-child').click();`);
++      await until(() => has('#dialog p', '已停止'), 'batch cancelled promptly');
++      assert.ok(await count('#dialog li') < 50);
++      await click('#dialog .controls button:last-child');
++      await click('#generate');
++      await evaluate(`const form=document.querySelector('#dialog form');
++        form.querySelectorAll('input')[3].value='1';
++        form.querySelectorAll('input')[5].value='1';`);
++      await click('#dialog .controls button:first-child');
++      await until(() => has('#dialog li', 'unknown'), 'non-proven trial preserves a draft option');
++      assert.equal(await evaluate('document.querySelector("#dialog .controls button:nth-child(2)").disabled'), true);
++      await click('#dialog .controls button:last-child');
+     }
+     assert.deepEqual(errors, []);
+     if (process.argv[2]) {
+@@ -154,10 +217,10 @@ async function main() {
+       fs.writeFileSync(process.argv[2], Buffer.from(result.data, 'base64'));
+     }
+     console.log('PASS Edge: live editor, 20 read-only levels, import/verify/play/undo, paint/redo, reload, conflict and storage isolation');
++    });
+   } finally {
+-    socket?.close();
+-    browser.kill();
+     server.close();
+   }
+ }
+-main().catch(error => { console.error(error); process.exitCode = 1; });
++if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });
++module.exports = { browserSession, until };
+diff --git a/docs/levels/B-integration.md b/docs/levels/B-integration.md
+index 06cf359..3acac42 100644
+--- a/docs/levels/B-integration.md
++++ b/docs/levels/B-integration.md
+@@ -27,3 +27,5 @@
+ | 人工与真机 | 未测。异形、多向外源、泉眼、干裂、奖池、分区、触控和计时需分别在微信真机复核。旧浏览器测试所需的 Playwright 缺失。 |
+ 
+ 门 B 的自动项通过，可开始独立编辑器。逐关人工试玩、审核和微信真机验收仍阻断 21–50 发布。
++
++后续补测使用现有微信浏览器适配层在 Edge 运行真实 Canvas。第 21、22、27、34、38、43、47、50 关通过水源与奖池文字位置、触控铺设和材料栏可达性检查，覆盖 6×6 至 8×8 的异形图、泉眼、干裂田和分区。该测试使用两个模拟手机视口。[位置证据](B-canvas.json) [第 47 关截图](B-canvas-47.png)
+diff --git a/tools/level-development/level_51_draft.json b/tools/level-development/level_51_draft.json
+new file mode 100644
+index 0000000..1f1d976
+--- /dev/null
++++ b/tools/level-development/level_51_draft.json
+@@ -0,0 +1,196 @@
++{
++  "id": 51,
++  "n": 6,
++  "rows": 6,
++  "cols": 6,
++  "schemaVersion": 1,
++  "levelRevision": 2,
++  "generatorVersion": "editor-seeded-1",
++  "seed": 20261223,
++  "status": "draft",
++  "name": "青渠新田",
++  "theme": "错落阶梯",
++  "difficulty": 2,
++  "shape": [
++    "ff....",
++    "fff...",
++    ".fff..",
++    "..fff.",
++    "...fff",
++    "....ff"
++  ],
++  "biome": "terrace",
++  "tip": "",
++  "source": {
++    "side": "W",
++    "row": 1,
++    "col": 0
++  },
++  "sourceRow": 1,
++  "blocks": [],
++  "pre": 2,
++  "initialPipes": [
++    {
++      "row": 1,
++      "col": 0,
++      "mask": 10,
++      "source": "pre"
++    },
++    {
++      "row": 1,
++      "col": 1,
++      "mask": 13,
++      "source": "pre"
++    }
++  ],
++  "challenge": "不用弃件",
++  "challengeType": "noDiscard",
++  "allowedRoles": [
++    "shi",
++    "ten",
++    "real",
++    "market"
++  ],
++  "timeLimitSeconds": 70,
++  "discardLimit": 2,
++  "passRate": 0.6,
++  "threeStarRate": 0.9,
++  "threeStarTimeRatio": 0.7,
++  "materialQueue": [
++    3,
++    13,
++    3,
++    13,
++    3,
++    13,
++    3,
++    9,
++    6,
++    5,
++    5,
++    5,
++    12,
++    3,
++    3,
++    15,
++    12,
++    5,
++    15,
++    14,
++    14,
++    3,
++    6,
++    6,
++    12,
++    12,
++    14,
++    15,
++    9,
++    9,
++    10,
++    5,
++    11,
++    12,
++    11,
++    15,
++    3,
++    3,
++    14,
++    15,
++    15,
++    12,
++    5,
++    10,
++    12,
++    3,
++    15,
++    10,
++    12,
++    7,
++    11,
++    13,
++    6,
++    11,
++    10,
++    15,
++    11,
++    9,
++    14,
++    13,
++    13,
++    9,
++    7,
++    9,
++    6,
++    14,
++    10,
++    14,
++    9,
++    3,
++    11,
++    6,
++    11,
++    14,
++    15,
++    13,
++    5,
++    5,
++    13,
++    13,
++    12,
++    15,
++    3,
++    15,
++    10,
++    7,
++    7,
++    10,
++    9,
++    7,
++    6,
++    7,
++    7,
++    14,
++    9,
++    6,
++    6,
++    15,
++    5,
++    9,
++    10,
++    12,
++    12,
++    12,
++    14,
++    10,
++    5,
++    14,
++    15,
++    7,
++    13,
++    5,
++    14,
++    9,
++    13,
++    15,
++    15,
++    9,
++    10,
++    3,
++    5,
++    6,
++    13,
++    3,
++    5,
++    15,
++    3,
++    5,
++    11,
++    12,
++    10,
++    15,
++    3,
++    15
++  ],
++  "walkOrder": "SENW"
++}
+diff --git a/tests/level-51.cjs b/tests/level-51.cjs
+new file mode 100644
+index 0000000..6228614
+--- /dev/null
++++ b/tests/level-51.cjs
+@@ -0,0 +1,120 @@
++const assert = require('node:assert/strict');
++const fs = require('node:fs');
++const path = require('node:path');
++const vm = require('node:vm');
++const { createHash } = require('node:crypto');
++const { buildPreview } = require('../tools/level-development/build-preview.cjs');
++const { sourceBundle } = require('../tools/level-editor/bundle.cjs');
++const level50 = require('../tools/level-development/level_proofs.json').at(-1);
++const draft = path.resolve(__dirname, '../tools/level-development/level_51_draft.json');
++const exported = JSON.parse(fs.readFileSync(draft, 'utf8'));
++const baseline = require('../docs/levels/baseline.json');
++
++function gameAt(directory, cleared) {
++  const rules = require(path.join(directory, 'shared/rules'));
++  const { createSession } = require(path.join(directory, 'scenes/session'));
++  const { nextIndex } = require(path.join(directory, 'shared/progress'));
++  const old = {
++    rewards: Array.from({ length: cleared }, (_, i) => i + 1),
++    bag: [null, null, null, null], gifted: ['rotate', 'time', 'bomb'], gold: 12,
++  };
++  let now = 0;
++  let saved;
++  const host = {
++    random: () => .33, now: () => now, wallNow: () => now, reducedMotion: true,
++    load: () => structuredClone(old),
++    save: (key, value) => { assert.equal(key, 'canal-battle-v36-stage-one'); saved = structuredClone(value); },
++  };
++  const session = createSession(host);
++  const noop = () => {};
++  session.attachSound({
++    play: noop, unlock: noop, stopChannel: noop, syncAmbience: noop, stopWater: noop,
++    startWater: noop, villagers: noop, sprout: noop, applySetting: noop, halt: noop,
++  });
++  const tap = session.dispatch;
++  function ready() {
++    assert.equal(session.state.overlay, 'shop');
++    tap('shop-continue');
++    assert.equal(session.state.overlay, 'prepare');
++    tap('prep-start');
++  }
++  function play(actions) {
++    const round = session.state.round;
++    for (const [i, step] of actions.entries()) {
++      now += step.ms ?? (i ? 1600 : 0);
++      session.tick(now);
++      if (step.op === 'flow') {
++        tap('flow');
++        break;
++      }
++      const cell = step.row + ',' + step.col;
++      assert.equal(step.op, 'place');
++      assert.equal(round.queue[0], step.mask);
++      assert.equal(rules.canPlace(round, cell), true);
++      tap('cell', { cell });
++      assert.deepEqual(round.pipes[cell], { mask: step.mask, source: 'hand' });
++    }
++    assert.equal(round.result.committed, true);
++    assert.equal(round.result.stars, 3);
++    assert.deepEqual([round.discardUsed, round.skillUsed, round.revives, round.used], [0, false, 0, {}]);
++    return round.result;
++  }
++  tap('continue');
++  ready();
++  return { state: session.state, rules, play, tap, ready, next: () => nextIndex(session.state.profile), save: () => saved };
++}
++
++const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
++const preview50 = buildPreview();
++const preview51 = buildPreview({ extraFile: draft });
++const app50 = gameAt(preview50, 49);
++const app51 = gameAt(preview51, 49);
++assert.equal(app50.rules.LEVELS.length, 50);
++assert.equal(app51.rules.LEVELS.length, 51);
++assert.deepEqual(app51.rules.LEVELS.slice(0, 50), app50.rules.LEVELS);
++assert.equal(hash(app51.rules.LEVELS.slice(0, 20)), baseline.levelsSha256);
++assert.deepEqual(app51.rules.LEVELS.at(-1), exported);
++assert.equal(exported.status, 'draft');
++assert.throws(() => buildPreview({ extraFile: require.resolve('../tools/level-development/levels_21_50.json') }), /第 51 关/);
++assert.equal(app50.state.round.level.id, 50);
++assert.equal(app51.state.round.level.id, 50);
++assert.deepEqual(app50.play(level50.actions), app51.play(level50.actions));
++app50.tap('next');
++assert.equal(app50.state.overlay, 'shop');
++assert.equal(app50.state.target, null);
++assert.equal(app50.next(), null);
++app51.tap('next');
++assert.equal(app51.state.target, 50);
++app51.ready();
++assert.equal(app51.state.round.level.id, 51);
++assert.equal(app51.state.round.base, exported.timeLimitSeconds);
++assert.deepEqual(app51.state.round.queue, exported.materialQueue);
++
++const bundle = vm.runInThisContext(sourceBundle());
++const engine = bundle.scope()('tools/level-editor/engine.js');
++const proof = engine.tryProof(bundle.scope, exported);
++assert.equal(proof.stars, 3);
++const result = app51.play(proof.actions);
++assert.equal(result.rate, proof.rate);
++assert.equal(app51.save().rewards.length, 51);
++assert.equal(app51.save().bestByLevel[51].stars, 3);
++app51.tap('next');
++assert.equal(app51.state.overlay, 'shop');
++assert.equal(app51.state.target, null);
++assert.equal(app51.next(), null);
++
++for (const output of [preview50, preview51]) {
++  const files = fs.readdirSync(output, { recursive: true }).map(file => file.replaceAll('\\', '/'));
++  assert.ok(files.every(file => !/editor|proof|debug|fixtures|project\.private\.config|\.~#0/i.test(file)));
++}
++assert.deepEqual(require('../game/shared/level-pack'), []);
++const evidence = {
++  title: exported.name, id: 51, revision: exported.levelRevision, status: exported.status,
++  baseSha256: hash(exported), first50Sha256: hash(app50.rules.LEVELS),
++  ruleVersion: bundle.ruleVersion, normal: { stars: result.stars, points: result.points, wet: result.cnt, total: result.total,
++    operations: proof.actions.length - 1, seconds: proof.seconds },
++  paths: { preview50: '50 → shop', preview51: '50 → 51 → shop' },
++  humanApproval: 'pending',
++};
++if (process.argv[2]) fs.writeFileSync(process.argv[2], JSON.stringify(evidence, null, 2) + '\n');
++console.log('PASS editor-exported 51 round trip, independent 50 and 51 builds, first 50 preserved:', evidence.normal);
+diff --git a/tests/levels-21-50-browser.cjs b/tests/levels-21-50-browser.cjs
+new file mode 100644
+index 0000000..6126788
+--- /dev/null
++++ b/tests/levels-21-50-browser.cjs
+@@ -0,0 +1,147 @@
++const assert = require('node:assert/strict');
++const fs = require('node:fs');
++const http = require('node:http');
++const path = require('node:path');
++const vm = require('node:vm');
++const { browserSession, until } = require('./level-editor-browser.cjs');
++const { buildPreview } = require('../tools/level-development/build-preview.cjs');
++const candidates = require('../tools/level-development/levels_21_50.json');
++const proofs = require('../tools/level-development/level_proofs.json');
++
++function realBrowserHarness(project) {
++  // Use the existing app importer and wx shim with the 50-level preview root.
++  const filename = path.join(__dirname, 'stage-one-browser.cjs');
++  const script = fs.readFileSync(filename, 'utf8').replace(
++    "const game = path.join(project, 'game');", 'const game = process.env.CANAL_HARNESS_GAME;',
++  );
++  const read = vm.runInThisContext('(function(require,module,__dirname,process){' + script + '\n})', { filename });
++  const harness = { exports: {} };
++  read(name => name === 'playwright' ? {} : require(name), harness, __dirname,
++    { env: { CANAL_HARNESS_GAME: project } });
++  return harness.exports;
++}
++
++async function main() {
++  const preview = buildPreview();
++  const { run, shim } = realBrowserHarness(preview);
++  const gamePage = (id) => {
++    const rewards = Array.from({ length: id - 1 }, (_, i) => i + 1);
++    const fixture = { rewards, reduceMotion: true, introSeen: true, soundEnabled: false,
++      effectsEnabled: false, villagersEnabled: false, ambienceEnabled: false, musicEnabled: false };
++    return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
++      <style>html,body{padding:0;margin:0;overflow:hidden}canvas{display:block;touch-action:none}</style><body>
++      <script>
++        window.canalErrors = [];
++        window.addEventListener('error', event => canalErrors.push(event.message));
++        const report = console.error.bind(console);
++        console.error = (...args) => { canalErrors.push(args.map(String).join(' ')); report(...args); };
++        (${shim})();
++        localStorage.setItem('canal-battle-v36-stage-one',${JSON.stringify(JSON.stringify(fixture))});
++        const paint = CanvasRenderingContext2D.prototype.fillText;
++        window.canalLabels = [];
++        CanvasRenderingContext2D.prototype.fillText = function(value,x,y,...args) {
++          if (this.canvas === document.querySelector('canvas') && /^(水源|奖池|北田|南田|上田|下田|东泉|西岸|南圃|西谷|东谷|南谷)$/.test(value)) {
++            const p=this.getTransform().transformPoint({x,y});
++            if (canalLabels.length < 1500) canalLabels.push({value,x:p.x,y:p.y});
++          }
++          return paint.call(this,value,x,y,...args);
++        };
++      </script><script src="/game.bundle.js"></script>`;
++  };
++  const server = http.createServer((req, res) => {
++    const url = new URL(req.url, 'http://localhost');
++    if (url.pathname === '/') {
++      res.setHeader('Content-Type', 'text/html; charset=utf-8');
++      return res.end(gamePage(Number(url.searchParams.get('id'))));
++    }
++    if (url.pathname === '/game.bundle.js') {
++      res.setHeader('Content-Type', 'text/javascript; charset=utf-8');
++      return res.end(run);
++    }
++    if (url.pathname.startsWith('/assets/')) {
++      const file = path.resolve(preview, '.' + decodeURIComponent(url.pathname));
++      const relative = path.relative(preview, file);
++      if (relative.startsWith('assets' + path.sep) && fs.existsSync(file)) {
++        if (path.extname(file) === '.png') res.setHeader('Content-Type', 'image/png');
++        return fs.createReadStream(file).pipe(res);
++      }
++    }
++    res.statusCode = 404;
++    res.end();
++  });
++  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
++  const results = [];
++  try {
++    await browserSession(async ({ send, evaluate, errors }) => {
++      const root = 'http://127.0.0.1:' + server.address().port;
++      async function tapPoint(point) {
++        await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
++        await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
++      }
++      async function tap(action) {
++        const hit = await until(() => evaluate(`(() => {
++          const hit=window.v36?.ui.hits.find(item=>item.action===${JSON.stringify(action)});
++          return hit && { x: hit.b.x+hit.b.w/2, y: hit.b.y+hit.b.h/2 };
++        })()`), action).catch(async error => {
++          throw new Error(error.message + ' ' + JSON.stringify(await evaluate(`({
++            errors: window.canalErrors, overlay: window.v36?.state.overlay, hits: window.v36?.ui.hits.map(hit=>hit.action)
++          })`)));
++        });
++        await tapPoint(hit);
++      }
++      for (const id of [21, 22, 27, 34, 38, 43, 47, 50]) {
++        const w = id >= 43 ? 360 : 390;
++        const h = id >= 43 ? 667 : 844;
++        await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true });
++        await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
++        await send('Page.navigate', { url: root + '/?id=' + id });
++        await tap('continue');
++        await tap('shop-continue');
++        await tap('prep-start');
++        await until(() => evaluate('window.v36?.state.round?.level.id === ' + id +
++          ' && !window.v36.state.overlay && window.v36.ui.cells.length > 0'), 'active level ' + id);
++        const expected = candidates.find(level => level.id === id);
++        const snapshot = await evaluate(`(() => {
++          const {state:{round},ui}=v36;
++          return { cells:ui.cells.length, queue:round.queue.slice(0,4), total:round.total, remaining:round.remaining,
++            labels:[...new Map(canalLabels.map(label=>[JSON.stringify(label),label])).values()] };
++        })()`);
++        assert.deepEqual(snapshot.queue, expected.materialQueue.slice(0, 4));
++        assert.equal(snapshot.remaining, expected.timeLimitSeconds);
++        assert.ok(snapshot.labels.some(label => label.value === '水源'));
++        if (expected.bonusRow != null) assert.ok(snapshot.labels.some(label => label.value === '奖池'));
++        for (const label of snapshot.labels) assert.ok(label.x > 0 && label.y > 0 && label.x < w && label.y < h);
++        const first = proofs.find(proof => proof.id === id).actions[0];
++        const cell = first.row + ',' + first.col;
++        const point = await evaluate(`(() => {
++          const { b } = v36.ui.cells.find(hit=>hit.id===${JSON.stringify(cell)});
++          return {x:b.x+b.w/2,y:b.y+b.h/2};
++        })()`);
++        await tapPoint(point);
++        await until(() => evaluate(`v36.state.round.pipes[${JSON.stringify(cell)}]?.mask === ${first.mask}`), 'place ' + id);
++        results.push({ id, viewport: [w, h], touched: cell, mask: first.mask, ...snapshot });
++        if (id === 47 && process.argv[3]) {
++          const frame = await send('Page.captureScreenshot', { format: 'png' });
++          fs.writeFileSync(process.argv[3], Buffer.from(frame.data, 'base64'));
++        }
++        const inView = () => evaluate(`['hand','flow'].every(action=>v36.ui.hits.some(hit=>
++          hit.action===action && hit.b.y+hit.b.h/2>0 && hit.b.y+hit.b.h/2<innerHeight))`);
++        if (!await inView()) {
++          await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: w - 12, y: h - 22 }] });
++          await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: w - 12, y: h - 260 }] });
++          await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
++        }
++        await until(inView, 'hand and flow visible after scroll ' + id);
++        await tap('hand');
++        await until(() => evaluate('v36.state.speech.includes("当前")'), 'hand interaction ' + id);
++        results.at(-1).handAndFlowAccessible = true;
++      }
++      assert.deepEqual(errors, []);
++    });
++  } finally {
++    server.close();
++  }
++  if (process.argv[2]) fs.writeFileSync(process.argv[2], JSON.stringify(results, null, 2) + '\n');
++  console.log('PASS Edge wx shim: actual Canvas layout, map labels and browser touch on eight 6×6–8×8 maps.');
++}
++main().catch(error => { console.error(error); process.exitCode = 1; });
+diff --git a/docs/levels/D-production-guide.md b/docs/levels/D-production-guide.md
+new file mode 100644
+index 0000000..f2fda65
+--- /dev/null
++++ b/docs/levels/D-production-guide.md
+@@ -0,0 +1,42 @@
++# P1 D · 第 51 关联调与后续生产
++
++## 第 51 关 青渠新田
++
++本次用 V3 的「错落阶梯」模板和种子 `20261223` 新建第 51 关，使用编辑器修改名称后保存为 r2。通过真实规则验证后，使用基础 JSON 下载操作取得[测试草稿](../../tools/level-development/level_51_draft.json)，再交给和 21–50 共用的配置加载器。当前状态 `draft`，待人工试玩及审核。
++
++| 文件 | 目的 |
++| --- | --- |
++| `tools/level-development/level_51_draft.json` | 浏览器实际下载的第 51 关基础草稿。 |
++| `tools/level-development/build-preview.cjs` | 支持显式选择附加第 51 关的独立联调目录。默认仍构建到 50。 |
++| `tests/level-editor-browser.cjs`、`tests/level-51.cjs` | Edge 实际导出，随后在正式游戏会话中逐步验证两个联调版本。 |
++| `tests/levels-21-50-browser.cjs`、`docs/levels/B-canvas.json` | 使用现有 wx 浏览器适配复核八张新关地图的真实 Canvas 绘制和触控。 |
++| `docs/levels/D-level-51.json` | 草稿及前 50 关指纹、规则版本和验证结果。 |
++
++| 检查 | 结果与证据 |
++| --- | --- |
++| 浏览器导出 | 通过。`$env:CANAL_LEVEL_51_EXPORT=(Join-Path (Get-Location) 'tools/level-development/level_51_draft.json'); node tests/level-editor-browser.cjs`。Edge 实际点击生成、编辑、校验和下载。未登记人工审核，因此候选按钮禁用。 |
++| 开发加载和玩法 | 通过。`node tests/level-51.cjs docs/levels/D-level-51.json`。默认联调版 50 结束进入商店；单独 51 测试版完成 50→51→商店。51 的正式 session 确认 14 步、16/16 灌溉、3 星、856 分，模拟用时 22.4 秒。没有消耗技能、付费道具、弃件、复活或广告。 |
++| 数据和隔离 | 通过。两份联调版的前 50 逐字段相等，SHA-256 `04818ebd801e129ff56e2041d59f45292a1a30cf8171e11436b93172c4dff46e`。正式 `game/shared/level-pack.js` 为空，正式工程读取既有 20 关，草稿和证明在 `tools/`。两份联调目录的内容扫描通过。 |
++| 既有回归 | 通过。门 A/B/C1/C2 的 Node 校验复跑通过。第 51 关阶段没有修改玩家目录。 |
++| 微信开发者工具 | 未测完成。已执行本机 CLI 的本地自动化入口，沙箱在写入工具用户目录的 `.cli` 时返回 EPERM。 |
++| 人工审核 / 真机 | 未测。第 51 关仍是内部草稿。桌面浏览器和实际引擎的自动回放记录独立于微信真机及人工试玩。 |
++
++门 D 自动项通过。人工审核仍待完成，第 51 关不属于本次正式 50 关。
++
++## 策划操作
++
++1. 从项目根目录运行 `node tools/level-editor/server.cjs`，打开 [本地关卡编辑器](http://127.0.0.1:4173)。`game/` 的真实 1–20 关作为只读资料。首次使用可载入 21–50 草稿批次，也可导入之前保存的草稿库。
++2. 使用空白田或模板建关，指定未占用编号。设地形、源、奖池、预铺、固定队列、时间和挑战。弃件和经济规则沿用现行值。冲突时可取消整批导入、明确替换草稿、或复制到指定空闲编号。已发布和归档的关卡从副本继续。
++3. 点击「验证结构 / 可解性」，确认覆盖、星级和计时结果。有限搜索为 `unknown` 时可以调整配置，或在隔离试玩实际铺设、放水并验证本局记录。修改使原证明失效，需要重新校验。
++4. 人工逐关试玩。记录设备、版本、时间、失败原因，以及异形边缘、所有方向水源、泉眼、干裂田、奖池、区域文字和触控。如果通过，在工具里登记审核人和结论。含内部剧情或标注时，确认选择「仅基础数据兼容导出」。分区挑战进入玩家端必须能等价投影为 80% 矩形评分。其他扩展能力完整保存在 V3 草稿，后续按独立需求评审。
++5. 把候选 ZIP、完整 V3 草稿备份和真机验收记录交给 Codex。候选 ZIP 包含固定 base JSON 与审核索引。Codex 核对关号、修订、内容及规则指纹，再向玩家端连续注册、重跑测试、构建并经正式微信审核流程发布。当前方式是随小游戏版本构建和提交审核。
++6. 通过「导出草稿库」做本地快照，导出目录遵循浏览器设置。回滚时可查看编辑器修订历史；跨机使用旧草稿备份恢复时，需要明确处理重复关号。提交玩家发布数据后，继续保留对应的 JSON、修订与审核记录。
++
++## 微信联调边界
++
++```powershell
++node tools/level-development/build-preview.cjs
++node tools/level-development/build-preview.cjs tools/level-development/level_51_draft.json
++```
++
++第一条生成 1–50 联调目录，第二条生成额外包含 51 草稿的独立目录。在微信开发者工具选择命令打印的目录用作本地联调。最终 50 关正式构建只应接入审核通过的新增配置。第 51 关的测试注册、编辑器、模拟事件、参考证明和审查夹具不能进入玩家包。
+diff --git a/docs/levels/D-level-51.json b/docs/levels/D-level-51.json
+new file mode 100644
+index 0000000..630f1b4
+--- /dev/null
++++ b/docs/levels/D-level-51.json
+@@ -0,0 +1,22 @@
++{
++  "title": "青渠新田",
++  "id": 51,
++  "revision": 2,
++  "status": "draft",
++  "baseSha256": "20083492dd0f51c0205ad2895c821004c25aeffac882cd403922a9b57847b7cb",
++  "first50Sha256": "04818ebd801e129ff56e2041d59f45292a1a30cf8171e11436b93172c4dff46e",
++  "ruleVersion": "a113266a7752dc92f313e6b496da8853930fa3b0940c2ef6405f90473421c437",
++  "normal": {
++    "stars": 3,
++    "points": 856,
++    "wet": 16,
++    "total": 16,
++    "operations": 14,
++    "seconds": 22.400000000000002
++  },
++  "paths": {
++    "preview50": "50 → shop",
++    "preview51": "50 → 51 → shop"
++  },
++  "humanApproval": "pending"
++}
+diff --git a/docs/levels/B-canvas.json b/docs/levels/B-canvas.json
+new file mode 100644
+index 0000000..c87211c
+--- /dev/null
++++ b/docs/levels/B-canvas.json
+@@ -0,0 +1,280 @@
++[
++  {
++    "id": 21,
++    "viewport": [
++      390,
++      844
++    ],
++    "touched": "1,2",
++    "mask": 12,
++    "cells": 36,
++    "queue": [
++      12,
++      3,
++      12,
++      3
++    ],
++    "total": 20,
++    "remaining": 110,
++    "labels": [
++      {
++        "value": "水源",
++        "x": 29.25,
++        "y": 367.25
++      }
++    ],
++    "handAndFlowAccessible": true
++  },
++  {
++    "id": 22,
++    "viewport": [
++      390,
++      844
++    ],
++    "touched": "3,2",
++    "mask": 7,
++    "cells": 36,
++    "queue": [
++      7,
++      10,
++      3,
++      15
++    ],
++    "total": 22,
++    "remaining": 115,
++    "labels": [
++      {
++        "value": "水源",
++        "x": 225,
++        "y": 578
++      }
++    ],
++    "handAndFlowAccessible": true
++  },
++  {
++    "id": 27,
++    "viewport": [
++      390,
++      844
++    ],
++    "touched": "0,1",
++    "mask": 10,
++    "cells": 36,
++    "queue": [
++      10,
++      10,
++      10,
++      10
++    ],
++    "total": 24,
++    "remaining": 110,
++    "labels": [
++      {
++        "value": "水源",
++        "x": 29.25,
++        "y": 322.25
++      },
++      {
++        "value": "上田",
++        "x": 195,
++        "y": 246.5
++      },
++      {
++        "value": "下田",
++        "x": 240,
++        "y": 381.5
++      }
++    ],
++    "handAndFlowAccessible": true
++  },
++  {
++    "id": 34,
++    "viewport": [
++      390,
++      844
++    ],
++    "touched": "0,0",
++    "mask": 7,
++    "cells": 49,
++    "queue": [
++      7,
++      10,
++      10,
++      10
++    ],
++    "total": 31,
++    "remaining": 115,
++    "labels": [
++      {
++        "value": "水源",
++        "x": 139.5,
++        "y": 245
++      },
++      {
++        "value": "奖池",
++        "x": 356.25,
++        "y": 556.25
++      }
++    ],
++    "handAndFlowAccessible": true
++  },
++  {
++    "id": 38,
++    "viewport": [
++      390,
++      844
++    ],
++    "touched": "0,0",
++    "mask": 10,
++    "cells": 49,
++    "queue": [
++      10,
++      10,
++      10,
++      10
++    ],
++    "total": 36,
++    "remaining": 125,
++    "labels": [
++      {
++        "value": "水源",
++        "x": 30.75,
++        "y": 323
++      },
++      {
++        "value": "水源",
++        "x": 358.5,
++        "y": 548.75
++      },
++      {
++        "value": "北田",
++        "x": 194.25,
++        "y": 249.5
++      },
++      {
++        "value": "南田",
++        "x": 194.25,
++        "y": 399.5
++      }
++    ],
++    "handAndFlowAccessible": true
++  },
++  {
++    "id": 43,
++    "viewport": [
++      360,
++      667
++    ],
++    "touched": "1,0",
++    "mask": 10,
++    "cells": 64,
++    "queue": [
++      10,
++      10,
++      10,
++      9
++    ],
++    "total": 30,
++    "remaining": 110,
++    "labels": [
++      {
++        "value": "水源",
++        "x": 28.384615384615383,
++        "y": 310.53846153846155
++      },
++      {
++        "value": "西谷",
++        "x": 103.84615384615384,
++        "y": 214.30769230769232
++      },
++      {
++        "value": "东谷",
++        "x": 256.15384615384613,
++        "y": 214.30769230769232
++      },
++      {
++        "value": "南谷",
++        "x": 180,
++        "y": 336.1538461538462
++      }
++    ],
++    "handAndFlowAccessible": true
++  },
++  {
++    "id": 47,
++    "viewport": [
++      360,
++      667
++    ],
++    "touched": "2,0",
++    "mask": 3,
++    "cells": 64,
++    "queue": [
++      3,
++      10,
++      5,
++      9
++    ],
++    "total": 31,
++    "remaining": 110,
++    "labels": [
++      {
++        "value": "水源",
++        "x": 31.153846153846153,
++        "y": 326.46153846153845
++      },
++      {
++        "value": "水源",
++        "x": 206.3076923076923,
++        "y": 213.6153846153846
++      },
++      {
++        "value": "奖池",
++        "x": 328.8461538461538,
++        "y": 355.53846153846155
++      }
++    ],
++    "handAndFlowAccessible": true
++  },
++  {
++    "id": 50,
++    "viewport": [
++      360,
++      667
++    ],
++    "touched": "1,0",
++    "mask": 12,
++    "cells": 64,
++    "queue": [
++      12,
++      3,
++      5,
++      10
++    ],
++    "total": 37,
++    "remaining": 115,
++    "labels": [
++      {
++        "value": "水源",
++        "x": 28.384615384615383,
++        "y": 310.53846153846155
++      },
++      {
++        "value": "西岸",
++        "x": 119.07692307692308,
++        "y": 214.30769230769232
++      },
++      {
++        "value": "东泉",
++        "x": 256.15384615384613,
++        "y": 214.30769230769232
++      },
++      {
++        "value": "南圃",
++        "x": 180,
++        "y": 366.61538461538464
++      }
++    ],
++    "handAndFlowAccessible": true
++  }
++]

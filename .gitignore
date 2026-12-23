@@ -8,12 +8,14 @@
 **/*.key
 **/*.p12
 **/*.pfx
+**/*recovery-codes*.txt
 
 # Installed dependencies and temporary files
 node_modules/
 __pycache__/
 *.pyc
 *.log
+*.~#*
 .DS_Store
 Thumbs.db
 
@@ -21,6 +23,7 @@ Thumbs.db
 *.zip
 *.bundle
 /换机备份/
+/水渠大作战_01-50关_待审联调/
 /阶段一验收/
 /阶段二验收/*
 !/阶段二验收/资源清单.json

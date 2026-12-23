@@ -1,0 +1,1111 @@
+diff --git a/tools/level-editor/advanced.js b/tools/level-editor/advanced.js
+index 3fd2631..1f6f912 100644
+--- a/tools/level-editor/advanced.js
++++ b/tools/level-editor/advanced.js
+@@ -1,8 +1,8 @@
+ 'use strict';
+ 
+ window.installCanalAdvanced = function install(ctx) {
+-  const { $, bundle, model, rules, engine, state, edit, writable, render, notice, show, labeled,
+-    element, button, option, safe, importValues, usedIds, nextId, library } = ctx;
++  const { $, bundle, model, rules, engine, state, edit, writable, render, show, labeled,
++    element, button, safe, importValues, usedIds, nextId, library } = ctx;
+   const load = bundle.scope();
+   const generator = load('tools/level-editor/generator.js');
+   const story = load('tools/level-editor/story.js');
+@@ -10,7 +10,6 @@ window.installCanalAdvanced = function install(ctx) {
+   let storage = { proofs: {}, storyOrigins: {} };
+   try { storage = JSON.parse(localStorage.getItem(advancedStorage) || 'null') || storage; } catch {}
+   const save = () => localStorage.setItem(advancedStorage, JSON.stringify(storage));
+-  const colors = ['#2e806c', '#956c21', '#71579e', '#3c7b9b', '#a34f55', '#947538'];
+   const eventNames = {
+     enter: '进入', firstPlace: '首次铺设', firstConnect: '首次连接', placements: '累计铺设', streak: '连击',
+     undo: '撤回', invalid: '非法操作', blockedRock: '点到石块', discard: '弃件', timeLeft: '剩余秒数',
+@@ -19,82 +18,15 @@ window.installCanalAdvanced = function install(ctx) {
+   };
+   const speakers = { current: '当前角色', shi: '阿石', ten: '阿十', real: '阿实', market: '阿市',
+     grandma: '老奶奶', farmer: '村民', aunt: '婶婶', boy: '小孩' };
+-  let activeZone = null;
+-  let showColors = true;
+   let activeTrial = null;
+   let batch = null;
+-  option($('layer'), 'zone', '扩展分区');
+ 
+   function getExtension(entry) {
+     return entry.extension ||= model.emptyExtension(entry.base);
+   }
+-  function sync(entry) {
+-    const ext = entry.extension;
+-    if (!ext?.zones.length) {
+-      if (ext) ext.requiresExtendedZoneScoring = false;
+-      return;
+-    }
+-    if (entry.base.challengeType !== 'zones') {
+-      ext.requiresExtendedZoneScoring = false;
+-      return;
+-    }
+-    const rectangles = ext.zones.map(zone => zone.cells.length && zone.target === 80 && model.rectangular(zone));
+-    ext.requiresExtendedZoneScoring = rectangles.some(rect => !rect);
+-    if (ext.requiresExtendedZoneScoring) delete entry.base.zones;
+-    else entry.base.zones = ext.zones.map((zone, index) => ({ name: zone.name, rect: rectangles[index] }));
+-  }
+   function zoneAt(key, entry) {
+-    if (!showColors) return undefined;
+     return entry?.extension?.zones.find(zone => zone.cells.includes(key));
+   }
+-  function paint(entry, cells, erase) {
+-    const { base } = entry;
+-    const zones = getExtension(entry).zones;
+-    const zone = zones.find(zone => zone.id === activeZone);
+-    if (!zone) return notice('请在扩展区域中选择一个分区。', true);
+-    const next = new Set(zone.cells);
+-    for (const [row, col] of cells) {
+-      const key = rules.key(row, col);
+-      if (erase) next.delete(key);
+-      else if (base.shape[row][col] !== 'f') notice('分区只选有效田格 · ' + key, true);
+-      else if (zones.some(other => other.id !== zone.id && other.cells.includes(key))) notice('格子已属另一分区 · ' + key, true);
+-      else next.add(key);
+-    }
+-    zone.cells = [...next];
+-  }
+-  async function editZone(index) {
+-    const ext = state().extension;
+-    const prior = ext?.zones[index];
+-    const name = labeled('分区名', prior?.name || '分区 ' + ((ext?.zones.length || 0) + 1));
+-    const color = labeled('颜色', prior?.color || colors[(ext?.zones.length || 0) % colors.length], { type: 'color' });
+-    const target = labeled('目标灌溉率（%）', prior?.target || 80, { type: 'number', min: 1, max: 100 });
+-    name.input.required = true;
+-    const choice = await show('扩展分区', [name.label, color.label, target.label], [
+-      ['保存', 'save'], ...(prior ? [['删除分区', 'delete']] : []), ['取消', null],
+-    ]);
+-    if (!choice) return;
+-    edit(entry => {
+-      const zones = getExtension(entry).zones;
+-      if (choice === 'delete') {
+-        zones.splice(index, 1);
+-        activeZone = null;
+-        if (!zones.length && entry.base.challengeType === 'zones') {
+-          entry.base.challengeType = 'none';
+-          entry.base.challenge = '无额外挑战';
+-          delete entry.base.zones;
+-        }
+-      } else {
+-        if (!prior && zones.length >= 12) throw new Error('最多添加 12 个分区');
+-        const id = prior?.id || 'zone-' + Date.now().toString(36);
+-        const zone = { id, name: name.input.value.trim(), color: color.input.value,
+-          target: Number(target.input.value), cells: prior?.cells || [] };
+-        if (prior) zones[index] = zone;
+-        else zones.push(zone);
+-        activeZone = id;
+-        $('layer').value = 'zone';
+-      }
+-    });
+-  }
+ 
+   async function editDialogue(index) {
+     const dialogues = state().extension?.dialogues || [];
+@@ -158,32 +90,6 @@ window.installCanalAdvanced = function install(ctx) {
+       root.replaceChildren();
+       return;
+     }
+-    const section = element('section');
+-    const options = element('div', undefined, 'controls');
+-    const add = button('新增区域', safe(() => editZone(ext?.zones.length || 0)));
+-    add.disabled = !writable();
+-    const activate = button(entry.base.challengeType === 'zones' ? '关闭分区挑战' : '启用分区挑战', safe(() => {
+-      edit(({ base }) => {
+-        const on = base.challengeType !== 'zones';
+-        base.challengeType = on ? 'zones' : 'none';
+-        base.challenge = on ? '各区达到设定目标' : '无额外挑战';
+-      });
+-    }));
+-    activate.disabled = !writable();
+-    options.append(add, activate, button(showColors ? '隐藏分区颜色' : '显示分区颜色', () => { showColors = !showColors; render(); }));
+-    const zoneList = element('ul', undefined, 'advanced-list');
+-    for (const [index, zone] of (ext?.zones || []).entries()) {
+-      const line = element('li');
+-      line.style.borderLeft = '4px solid ' + zone.color;
+-      const select = button(zone.name, () => { activeZone = zone.id; $('layer').value = 'zone'; render(); });
+-      select.setAttribute('aria-pressed', String(zone.id === activeZone));
+-      const config = button('设置', safe(() => editZone(index)));
+-      config.disabled = !writable();
+-      line.append(select, element('span', zone.cells.length + ' 格 · ' + zone.target + '%'), config);
+-      zoneList.append(line);
+-    }
+-    section.append(element('h3', '扩展分区'), options, zoneList);
+-    if (ext?.requiresExtendedZoneScoring) section.append(element('p', '当前挑战仅在编辑器模拟评分。'));
+     const storySection = element('section');
+     const mode = labeled('剧情模式', ext?.storyMode || 'normal', {
+       options: [['normal', '普通剧情'], ['tutorial', '教学剧情']],
+@@ -224,18 +130,19 @@ window.installCanalAdvanced = function install(ctx) {
+     storySection.append(element('h3', '事件剧情'), mode.label, role.label, gift.label, storyOptions, list);
+     const original = storage.storyOrigins[entry.base.id];
+     if (ext && original && original !== story.contextKey(entry.base, ext)) storySection.append(element('p', '地图或剧情条件已变化。请复核现有文案。'));
+-    root.replaceChildren(section, storySection);
++    root.replaceChildren(storySection);
+   }
+ 
+-  async function generateBatch() {
+-    const id = labeled('起始关号', nextId(), { type: 'number', min: 21, max: Number.MAX_SAFE_INTEGER });
+-    const seed = labeled('起始种子', 20261223, { type: 'number', min: 0, max: 4294967295 });
++  async function generateBatch(quick = false) {
++    const first = nextId();
++    const id = labeled('起始关号', first, { type: 'number', min: 21, max: Number.MAX_SAFE_INTEGER });
++    const seed = labeled('起始种子', quick ? (20261223 + first - 21) >>> 0 : 20261223, { type: 'number', min: 0, max: 4294967295 });
+     const n = labeled('画布边长', 6, { type: 'number', min: 6, max: 8 });
+-    const count = labeled('生成数量', 10, { type: 'number', min: 1, max: 50 });
++    const count = labeled('生成数量', quick ? 1 : 10, { type: 'number', min: 1, max: 50 });
+     const template = labeled('模板', 'auto', { options: [['auto', '轮换模板'], ...Object.entries(generator.TEMPLATES)] });
+     const difficulty = labeled('难度', 2, { type: 'number', min: 1, max: 5 });
+     const challenge = labeled('挑战', 'auto', { options: [
+-      ['auto', '按模板'], ['none', '无'], ['zones', '分区'], ['bonus', '奖池'], ['branch', '分流'],
++      ['auto', '按模板'], ['none', '无'], ['bonus', '奖池'], ['branch', '分流'],
+       ['dryAll', '干裂田'], ['noCross', '不用十字道具'], ['noDiscard', '不弃件'], ['noSkill', '不用技能'],
+     ] });
+     const time = labeled('固定秒数（留空按操作数估时）', '', { type: 'number', min: 1, max: 300 });
+@@ -243,7 +150,7 @@ window.installCanalAdvanced = function install(ctx) {
+     const obstacles = labeled('额外障碍数', 0, { type: 'number', min: 0, max: 3 });
+     const recommended = labeled('推荐角色 ID，逗号分隔', '');
+     const sources = labeled('水源', 'single', { options: [['single', '按模板'], ['multiple', '增加外源']] });
+-    if (!await show('模板与种子生成 · ' + generator.VERSION,
++    if (!quick && !await show('模板与种子生成 · ' + generator.VERSION,
+       [id, seed, n, count, template, difficulty, challenge, time, pre, obstacles, recommended, sources].map(row => row.label),
+       [['生成', true], ['取消', null]])) return;
+     const start = Number(id.input.value);
+@@ -296,7 +203,8 @@ window.installCanalAdvanced = function install(ctx) {
+       await new Promise(resolve => setTimeout(resolve, 0));
+       if (job.stopped) break;
+       const id = start + i, currentSeed = (Number(seed.input.value) + i) >>> 0;
+-      const chosen = template.input.value === 'auto' ? templates[i % templates.length] : template.input.value;
++      const templateIndex = quick ? start - 21 : i;
++      const chosen = template.input.value === 'auto' ? templates[templateIndex % templates.length] : template.input.value;
+       const line = element('li');
+       const label = id + ' · ' + generator.TEMPLATES[chosen] + ' · seed ' + currentSeed;
+       try {
+@@ -327,7 +235,8 @@ window.installCanalAdvanced = function install(ctx) {
+     preserve.disabled = !failed.length;
+     if (job.stopped) progress.textContent += ' · 已停止';
+   }
+-  $('generate').onclick = safe(generateBatch);
++  $('generate').onclick = safe(() => generateBatch());
++  $('generate-one').onclick = safe(() => generateBatch(true));
+ 
+   function trialBase(entry) {
+     if (entry.base.id < 21) return entry.base;
+@@ -409,7 +318,7 @@ window.installCanalAdvanced = function install(ctx) {
+       2 : round.result.stars;
+   }
+   return {
+-    sync, zoneAt, paint, render: advancedRender, trialBase, startTrial,
++    zoneAt, render: advancedRender, trialBase, startTrial,
+     findGeneratedProof(entry) {
+       const item = storage.proofs[entry.base.id];
+       if (item?.signature === model.signature(entry) && item.version === bundle.ruleVersion) {
+diff --git a/tools/level-editor/bundle.cjs b/tools/level-editor/bundle.cjs
+index c6b1e2d..6c85c80 100644
+--- a/tools/level-editor/bundle.cjs
++++ b/tools/level-editor/bundle.cjs
+@@ -8,11 +8,12 @@ const native = [
+   'game/shared/level-pack.js', 'game/shared/rules.js', 'game/shared/progress.js',
+   'game/scenes/session.js', 'game/scenes/campaign.js', 'game/scenes/tools.js',
+ ];
+-const editor = ['model.js', 'engine.js', 'generator.js', 'story.js'].map(name => 'tools/level-editor/' + name);
++const visuals = ['game/scenes/art.js', 'game/ui/paint.js'];
++const editor = ['model.js', 'engine.js', 'generator.js', 'story.js', 'visuals.js'].map(name => 'tools/level-editor/' + name);
+ 
+ function sourceBundle() {
+   const hash = createHash('sha256');
+-  const modules = [...native, ...editor].map(file => {
++  const modules = [...native, ...visuals, ...editor].map(file => {
+     const source = fs.readFileSync(path.join(root, file), 'utf8');
+     if (native.includes(file)) hash.update(file + '\n' + source + '\n');
+     return JSON.stringify(file) + ':function(require,module,exports){\n' + source + '\n}';
+diff --git a/tools/level-editor/editor.css b/tools/level-editor/editor.css
+index 255035f..8532d43 100644
+--- a/tools/level-editor/editor.css
++++ b/tools/level-editor/editor.css
+@@ -56,25 +56,41 @@ summary { cursor: pointer; }
+ .map-tools { margin-top: 12px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; display: flex; gap: 7px; flex-wrap: wrap; align-items: end; }
+ label { display: grid; gap: 3px; font-size: 12px; }
+ .check { display: flex; align-items: center; padding-bottom: 4px; }
++[hidden] { display: none !important; }
+ input[type=range] { width: 80px; padding: 0; }
+ .field-area { display: grid; place-items: center; min-height: 270px; padding: 20px 12px; background: #eef2e9; border-radius: 7px; overflow: auto; margin-top: 8px; }
+-.board { display: grid; grid-template-columns: repeat(var(--n), var(--tile)); width: max-content; gap: 1px; touch-action: none; user-select: none; }
+-.cell { width: var(--tile); height: var(--tile); padding: 0; border: 1px solid #bba68b; border-radius: 2px; position: relative; background: #d7b991; font-size: 11px; overflow: hidden; }
+-.cell:hover, .cell:focus-visible { outline: 2px solid #356951; outline-offset: -2px; z-index: 1; }
+-.cell.void { background: #e6ece2; border-color: #dce5d8; }
+-.cell.dry { background: #d2aa77; }
+-.cell.wet { background: #7caea8; }
+-.cell.marked { outline: 2px solid #26392f; outline-offset: -3px; }
+-.cell img { width: 89%; height: 89%; object-fit: contain; pointer-events: none; display: block; margin: auto; }
+-.cell .tag { position: absolute; font-size: 10px; left: 2px; bottom: 1px; z-index: 2; border-radius: 2px; padding: 1px 3px; background: #dbece9; color: #15443e; }
+-.cell .tag.bonus { left: auto; right: 2px; background: #ffe790; }
+-.pipe-icon { display: inline-grid; justify-items: center; align-items: center; width: 27px; height: 27px; position: relative; pointer-events: none; }
+-.pipe-icon i { position: absolute; background: #46695e; width: 24%; height: 24%; }
+-.pipe-icon i.n, .pipe-icon i.s { height: 50%; }
+-.pipe-icon i.e, .pipe-icon i.w { width: 50%; }
+-.pipe-icon i.n { top: 0; }.pipe-icon i.s { bottom: 0; }.pipe-icon i.e { right: 0; }.pipe-icon i.w { left: 0; }
+-.cell .pipe-icon { width: 70%; height: 70%; }
+-.cell.wet .pipe-icon i { background: #285b73; }
++.board { position: relative; touch-action: none; user-select: none; }
++.field-picture { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
++.cell { position: absolute; padding: 0; border: 1px solid transparent; border-radius: 0; background: transparent; }
++.cell.void { border: 1px dashed #f6f3da50; }
++#trial-board .cell.void { border-color: transparent; }
++.cell:hover, .cell:focus-visible, .cell.marked {
++  background: #fff4cc32; outline: 2px solid #f5db93; outline-offset: -2px;
++}
++.map-sign {
++  position: absolute; transform: translate(-50%, -50%); pointer-events: none; white-space: nowrap;
++  padding: 1px 4px; font-size: 12px; font-weight: 800; color: #50371f;
++  background: linear-gradient(#f5dfa6, #dfbd7d); border: 1px solid #714d2f; box-shadow: 0 1px #62482e;
++}
++.edge-entry { position: absolute; padding: 0; border: 1px dashed #d2f4eb; color: #fff; background: #235c54b8; font-weight: 900; }
++.edge-entry[aria-pressed=true] { border-style: solid; background: #235c5460; }
++.edge-entry:hover, .edge-entry:focus-visible { background: #345e46; outline: 2px solid #f5db93; }
++.pipe-icon { display: block; width: 29px; height: 29px; image-rendering: pixelated; pointer-events: none; }
++.material-tools {
++  position: sticky; top: 4px; z-index: 3; margin-top: 8px; padding: 6px 8px 2px;
++  background: var(--paper); border: 1px solid var(--line); border-radius: 6px;
++}
++.pipe-palette { display: flex; gap: 5px; flex-wrap: wrap; margin: 2px 0 8px; }
++.pipe-palette button { padding: 2px 4px; background: #efe0bf; border-color: #b99a6a; }
++.pipe-palette button[aria-pressed=true], .queue-list button[aria-pressed=true] { outline: 2px solid #426e53; outline-offset: -2px; }
++.queue-actions { margin-bottom: 6px; }
++#queue-selection { font-size: 12px; color: var(--muted); }
++.role-heading { margin-top: 13px; }
++.role-picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(102px, 1fr)); gap: 4px; }
++.role-choice { display: inline-block; background: linear-gradient(#405a38, #2a442f); border: 1px solid #30452e; border-radius: 4px; padding: 2px; }
++.role-choice:hover { background: #486546; }
++.role-choice[aria-pressed=true] { outline: 2px solid #ddbd72; outline-offset: -2px; }
++.role-picture { display: block; width: 100%; max-width: 118px; height: auto; image-rendering: pixelated; }
+ .map-footer, .queue-preview { display: flex; justify-content: space-between; gap: 9px; margin-top: 7px; }
+ .queue-preview { justify-content: start; }
+ .queue-preview span.slot { display: grid; grid-template-columns: auto auto; align-items: center; gap: 4px; padding: 4px 6px; border-radius: 6px; background: #edf2eb; font-size: 12px; }
+diff --git a/tools/level-editor/editor.js b/tools/level-editor/editor.js
+index ec0724e..f11c99c 100644
+--- a/tools/level-editor/editor.js
++++ b/tools/level-editor/editor.js
+@@ -6,6 +6,9 @@
+   const model = load('tools/level-editor/model.js');
+   const engine = load('tools/level-editor/engine.js');
+   const rules = load('game/shared/rules.js');
++  const catalog = load('game/shared/catalog.js');
++  const { loadVisuals, validEntry, edgeEntries } = load('tools/level-editor/visuals.js');
++  const visuals = await loadVisuals();
+   const STORAGE = 'canal-level-editor-v3-workspace-1';
+   const $ = id => document.getElementById(id);
+   const biomeNames = { garden: '菜园', courtyard: '小院', gorge: '峡谷', forest: '林地', drought: '旱田',
+@@ -22,6 +25,9 @@
+   let history = {};
+   let redo = {};
+   let selected = 1;
++  let selectedMask = 10;
++  let selectedQueue = null;
++  let selectedRole = 0;
+   let gesture = null;
+   let rectStart = null;
+   let trial = null;
+@@ -46,7 +52,7 @@
+   const usedIds = () => [...legacy.keys(), ...drafts.keys()];
+   const nextId = () => {
+     const used = new Set(usedIds());
+-    let id = 21;
++    let id = 51;
+     while (used.has(id)) id++;
+     return id;
+   };
+@@ -57,7 +63,6 @@
+   function commit(entry) {
+     if (!writable()) return;
+     const old = drafts.get(selected);
+-    advanced?.sync(entry);
+     if (model.signature(old) === model.signature(entry)) return;
+     history[selected] = [...(history[selected] || []), old].slice(-16);
+     redo[selected] = [];
+@@ -74,6 +79,7 @@
+   }
+   function navigate(id) {
+     selected = id;
++    selectedQueue = null;
+     rectStart = null;
+     gesture = null;
+     save();
+@@ -111,13 +117,8 @@
+     select.add(node);
+   }
+   function pipe(mask) {
+-    const node = element('span', undefined, 'pipe-icon');
+-    for (const [i, side] of ['n', 'e', 's', 'w'].entries()) {
+-      if (mask & (1 << i)) node.append(element('i', undefined, side));
+-    }
+-    node.append(element('i'));
++    const node = visuals.pipe(mask);
+     node.title = rules.NAMES[mask] || '';
+-    node.setAttribute('aria-hidden', 'true');
+     return node;
+   }
+   function thumbnail(base) {
+@@ -159,10 +160,22 @@
+     const terrain = live ? live.terrain : rules.levelTerrain(base);
+     const pipes = live ? live.pipes : Object.fromEntries((base.initialPipes || []).map(p =>
+       [rules.key(p.row, p.col), p]));
+-    const sources = rules.sourceEntries(base);
+-    const nodes = [];
+-    target.style.setProperty('--n', base.n);
+-    target.style.setProperty('--tile', $('zoom').value + 'px');
++    const declaredSources = (base.sources || [base.source]).filter(Boolean);
++    const sources = declaredSources.filter(source => validEntry(base, terrain, source));
++    const bonus = { row: base.bonusRow, col: base.n - 1, side: 'E' };
++    const level = { ...base, sources, bonusRow: validEntry(base, terrain, bonus) ? base.bonusRow : undefined };
++    const round = live ? { ...live, level } : {
++      level, terrain, pipes, index: base.id - 1, wet: new Set(),
++    };
++    const { picture, geometry: g } = visuals.field(round, !!live);
++    const width = Math.min(g.W * Number($('zoom').value) / g.tile, target.parentElement.clientWidth - 24);
++    target.style.width = Math.max(1, width) + 'px';
++    target.style.aspectRatio = g.W + ' / ' + g.H;
++    const nodes = [picture];
++    function box(node, x, y, width, height) {
++      Object.assign(node.style, { left: x / g.W * 100 + '%', top: y / g.H * 100 + '%',
++        width: width / g.W * 100 + '%', height: height / g.H * 100 + '%' });
++    }
+     for (let row = 0; row < base.n; row++) {
+       for (let col = 0; col < base.n; col++) {
+         const key = rules.key(row, col);
+@@ -171,25 +184,42 @@
+         cell.type = 'button';
+         cell.dataset.cell = key;
+         const pipeMask = pipes[key]?.mask;
++        if (pipeMask) cell.dataset.mask = pipeMask;
+         cell.setAttribute('aria-label', [key, terrainNames[tile], pipeMask && rules.NAMES[pipeMask]].filter(Boolean).join(' '));
+-        if (live?.wet.has(key)) cell.classList.add('wet');
++        box(cell, g.bx + col * g.tile, g.by + row * g.tile, g.tile, g.tile);
+         if ((!live && rectStart?.join(',') === key) || live?.last?.k === key) cell.classList.add('marked');
+         const markedZone = advanced?.zoneAt(key, live ? trial?.entry : state());
+         if (markedZone) cell.style.boxShadow = 'inset 0 0 0 3px ' + markedZone.color;
+-        if (pipeMask) cell.append(pipe(pipeMask));
+-        else if (['dry', 'tree', 'high', 'house', 'spring'].includes(tile)) {
+-          const art = element('img');
+-          art.alt = '';
+-          art.src = '/art/terrain/' + tile + '.png';
+-          cell.append(art);
+-        } else if (tile === 'rock') cell.textContent = '石';
+-        const entries = sources.filter(source => source.row === row && source.col === col);
+-        if (entries.length) cell.append(element('span', '源 ' + entries.map(entry => entry.side).join('/'), 'tag'));
+-        if (base.bonusRow === row && col === base.n - 1) cell.append(element('span', '池', 'tag bonus'));
+         if (live) cell.onclick = () => trialAction('cell', key);
+         nodes.push(cell);
+       }
+     }
++    for (const label of g.labels) {
++      const node = element('span', label.text, 'map-sign');
++      node.style.left = label.x / g.W * 100 + '%';
++      node.style.top = label.y / g.H * 100 + '%';
++      nodes.push(node);
++    }
++    const layer = $('layer').value;
++    if (!live && writable() && ['source', 'bonus'].includes(layer)) {
++      for (const entry of edgeEntries(base.n)) {
++        if (layer === 'bonus' && entry.side !== 'E') continue;
++        const { side, row, col } = entry;
++        const occupied = layer === 'source' ? declaredSources.some(item => sameEntry(item, entry)) : base.bonusRow === row;
++        if (!occupied && !validEntry(base, terrain, entry)) continue;
++        const x = g.bx + (col + Number(side === 'E') - Number(side === 'W')) * g.tile;
++        const y = g.by + (row + Number(side === 'S') - Number(side === 'N')) * g.tile;
++        const label = (layer === 'source' ? '水源' : '奖池') + ' · ' + side + ' · ' + row + ',' + col;
++        const node = button(occupied ? '●' : '+', safe(() => edit(({ base }) =>
++          editEdge(base, entry, layer, $('tool').value === 'erase'))), label);
++        node.className = 'edge-entry';
++        node.dataset.entry = side + ':' + row + ',' + col;
++        node.setAttribute('aria-label', label);
++        node.setAttribute('aria-pressed', String(occupied));
++        box(node, x + g.tile * .12, y + g.tile * .12, g.tile * .76, g.tile * .76);
++        nodes.push(node);
++      }
++    }
+     target.replaceChildren(...nodes);
+   }
+   function previewQueue(target, queue) {
+@@ -202,11 +232,30 @@
+   function renderQueue() {
+     const base = state().base;
+     const queue = base.materialQueue || rules.freshRound(0, base.id - 1).queue;
++    if (selectedQueue >= queue.length) selectedQueue = null;
++    const hasSelection = selectedQueue !== null;
++    $('pipe-palette').replaceChildren(...rules.MASKS.map(mask => {
++      const item = button('', () => { selectedMask = mask; renderQueue(); }, rules.NAMES[mask]);
++      item.dataset.mask = mask;
++      item.setAttribute('aria-label', rules.NAMES[mask]);
++      item.setAttribute('aria-pressed', String(selectedMask === mask));
++      item.append(pipe(mask));
++      return item;
++    }));
++    $('queue-add').textContent = hasSelection ? '插入到选中项之前' : '插入到末尾';
++    $('queue-selection').textContent = rules.NAMES[selectedMask] + (hasSelection ? ' · 已选第 ' + (selectedQueue + 1) + ' 件' : '');
++    $('queue-replace').disabled = !writable() || !hasSelection;
++    $('queue-delete').disabled = !writable() || !hasSelection || queue.length <= 4;
++    $('queue-left').disabled = !writable() || !hasSelection || selectedQueue === 0;
++    $('queue-right').disabled = !writable() || !hasSelection || selectedQueue === queue.length - 1;
+     $('queue-size').textContent = queue.length + ' 件';
+     previewQueue($('queue-preview'), queue);
+     $('queue').replaceChildren(...queue.map((mask, i) => {
+-      const item = button('', () => queueDialog(i), rules.NAMES[mask] + ' · ' + mask);
++      const item = button('', () => { selectedQueue = selectedQueue === i ? null : i; renderQueue(); }, rules.NAMES[mask]);
+       item.disabled = !writable();
++      item.dataset.index = i;
++      item.dataset.mask = mask;
++      item.setAttribute('aria-pressed', String(selectedQueue === i));
+       item.append(element('span', i + 1), pipe(mask));
+       return item;
+     }));
+@@ -231,28 +280,20 @@
+       ['difficulty', '难度', { type: 'number', min: 1, max: 5 }],
+       ['seed', '种子', { type: 'number', min: 0, max: 4294967295 }],
+       ['timeLimitSeconds', '时间（秒）', { type: 'number', min: 0.1, max: 300, step: 'any' }],
+-      ['challengeType', '挑战类型', { options: Object.entries(challengeNames), wide: true }],
++      ['challengeType', '挑战类型', { options: Object.entries(challengeNames).filter(([id]) => id !== 'zones' || base.challengeType === 'zones'), wide: true }],
+       ['challenge', '挑战文字', { wide: true }], ['tip', '提示', { wide: true, lines: true }],
+       ['allowedRoles', '可用角色 ID', { wide: true }], ['recommendedRoles', '推荐角色 ID', { wide: true }],
+-      ['zones', '基础分区 JSON', { wide: true, lines: true }],
+     ];
+     const labels = fields.map(([key, name, config]) => {
+       const label = element('label', name, config.wide ? 'wide' : '');
+-      const value = key === 'zones' ? JSON.stringify(base.zones || []) : base[key];
+-      const input = formInput(value, config);
++      const input = formInput(base[key], config);
+       input.name = key;
+-      input.disabled = !writable();
++      input.disabled = !writable() || (base.challengeType === 'zones' && ['challengeType', 'challenge'].includes(key));
+       input.onchange = () => {
+         if (!input.reportValidity()) return;
+         let next = input.value;
+         if (config.type === 'number') next = Number(next);
+         if (key.endsWith('Roles')) next = next.split(/[，,\s]+/).filter(Boolean);
+-        if (key === 'zones') {
+-          try { next = JSON.parse(next); } catch {
+-            notice('基础分区 JSON 语法错误', true);
+-            return;
+-          }
+-        }
+         edit(entry => {
+           entry.base[key] = next;
+           if (key === 'challengeType') entry.base.challenge = challengeNames[next];
+@@ -263,6 +304,22 @@
+     });
+     $('properties').replaceChildren(...labels);
+   }
++  function renderRoles() {
++    const base = state().base;
++    const fixed = catalog.fixedRole(base);
++    const available = catalog.allowedRoles(base).filter(i => (fixed == null || fixed === i) &&
++      (!base.allowedRoles || base.allowedRoles.includes(catalog.ROLES[i].id)));
++    if (!available.includes(selectedRole)) selectedRole = available[0] ?? 0;
++    $('role-picker').replaceChildren(...catalog.ROLES.map((role, index) => {
++      const item = button('', () => { selectedRole = index; renderRoles(); }, role.name + ' · ' + role.job);
++      item.className = 'role-choice';
++      item.setAttribute('aria-label', role.name + ' · ' + role.job);
++      item.setAttribute('aria-pressed', String(selectedRole === index));
++      item.disabled = !available.includes(index);
++      item.append(visuals.role(index));
++      return item;
++    }));
++  }
+   function renderStatus() {
+     const proof = checks[selected]?.proof;
+     const review = checks[selected]?.review;
+@@ -291,6 +348,7 @@
+     renderBoard($('board'), base);
+     renderQueue();
+     renderProperties();
++    renderRoles();
+     renderStatus();
+     advanced?.render();
+   }
+@@ -354,65 +412,54 @@
+     drafts.set(number, entry);
+     navigate(number);
+   }
+-  async function queueDialog(index) {
+-    const { base } = state();
+-    const kind = labeled('渠件', base.materialQueue[index] || 10, {
+-      options: rules.MASKS.map(mask => [mask, rules.NAMES[mask] + ' · ' + mask]),
+-    });
+-    const target = labeled('移动至序号', index + 1, { type: 'number', min: 1, max: base.materialQueue.length + 1 });
+-    const action = await show('队列第 ' + (index + 1) + ' 件', [kind.label, target.label],
+-      [['保存 / 移动', 'change'], ['插入', 'insert'], ['删除', 'delete'], ['取消', null]]);
+-    if (!action) return;
+-    edit(({ base }) => {
+-      if (action !== 'insert' && index < base.materialQueue.length) base.materialQueue.splice(index, 1);
+-      if (action !== 'delete') base.materialQueue.splice(Number(target.input.value) - 1, 0, Number(kind.input.value));
+-    });
++  function sameEntry(a, b) {
++    return a?.row === b?.row && a?.col === b?.col && a?.side === b?.side;
+   }
+-  function sourceEdit(base, row, col, erase) {
+-    const side = $('side').value;
+-    const current = rules.sourceEntries(base).map(item => ({ ...item }));
+-    const next = current.filter(item => item.row !== row || item.col !== col || item.side !== side);
++  function editEdge(base, entry, layer, erase) {
++    const terrain = rules.levelTerrain(base);
++    if (!erase && !validEntry(base, terrain, entry)) throw new Error('入口需要连接画布边缘的可铺田格。');
++    const existing = (base.sources || [base.source]).filter(Boolean);
++    if (layer === 'bonus') {
++      if (erase) {
++        if (base.bonusRow === entry.row) delete base.bonusRow;
++      } else {
++        if (existing.some(item => sameEntry(item, entry))) throw new Error('这个外沿入口已用于水源。');
++        base.bonusRow = entry.row;
++      }
++      return;
++    }
++    let next = existing.filter(item => !sameEntry(item, entry));
++    let primary = next.find(item => sameEntry(item, base.source));
+     if (!erase) {
++      if (entry.side === 'E' && entry.row === base.bonusRow) throw new Error('这个外沿入口已用于奖池。');
+       if ($('primary-source').checked) {
+-        const previous = base.source;
+-        const index = next.findIndex(item => item.row === previous.row && item.col === previous.col && item.side === previous.side);
+-        if (index >= 0) next.splice(index, 1);
+-        next.unshift({ row, col, side });
+-      } else next.push({ row, col, side });
++        next = next.filter(item => !sameEntry(item, base.source));
++        next.unshift(entry);
++        primary = entry;
++      } else if (existing.some(item => sameEntry(item, entry))) {
++        return;
++      } else {
++        next.push(entry);
++      }
+     }
+-    base.source = next.find(item => item.row === base.source.row && item.col === base.source.col &&
+-      item.side === base.source.side) || next[0];
+-    if (!erase && $('primary-source').checked) base.source = next[0];
++    if (next.length > 4) throw new Error('最多支持四个外部水源。');
++    base.source = primary || next[0];
+     if (base.source) base.sourceRow = base.source.row;
+     else {
+       delete base.source;
+       delete base.sourceRow;
+     }
+-    base.sources = next;
++    if (next.length === 1) delete base.sources;
++    else base.sources = next;
+   }
+   function layerEdit(entry, cells, layer, tool) {
+     const { base } = entry;
+     const erase = tool === 'erase';
+-    if (layer === 'zone') return advanced?.paint(entry, cells, erase);
+     for (const [row, col] of cells) {
+       if (layer === 'terrain') model.paint(base, row, col, erase ? 'void' : $('terrain').value);
+-      if (layer === 'source') {
+-        if (!base.source) {
+-          if (!erase) {
+-            base.source = { row, col, side: $('side').value };
+-            base.sources = [base.source];
+-            base.sourceRow = row;
+-          }
+-        } else sourceEdit(base, row, col, erase);
+-      }
+-      if (layer === 'bonus') {
+-        if (erase) delete base.bonusRow;
+-        else if (col === base.n - 1) base.bonusRow = row;
+-        else notice('奖池入口须选右侧画布边缘', true);
+-      }
+       if (layer === 'pipe') {
+         base.initialPipes = base.initialPipes.filter(item => item.row !== row || item.col !== col);
+-        if (!erase) base.initialPipes.push({ row, col, mask: Number($('mask').value), source: 'pre' });
++        if (!erase) base.initialPipes.push({ row, col, mask: selectedMask, source: 'pre' });
+         base.pre = base.initialPipes.length;
+       }
+     }
+@@ -420,7 +467,8 @@
+   function paintAt(key) {
+     if (!writable() || !key) return;
+     const point = rules.pos(key), tool = $('tool').value, layer = $('layer').value;
+-    if (tool === 'rectangle' && ['terrain', 'zone', 'pipe'].includes(layer)) {
++    if (['source', 'bonus'].includes(layer)) return notice('请点田格外侧的入口。', true);
++    if (tool === 'rectangle' && ['terrain', 'pipe'].includes(layer)) {
+       if (!rectStart) {
+         rectStart = point;
+         $('paint-hint').textContent = '请选择矩形的另一角';
+@@ -592,7 +640,7 @@
+     const entry = model.clone(state());
+     if (entry.base.id >= 21) model.validate(entry);
+     const config = advanced?.trialBase(entry) || (entry.base.id < 21 ? entry.base : model.baseCandidate(entry, true).base);
+-    trial = { game: engine.createTrial(bundle.scope(), config), entry,
++    trial = { game: engine.createTrial(bundle.scope(), config, { role: selectedRole }), entry,
+       actions: [], milliseconds: 0, lastAction: 0, verified: true, frozen: false };
+     $('trial-title').textContent = '内部试玩 · ' + entry.base.id + ' ' + entry.base.name;
+     if (!$('trial').open) $('trial').showModal();
+@@ -642,6 +690,8 @@
+     if (extra) $('trial-result').textContent += ' · ' + extra;
+     $('trial-proof').disabled = !(r.result && trial.verified && trial.entry.base.id >= 21 && trial.actions.at(-1)?.op === 'flow');
+     if (board) {
++      $('trial-character').setAttribute('aria-label', catalog.ROLES[r.role].name);
++      $('trial-character').replaceChildren(visuals.role(r.role));
+       renderBoard($('trial-board'), r.level, r);
+       previewQueue($('trial-queue'), r.queue);
+     }
+@@ -654,7 +704,6 @@
+ 
+   for (const [key, name] of Object.entries(biomeNames)) option($('biome-filter'), key, name);
+   for (let i = 1; i <= 5; i++) option($('difficulty-filter'), i, i + ' 星');
+-  for (const mask of rules.MASKS) option($('mask'), mask, rules.NAMES[mask] + ' · ' + mask);
+   $('rules-version').textContent = '正式规则指纹 ' + bundle.ruleVersion.slice(0, 12);
+   for (const id of ['search', 'status-filter', 'biome-filter', 'difficulty-filter']) $(id).oninput = renderLibrary;
+   $('new').onclick = safe(() => create());
+@@ -693,7 +742,25 @@
+     await importValues(file.name.toLowerCase().endsWith('.zip') ?
+       await json('/read-candidate-zip', { method: 'POST', body: file }) : JSON.parse(await file.text()));
+   });
+-  $('queue-add').onclick = safe(() => queueDialog(state().base.materialQueue.length));
++  $('queue-add').onclick = safe(() => edit(({ base }) => {
++    base.materialQueue.splice(selectedQueue ?? base.materialQueue.length, 0, selectedMask);
++    if (selectedQueue !== null) selectedQueue++;
++  }));
++  $('queue-replace').onclick = safe(() => edit(({ base }) => { base.materialQueue[selectedQueue] = selectedMask; }));
++  $('queue-delete').onclick = safe(() => edit(({ base }) => {
++    base.materialQueue.splice(selectedQueue, 1);
++    selectedQueue = null;
++  }));
++  function moveQueue(delta) {
++    edit(({ base }) => {
++      const next = selectedQueue + delta;
++      const queue = base.materialQueue;
++      [queue[next], queue[selectedQueue]] = [queue[selectedQueue], queue[next]];
++      selectedQueue = next;
++    });
++  }
++  $('queue-left').onclick = safe(() => moveQueue(-1));
++  $('queue-right').onclick = safe(() => moveQueue(1));
+   $('queue-edit').onclick = safe(async () => {
+     const value = labeled('固定顺序 mask，以逗号或空格分开', state().base.materialQueue.join(', '), { lines: true });
+     if (!await show('固定队列', [value.label], [['保存顺序', true], ['取消', null]])) return;
+@@ -703,14 +770,23 @@
+   });
+   for (const id of ['layer', 'tool']) $(id).onchange = () => {
+     rectStart = null;
+-    $('paint-hint').textContent = '零起始坐标 · 行，列';
++    $('primary-source-control').hidden = $('layer').value !== 'source';
++    $('paint-hint').textContent = {
++      source: '点选田格外沿放置水源。擦除时点已有入口。',
++      bonus: '点选右侧田格外沿放置奖池。',
++      pipe: '使用下方渠件面板选定朝向后，在田格上铺设。',
++    }[$('layer').value] || '零起始坐标 · 行，列';
+     renderBoard($('board'), state().base);
+   };
+   $('zoom').oninput = () => renderBoard($('board'), state().base);
++  window.addEventListener('resize', () => {
++    renderBoard($('board'), state().base);
++    if (trial) renderTrial(true);
++  });
+   $('board').onpointerdown = safe(event => {
+     const key = event.target.closest('[data-cell]')?.dataset.cell;
+     if (event.button !== 0 || !key || !writable()) return;
+-    if (['brush', 'erase'].includes($('tool').value) && ['terrain', 'pipe', 'zone'].includes($('layer').value)) {
++    if (['brush', 'erase'].includes($('tool').value) && ['terrain', 'pipe'].includes($('layer').value)) {
+       gesture = { entry: model.clone(state()), visited: new Set() };
+     }
+     paintAt(key);
+@@ -722,7 +798,7 @@
+     if (gesture) paintAt(key);
+   });
+   $('board').onkeydown = safe(event => {
+-    if (!['Enter', ' '].includes(event.key)) return;
++    if (!event.target.dataset.cell || !['Enter', ' '].includes(event.key)) return;
+     event.preventDefault();
+     paintAt(event.target.dataset.cell);
+   });
+diff --git a/tools/level-editor/index.html b/tools/level-editor/index.html
+index dfc208c..4a5e397 100644
+--- a/tools/level-editor/index.html
++++ b/tools/level-editor/index.html
+@@ -17,7 +17,8 @@
+       <label class="button" for="import">导入 JSON / ZIP</label><input type="file" id="import" accept=".json,.zip" hidden>
+       <button id="seed-batch">载入第 21–50 关</button>
+       <button id="backup">导出草稿库</button>
+-      <button id="generate">模板生成</button>
++      <button id="generate-one">自动生成 1 关</button>
++      <button id="generate">模板 / 批量生成</button>
+     </div>
+   </header>
+   <main>
+@@ -56,16 +57,23 @@
+           <option value="rock">石</option><option value="tree">树</option><option value="house">房</option>
+           <option value="high">土坎</option><option value="spring">泉眼</option>
+         </select></label>
+-        <label>入口方向<select id="side"><option>W</option><option>N</option><option>E</option><option>S</option></select></label>
+-        <label class="check"><input id="primary-source" type="checkbox"> 设为主水源</label>
+-        <label>渠件<select id="mask"></select></label>
+-        <label>缩放<input id="zoom" type="range" min="35" max="76" value="56"></label>
++        <label id="primary-source-control" class="check" hidden><input id="primary-source" type="checkbox"> 设为主水源</label>
++        <label>缩放<input id="zoom" type="range" min="35" max="76" value="42"></label>
+       </div>
++      <section class="material-tools" aria-label="渠件工具">
++        <div id="pipe-palette" class="pipe-palette" role="group" aria-label="可选渠件"></div>
++        <div class="controls queue-actions">
++          <button id="queue-add" class="primary">插入到末尾</button><button id="queue-replace">替换</button>
++          <button id="queue-left">左移</button><button id="queue-right">右移</button>
++          <button id="queue-delete">删除</button>
++          <span id="queue-selection"></span>
++        </div>
++      </section>
+       <div class="field-area"><div id="board" class="board" aria-label="地图画布"></div></div>
+       <div class="map-footer"><p id="coordinates"></p><p id="paint-hint">零起始坐标 · 行，列</p></div>
+       <section class="queue-area">
+         <div class="title-row"><h3>材料队列 <span id="queue-size"></span></h3>
+-          <div class="controls"><button id="queue-add">插入渠件</button><button id="queue-edit">编辑固定顺序</button></div>
++          <button id="queue-edit">编辑固定顺序</button>
+         </div>
+         <div id="queue-preview" class="queue-preview"></div>
+         <div id="queue" class="queue-list"></div>
+@@ -74,6 +82,8 @@
+     <aside class="panel inspector" aria-label="属性和验收">
+       <h2>关卡属性</h2>
+       <form id="properties"></form>
++      <h3 class="role-heading">试玩角色</h3>
++      <div id="role-picker" class="role-picker" role="group" aria-label="选择试玩角色"></div>
+       <div id="advanced-controls"></div>
+       <section>
+         <h3>验证与审核</h3>
+@@ -96,6 +106,7 @@
+   <dialog id="dialog" aria-label="关卡操作"><div id="dialog-body"></div></dialog>
+   <dialog id="trial" aria-labelledby="trial-title">
+     <div class="title-row"><h2 id="trial-title">内部试玩</h2><button id="trial-close">关闭试玩</button></div>
++    <div id="trial-character" class="role-choice"></div>
+     <p id="trial-state"></p><p id="trial-zones"></p><div id="trial-message" class="trial-message" hidden></div>
+     <div class="field-area"><div id="trial-board" class="board"></div></div>
+     <div id="trial-queue" class="queue-preview"></div>
+diff --git a/tools/level-editor/server.cjs b/tools/level-editor/server.cjs
+index d463710..533bc2a 100644
+--- a/tools/level-editor/server.cjs
++++ b/tools/level-editor/server.cjs
+@@ -65,7 +65,7 @@ async function request(req, res) {
+   if (url.pathname === '/core.js') {
+     return send(res, 200, types['.js'], 'window.canalModules = ' + sourceBundle() + ';');
+   }
+-  const asset = /^\/art\/((?:terrain|characters|npc)\/[a-z_]+\.png)$/.exec(url.pathname);
++  const asset = /^\/art\/((?:terrain|characters|items|npc)\/[a-z_]+\.png)$/.exec(url.pathname);
+   const file = staticFiles.get(url.pathname) || (asset && path.join(game, 'assets', asset[1]));
+   if (!file || !fs.existsSync(file)) return send(res, 404, 'text/plain', 'Not found.');
+   return send(res, 200, types[path.extname(file)], fs.readFileSync(file));
+diff --git a/tools/level-editor/visuals.js b/tools/level-editor/visuals.js
+new file mode 100644
+index 0000000..d63484a
+--- /dev/null
++++ b/tools/level-editor/visuals.js
+@@ -0,0 +1,71 @@
++const { drawArt } = require('../../game/scenes/art');
++const { painter, rect, octagon } = require('../../game/ui/paint');
++const { ROLES } = require('../../game/shared/catalog');
++const { blocked, key } = require('../../game/shared/rules');
++
++function canvas(width, height) {
++  const node = document.createElement('canvas');
++  node.width = width;
++  node.height = height;
++  return node;
++}
++
++async function loadVisuals() {
++  const files = {
++    ...Object.fromEntries(['tree', 'house', 'pool', 'spring', 'dry', 'high'].map(id => [id, 'terrain/' + id + '.png'])),
++    ...Object.fromEntries(ROLES.map(role => [role.id, 'characters/role_' + role.id + '.png'])),
++    ...Object.fromEntries(ROLES.map(role => [role.icon, 'items/' + role.icon + '.png'])),
++  };
++  const images = Object.fromEntries(await Promise.all(Object.entries(files).map(async ([name, file]) => {
++    const image = new Image();
++    image.src = '/art/' + file;
++    await image.decode();
++    return [name, image];
++  })));
++  const editArt = drawArt({ createCanvas: canvas }, images);
++  const playArt = drawArt({ createCanvas: canvas }, images);
++  return {
++    field(round, live) {
++      const view = (live ? playArt : editArt).field({ round, reduceMotion: true, placement: [] }, 264, 0);
++      const picture = canvas(view.geometry.W, view.geometry.H);
++      picture.getContext('2d').drawImage(view.board, 0, 0);
++      picture.className = 'field-picture';
++      picture.setAttribute('aria-hidden', 'true');
++      return { picture, geometry: view.geometry };
++    },
++    pipe(mask) {
++      const picture = canvas(40, 40);
++      editArt.drawPipe(picture.getContext('2d'), mask, 3, 3, 34);
++      picture.className = 'pipe-icon';
++      picture.setAttribute('aria-hidden', 'true');
++      return picture;
++    },
++    role(index) {
++      const character = ROLES[index];
++      const picture = canvas(118, 43);
++      const paint = painter(picture.getContext('2d'), images);
++      paint.portrait(rect(2, 2, 35, 39), '#e5c68c', (w, h) => octagon(w, h, 7), character.id);
++      paint.text(character.name, 43, 14, 14, '#ffeec3', { weight: 900 });
++      paint.text(character.job, 43, 31, 11, '#e1d6b1');
++      paint.image(character.icon, rect(94, 12, 19, 19));
++      picture.className = 'role-picture';
++      picture.setAttribute('aria-hidden', 'true');
++      return picture;
++    },
++  };
++}
++
++function validEntry(level, terrain, { row, col, side }) {
++  return Number.isInteger(row) && Number.isInteger(col) && row >= 0 && col >= 0 &&
++    row < level.n && col < level.n && !blocked(terrain[key(row, col)]) &&
++    ({ N: row === 0, E: col === level.n - 1, S: row === level.n - 1, W: col === 0 })[side] === true;
++}
++
++function edgeEntries(n) {
++  return Array.from({ length: n }, (_, i) => [
++    { row: 0, col: i, side: 'N' }, { row: i, col: n - 1, side: 'E' },
++    { row: n - 1, col: i, side: 'S' }, { row: i, col: 0, side: 'W' },
++  ]).flat();
++}
++
++module.exports = { loadVisuals, validEntry, edgeEntries };
+diff --git a/tools/level-development/build-preview.cjs b/tools/level-development/build-preview.cjs
+index 753d3b6..6076f14 100644
+--- a/tools/level-development/build-preview.cjs
++++ b/tools/level-development/build-preview.cjs
+@@ -1,6 +1,7 @@
+ const fs = require('node:fs');
+ const os = require('node:os');
+ const path = require('node:path');
++const { parseArgs } = require('node:util');
+ const { parseBaseJson, registerLevels } = require('../../game/shared/level-config');
+ const legacy = require('../../game/shared/levels');
+ 
+@@ -11,7 +12,7 @@ const runtimeEntries = [
+   'app.js', 'game.js', 'game.json', 'project.config.json', 'service.config.js',
+ ];
+ 
+-function buildPreview({ extraFile, outputParent = os.tmpdir() } = {}) {
++function buildPreview({ extraFile, appendFiles = [], outputParent = os.tmpdir() } = {}) {
+   const drafts = parseBaseJson(fs.readFileSync(batchFile, 'utf8'));
+   if (!Array.isArray(drafts) || drafts.length !== 30 || drafts.some(level => level.status !== 'draft')) {
+     throw new Error('联调批次必须是 21–50 共 30 个待审草稿');
+@@ -23,6 +24,14 @@ function buildPreview({ extraFile, outputParent = os.tmpdir() } = {}) {
+     }
+     drafts.push(extra);
+   }
++  for (const file of appendFiles) {
++    const imported = parseBaseJson(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
++    const batch = Array.isArray(imported) ? imported : [imported];
++    if (!batch.length || batch.some(level => level.id <= 50 || !['draft', 'reviewed'].includes(level.status))) {
++      throw new Error('追加文件须为第 51 关起的基础 JSON，状态须为草稿或已审核');
++    }
++    drafts.push(...batch);
++  }
+   const levels = registerLevels(legacy, drafts).slice(legacy.length);
+   const output = fs.mkdtempSync(path.join(path.resolve(outputParent), 'canal-v36-draft-preview-'));
+   for (const name of runtimeEntries) {
+@@ -38,7 +47,17 @@ function buildPreview({ extraFile, outputParent = os.tmpdir() } = {}) {
+ }
+ 
+ if (require.main === module) {
+-  const [extraFile, outputParent] = process.argv.slice(2);
+-  console.log(buildPreview({ extraFile, outputParent }));
++  try {
++    const { values, positionals } = parseArgs({
++      allowPositionals: true,
++      options: { append: { type: 'string', multiple: true }, 'output-parent': { type: 'string' } },
++    });
++    const [extraFile, legacyParent] = positionals;
++    if (positionals.length > 2) throw new Error('用法：node tools/level-development/build-preview.cjs --append <基础 JSON>');
++    console.log(buildPreview({ extraFile, appendFiles: values.append, outputParent: values['output-parent'] ?? legacyParent }));
++  } catch (error) {
++    console.error(error.message);
++    process.exitCode = 1;
++  }
+ }
+ module.exports = { buildPreview };
+diff --git a/tests/level-editor-browser.cjs b/tests/level-editor-browser.cjs
+index 2ed6710..ea8e5b8 100644
+--- a/tests/level-editor-browser.cjs
++++ b/tests/level-editor-browser.cjs
+@@ -92,14 +92,19 @@ async function main() {
+     await click('#seed-batch');
+     await until(async () => await count('#library .level') === 50, '30 imported levels');
+     assert.equal(await has('#selection-meta', '修订 1'), true);
++    assert.equal(await count('#board canvas.field-picture'), 1);
++    assert.equal(await count('#pipe-palette canvas.pipe-icon'), 11);
++    assert.equal(await count('#role-picker canvas.role-picture'), 4);
+     await click('#validate');
+     await until(() => has('#verification', '3 星'), 'true engine verification');
++    await click('#role-picker button[aria-label^="阿十"]');
+     await click('#play');
+     await until(() => has('#trial-title', '折岸菜畦'), 'trial open');
++    assert.equal(await count('#trial-character[aria-label="阿十"] canvas'), 1);
+     await click('#trial-board [data-cell="1,2"]');
+-    assert.equal(await count('#trial-board [data-cell="1,2"] .pipe-icon'), 1);
++    assert.equal(await count('#trial-board [data-cell="1,2"][data-mask="12"]'), 1);
+     await click('#trial-undo');
+-    assert.equal(await count('#trial-board [data-cell="1,2"] .pipe-icon'), 0);
++    assert.equal(await count('#trial-board [data-cell="1,2"][data-mask]'), 0);
+     await click('#trial-close');
+     if (process.env.CANAL_LEVEL_51_EXPORT) {
+       const downloadDir = fs.mkdtempSync(path.join(os.tmpdir(), 'canal-51-export-'));
+@@ -133,6 +138,26 @@ async function main() {
+       console.log('PASS Edge: seeded level 51, manual edit control, native verification, draft-only JSON downloaded.');
+       return;
+     }
++    await evaluate(`{ const layer=document.getElementById('layer'); layer.value='source';
++      layer.dispatchEvent(new Event('change')); }`);
++    assert.equal(await evaluate(`document.querySelector('[data-entry="N:0,0"]').getBoundingClientRect().bottom <
++      document.querySelector('#board [data-cell="0,0"]').getBoundingClientRect().top`), true);
++    await click('#board [data-entry="N:0,0"]');
++    assert.equal(await count('#board [data-entry="N:0,0"][aria-pressed=true]'), 1);
++    assert.equal(await count('#board .map-sign'), 2);
++    await evaluate(`const tool=document.getElementById('tool'); tool.value='erase'; tool.dispatchEvent(new Event('change'));`);
++    await click('#board [data-entry="N:0,0"]');
++    assert.equal(await count('#board .map-sign'), 1);
++    await evaluate(`{ const layer=document.getElementById('layer'); layer.value='terrain';
++      layer.dispatchEvent(new Event('change')); }`);
++    await click('#pipe-palette [data-mask="15"]');
++    await click('#queue [data-index="0"]');
++    await click('#queue-add');
++    assert.equal(await count('#queue [data-index="0"][data-mask="15"]'), 1);
++    assert.equal(await count('#dialog[open]'), 0);
++    await click('#queue [data-index="0"]');
++    await click('#queue-delete');
++    assert.equal(await count('#queue [data-index="0"][data-mask="12"]'), 1);
+     await click('#new');
+     await click('#dialog button:first-child');
+     await until(() => has('#selection-title', '51'), 'blank 51 created');
+@@ -161,32 +186,27 @@ async function main() {
+       await until(() => has('#selection-title', '52'), 'generated draft imported');
+       await click('#validate');
+       await until(() => has('#verification', '3 星'), 'generated proof rechecked');
++      await click('#generate-one');
++      await until(() => has('#dialog p', '1 / 1'), 'quick generation without configuration form');
++      assert.equal(await has('#dialog li', '3 星'), true);
++      await click('#dialog .controls button:last-child');
++      await click('#library [data-id="27"]');
++      assert.equal(await evaluate('document.querySelector("[name=challengeType]").disabled'), true);
++      await click('#validate');
++      await until(() => has('#verification', '3 星'), 'existing base region challenge preserved');
+       await click('#library [data-id="21"]');
+-      await click('#advanced-controls section:first-child button:first-child');
+-      await click('#dialog .controls button:first-child');
+-      await until(() => has('#advanced-controls', '0 格 · 80%'), 'new region saved');
+-      await evaluate(`document.getElementById('tool').value='rectangle';
+-        for (const cell of ['0,0','1,1']) document.querySelector('#board [data-cell="'+cell+'"]')
+-          .dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));`);
+-      await click('#advanced-controls section:first-child .controls button:nth-child(2)');
+-      assert.equal(await has('#advanced-controls', '4 格 · 80%'), true);
+-      await click('#advanced-controls section:first-child li button:last-child');
+-      await evaluate('document.querySelector("#dialog input[type=number]").value="85"');
+-      await click('#dialog .controls button:first-child');
+-      await until(() => has('#advanced-controls', '仅在编辑器模拟评分'), 'independent zone goal');
+-      await click('#export-base');
+-      await until(() => has('#notice', '不等价'), 'blocked incompatible export');
+-      await evaluate(`const mode=document.querySelector('#advanced-controls section:nth-child(2) select');
++      assert.equal(await count('#layer option[value="zone"], [name="zones"], [name="challengeType"] option[value="zones"]'), 0);
++      await evaluate(`const mode=document.querySelector('#advanced-controls section select');
+         mode.value='tutorial'; mode.dispatchEvent(new Event('change'));`);
+-      await click('#advanced-controls section:nth-child(2) .controls button:first-child');
++      await click('#advanced-controls section .controls button:first-child');
+       await until(() => has('#advanced-controls', '进入'), 'dialogue generated');
+       await click('#play');
+       await until(() => has('#trial-message', '教学暂停'), 'real session event enters tutorial pause');
+       await click('#trial-board [data-cell="1,2"]');
+-      assert.equal(await count('#trial-board [data-cell="1,2"] .pipe-icon'), 0);
++      assert.equal(await count('#trial-board [data-cell="1,2"][data-mask]'), 0);
+       await click('#trial-message button');
+       await click('#trial-board [data-cell="1,2"]');
+-      assert.equal(await count('#trial-board [data-cell="1,2"] .pipe-icon'), 1);
++      assert.equal(await count('#trial-board [data-cell="1,2"][data-mask="12"]'), 1);
+       assert.ok(await count('#trial-log li') >= 1);
+       await click('#trial-close');
+       await click('#generate');
+@@ -202,6 +222,7 @@ async function main() {
+       await until(() => has('#dialog p', '已停止'), 'batch cancelled promptly');
+       assert.ok(await count('#dialog li') < 50);
+       await click('#dialog .controls button:last-child');
++      await click('#library [data-id="47"]');
+       await click('#generate');
+       await evaluate(`const form=document.querySelector('#dialog form');
+         form.querySelectorAll('input')[3].value='1';
+@@ -216,7 +237,7 @@ async function main() {
+       const result = await send('Page.captureScreenshot', { format: 'png' });
+       fs.writeFileSync(process.argv[2], Buffer.from(result.data, 'base64'));
+     }
+-    console.log('PASS Edge: live editor, 20 read-only levels, import/verify/play/undo, paint/redo, reload, conflict and storage isolation');
++    console.log('PASS Edge: shared game art and roles, external water entries, inline queue, verification, generation and storage isolation');
+     });
+   } finally {
+     server.close();
+diff --git a/tests/level-51.cjs b/tests/level-51.cjs
+index 6228614..c879087 100644
+--- a/tests/level-51.cjs
++++ b/tests/level-51.cjs
+@@ -1,6 +1,7 @@
+ const assert = require('node:assert/strict');
+ const fs = require('node:fs');
+ const path = require('node:path');
++const os = require('node:os');
+ const vm = require('node:vm');
+ const { createHash } = require('node:crypto');
+ const { buildPreview } = require('../tools/level-development/build-preview.cjs');
+@@ -67,6 +68,16 @@ function gameAt(directory, cleared) {
+ const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+ const preview50 = buildPreview();
+ const preview51 = buildPreview({ extraFile: draft });
++const genericRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'canal-editor-import-'));
++const batchFile = path.join(genericRoot, 'exported-levels.json');
++const nextDraft = { ...exported, id: 52, name: '批量导入样例' };
++fs.writeFileSync(batchFile, JSON.stringify([exported, nextDraft]));
++const batchPreview = buildPreview({ appendFiles: [batchFile], outputParent: genericRoot });
++const { LEVELS: batchLevels } = require(path.join(batchPreview, 'shared/rules.js'));
++assert.deepEqual(batchLevels.slice(-2), [exported, nextDraft]);
++assert.throws(() => buildPreview({ appendFiles: [draft, draft] }), /关号重复/);
++fs.writeFileSync(batchFile, JSON.stringify(nextDraft));
++assert.throws(() => buildPreview({ appendFiles: [batchFile] }), /连续追加/);
+ const app50 = gameAt(preview50, 49);
+ const app51 = gameAt(preview51, 49);
+ assert.equal(app50.rules.LEVELS.length, 50);
+diff --git a/docs/levels/D-production-guide.md b/docs/levels/D-production-guide.md
+index f2fda65..7c57aea 100644
+--- a/docs/levels/D-production-guide.md
++++ b/docs/levels/D-production-guide.md
+@@ -40,3 +40,16 @@ node tools/level-development/build-preview.cjs tools/level-development/level_51_
+ ```
+ 
+ 第一条生成 1–50 联调目录，第二条生成额外包含 51 草稿的独立目录。在微信开发者工具选择命令打印的目录用作本地联调。最终 50 关正式构建只应接入审核通过的新增配置。第 51 关的测试注册、编辑器、模拟事件、参考证明和审查夹具不能进入玩家包。
++
++## 接入编辑器导出的新关
++
++1. 在编辑器编辑或生成新关，完成验证后点击「导出基础 JSON」。新建和自动生成默认从第 51 关寻找空号。
++2. 从项目根目录运行以下命令，把引号内替换为下载文件的完整路径。
++
++```powershell
++node .\tools\level-development\build-preview.cjs --append "C:\Users\Administrator\Downloads\level_51.json"
++```
++
++3. 在微信开发者工具选择「导入项目」，目录选命令打印的路径，项目类型选「小游戏」。编译后按现有进度逐关解锁。生成目录用于联调，命令不会写入正式项目的注册表。
++
++追加编号须从 51 连续排列。可以再写一组 `--append "另一个文件.json"`，也可以传入只包含基础关卡对象的 JSON 数组。重复关号和缺号会直接报错。需要修改已有 21–50 关时，交付对应关号的导出和审核记录，由维护者复核修订后接入。
+diff --git a/docs/levels/editor-workflow-update.md b/docs/levels/editor-workflow-update.md
+new file mode 100644
+index 0000000..16bdb08
+--- /dev/null
++++ b/docs/levels/editor-workflow-update.md
+@@ -0,0 +1,13 @@
++# 编辑器操作更新
++
++- `tools/level-editor/visuals.js`、`bundle.cjs` 和 `server.cjs` 将正式场景绘制、头像绘制和渠件绘制接入编辑器。地图交互层依据正式场景几何对齐，水源及奖池在田格外沿选位。
++- `editor.js`、`index.html` 和 `editor.css` 增加常驻 11 种渠件面板、队列位置编辑和试玩角色卡。`advanced.js` 提供一键单关生成和模板批量生成。分区挑战的编辑入口暂时收起，已有分区数据继续读取、验证与试玩。
++- `tools/level-development/build-preview.cjs` 支持追加基础 JSON 到隔离联调目录。默认已有第 1–50 关联调数据，新增关号从 51 起连续追加。玩家目录在本次更新中与上一阶段一致。
++
++## 验收
++
++- Edge 通过共用地图和角色、田外入口、常驻渠件插入与删除、单关和批量生成、分区数据保留、刷新恢复及试玩检查。`$env:CANAL_CHECK_ADVANCED='1'; node tests/level-editor-browser.cjs docs/levels/editor-game-art.png` [截图](editor-game-art.png)
++- 实际浏览器再次导出了相同的第 51 关基础 JSON。`node tests/level-51.cjs` 验证 50→51，以及 JSON 数组追加两个关卡、重复与缺号拒绝。命令行 `--append` 另用该实际下载文件运行并确认小游戏读取第 51 关。
++- 原 146 项玩家用例、前 20 关开局指纹、21–50 正常与辅助共 60 条重放、编辑器基础与高级 Node 用例均通过。微信真机验收与人工发布审核仍待完成。
++
++[JSON 接入步骤](D-production-guide.md)

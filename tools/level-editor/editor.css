@@ -1,0 +1,38 @@
+/* Layout and visual classes are supplied by the unmodified V3 prototype CSS. */
+.library-search { padding-bottom: 5px; }
+.left .library + .statusline { height: 37px; }
+.brush-panel { margin-top: 14px; }
+.library .level { width: 100%; background: transparent; text-align: left; font-weight: 400; }
+.library .level.active { background: #e8efdf; border-color: #becfb2; }
+.library .level > div { flex: 1; min-width: 0; }
+.quiet { padding: 2px 5px; font-size: 11px; }
+.tabs button[aria-selected="true"] { border-bottom: 2px solid var(--green); color: var(--green); }
+.validation-actions { border-top: 1px solid var(--line); }
+.validation-buttons { margin-top: 7px; }
+.validation-buttons button { flex: 1; }
+#verification { padding: 9px 0 0; border: 0; }
+#verification[data-error="true"] { color: #9a613c; }
+dialog.dialog { border: 0; padding: 22px; color: var(--ink); }
+dialog.dialog::backdrop { background: #24382db0; }
+#dialog form > label { display: block; margin-bottom: 9px; font-size: 12px; color: #566455; }
+#dialog form > p { white-space: pre-wrap; }
+#dialog .advanced-list { max-height: 42vh; overflow: auto; padding: 0; list-style: none; }
+#dialog .advanced-list li { padding: 5px; border-bottom: 1px solid var(--line); }
+#notice:not(:empty) { display: block; }
+#notice[data-error="true"] { background: #865645; }
+#pipe-palette { flex-wrap: wrap; }
+.pipechoice[aria-pressed="true"] { background: #e3efdc; border-color: #648f60; }
+.qslot { color: var(--ink); }
+.qslot.drag-over { outline: 2px dashed #438897; }
+.qslot:focus-within .del { display: block; }
+.rolechoice.selected { outline: 2px solid #739669; }
+.rolechoice small { font-size: 11px; }
+.rolechoice img { display: block; }
+.mapgrid .cell:focus-visible { outline: 2px solid #fff3bb; }
+.mapgrid .cell[role="button"] { outline-offset: -2px; }
+.trial-dialog .qslot { cursor: default; }
+.trial-role { display: flex; gap: 4px; align-items: center; }
+.trial-role img { width: 20px; height: 23px; object-fit: contain; image-rendering: pixelated; }
+.trial-primary button { flex: 1; }
+#trial-tools { margin-top: 7px; }
+#trial-result { margin: 10px 0 0; }

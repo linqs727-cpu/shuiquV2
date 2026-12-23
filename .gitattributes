@@ -1,3 +1,6 @@
 * text=auto eol=lf
 /V36交付审查输入/** -text
 /game/assets/** -text
+/水渠大作战_V36_关卡编辑器V3与21-50关_Codex整合交付包/** -text
+/tools/level-editor/prototype.css -text
+/docs/levels/*.patch -text

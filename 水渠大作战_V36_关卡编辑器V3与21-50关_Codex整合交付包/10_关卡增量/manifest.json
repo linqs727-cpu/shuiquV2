@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "baseGame": "V36",
+  "scope": "levels 21–50 only",
+  "range": [
+    21,
+    50
+  ],
+  "levelCount": 30,
+  "levelRevision": 1,
+  "generatorVersion": "v36-levels-20261223.1",
+  "status": "draft",
+  "levelConfigSha256": "22acb0d6b98614c1bd0f9a921ebf48ebee4633a6860cd357b7c91c3e0150d24f",
+  "levels": [
+    {
+      "id": 21,
+      "name": "折岸菜畦",
+      "path": "levels/level_021.json",
+      "seed": 362877,
+      "sha256": "455d1a1945c3e86dc9a095f0955fc2e68453e5cec9bd62b1367cf37f49f9aeca"
+    },
+    {
+      "id": 22,
+      "name": "双翼花圃",
+      "path": "levels/level_022.json",
+      "seed": 363014,
+      "sha256": "62eafeae4baabf728127a6bd20d2f5ebccf0ae6822908dc90321aedede64cfd1"
+    },
+    {
+      "id": 23,
+      "name": "老槐环田",
+      "path": "levels/level_023.json",
+      "seed": 363151,
+      "sha256": "c9dc4abe7c5462a7debf4d6a0a0df48c49ec31751edf1e8492b9150b77ec576e"
+    },
+    {
+      "id": 24,
+      "name": "梳齿梯田",
+      "path": "levels/level_024.json",
+      "seed": 363288,
+      "sha256": "739182ce8e5ac017fddc7ae28c7d86f8b70928764c0d96bd9e9c38cb8e5ea61f"
+    },
+    {
+      "id": 25,
+      "name": "溪畔长田",
+      "path": "levels/level_025.json",
+      "seed": 363425,
+      "sha256": "d3459861cc4d81e94b637164d74831e13a50376fad7fdd43ce5fcaf85c8dafcb"
+    },
+    {
+      "id": 26,
+      "name": "石门小路",
+      "path": "levels/level_026.json",
+      "seed": 363562,
+      "sha256": "0c333d5b7b239bbb914c7bae36b83ec1ed83f6d6c0003e88192b0258afb0443c"
+    },
+    {
+      "id": 27,
+      "name": "上下泉田",
+      "path": "levels/level_027.json",
+      "seed": 363699,
+      "sha256": "e567228069307722657d625f94f054ee89a2c7dde054afb7872d623c8e04102e"
+    },
+    {
+      "id": 28,
+      "name": "曲谷旱田",
+      "path": "levels/level_028.json",
+      "seed": 363836,
+      "sha256": "1d3b646a5f3292a370b4737cdb90b277d38fe70926a85ca502cb1bbf4fe64350"
+    },
+    {
+      "id": 29,
+      "name": "旧渠重修",
+      "path": "levels/level_029.json",
+      "seed": 363973,
+      "sha256": "70d38d21984a07d23df2bdbf931ff3cb666ea291e68865aa11a518f520544ab5"
+    },
+    {
+      "id": 30,
+      "name": "丰收百畦",
+      "path": "levels/level_030.json",
+      "seed": 364110,
+      "sha256": "6f4bc79cc18a3df157803a76494becf57514db97953331259466a1442a0d5166"
+    },
+    {
+      "id": 31,
+      "name": "晨露小院",
+      "path": "levels/level_031.json",
+      "seed": 364247,
+      "sha256": "cefb643ca65a592ec007f7be1e19e44a204add7237f1b32de294ec93ce04bbba"
+    },
+    {
+      "id": 32,
+      "name": "燕尾花田",
+      "path": "levels/level_032.json",
+      "seed": 364384,
+      "sha256": "9e1d1b4edacc9cff081a72f4ef55780f2b7838b53046cd92c85db934ba3ef0d6"
+    },
+    {
+      "id": 33,
+      "name": "孤石三径",
+      "path": "levels/level_033.json",
+      "seed": 364521,
+      "sha256": "e9bd713dbc02200d906f030e4755d55d25e7975c073847a99b342ccc1ae6019e"
+    },
+    {
+      "id": 34,
+      "name": "盘山回廊",
+      "path": "levels/level_034.json",
+      "seed": 364658,
+      "sha256": "bdcb198a7bd7a23d36ad4c34a28ec17c05d563d778c30d9b7333f33fadd5d797"
+    },
+    {
+      "id": 35,
+      "name": "荷塘小岛",
+      "path": "levels/level_035.json",
+      "seed": 364795,
+      "sha256": "0d281b6a083be353aec663f5c259389c94a8d6ed4408a964aae1813f52db5bd0"
+    },
+    {
+      "id": 36,
+      "name": "墙根四畦",
+      "path": "levels/level_036.json",
+      "seed": 364932,
+      "sha256": "4d053bc910a303f8d7e2dc37efdbb74f74b35781f035eee53f5c42797da38c87"
+    },
+    {
+      "id": 37,
+      "name": "旱坡花阶",
+      "path": "levels/level_037.json",
+      "seed": 365069,
+      "sha256": "fc4041df66dc4edce91d8f1b087d5ab88498ae4f274769022ca49ac68d2e3923"
+    },
+    {
+      "id": 38,
+      "name": "双口石门",
+      "path": "levels/level_038.json",
+      "seed": 365206,
+      "sha256": "88313d978a75eee74fefe59c07c367552cb7b633a27c699257d168b4d45ef3a6"
+    },
+    {
+      "id": 39,
+      "name": "竹影田园",
+      "path": "levels/level_039.json",
+      "seed": 365343,
+      "sha256": "48f47ed45583935f34e3a3dbc276eecf7549e80e312614f761d7b12c519a5480"
+    },
+    {
+      "id": 40,
+      "name": "鹤翼长堤",
+      "path": "levels/level_040.json",
+      "seed": 365480,
+      "sha256": "1d84cb7b81325ea5882fafd9160bec66c8717e4ddb88825ae534f82369575f8c"
+    },
+    {
+      "id": 41,
+      "name": "井边半月",
+      "path": "levels/level_041.json",
+      "seed": 365617,
+      "sha256": "75d2e5f441ddcbde438c52d2db27a311a858419e61528d180dd95de8588246e1"
+    },
+    {
+      "id": 42,
+      "name": "石桥两岸",
+      "path": "levels/level_042.json",
+      "seed": 365754,
+      "sha256": "d581b7985b98d99ed7f168b27c4b452b11744aa03f71dd1d43e96fdc3f764fc4"
+    },
+    {
+      "id": 43,
+      "name": "三泉花谷",
+      "path": "levels/level_043.json",
+      "seed": 365891,
+      "sha256": "4bf4bddf63d4181ce5fc83451bb4d5ab32f041feda2de96d4bcc6e9d6371ade0"
+    },
+    {
+      "id": 44,
+      "name": "阶上旱圃",
+      "path": "levels/level_044.json",
+      "seed": 366028,
+      "sha256": "cb94ef61727b28ec88dad9553f9f5c9ff900f634572004dc38016837724bc7d5"
+    },
+    {
+      "id": 45,
+      "name": "麦香平畴",
+      "path": "levels/level_045.json",
+      "seed": 366165,
+      "sha256": "4351898a26e5090bad5b1a78f98db9174db8cba605c1ddc4ea56fbf660dc7150"
+    },
+    {
+      "id": 46,
+      "name": "古道石阵",
+      "path": "levels/level_046.json",
+      "seed": 366302,
+      "sha256": "600dc53ab04a401ce2d46ee21ace814a5bae464c3fbbb79137f67bd5482df6a6"
+    },
+    {
+      "id": 47,
+      "name": "双湾回响",
+      "path": "levels/level_047.json",
+      "seed": 366439,
+      "sha256": "3764dec70e85a6b7511a4eaa2b72210fa3fa6a4cd21380eb086102aff7915eb2"
+    },
+    {
+      "id": 48,
+      "name": "丰年九曲",
+      "path": "levels/level_048.json",
+      "seed": 366576,
+      "sha256": "1f977dd3c602c4f0ebba78db31b5b958e8bebe2a45796cab15d0dff1c0de2cd3"
+    },
+    {
+      "id": 49,
+      "name": "归禾小田",
+      "path": "levels/level_049.json",
+      "seed": 366713,
+      "sha256": "a2fe54b4c821251a82c724629d14b7cffbf6e61414e8da41554667433bda172f"
+    },
+    {
+      "id": 50,
+      "name": "百渠归村",
+      "path": "levels/level_050.json",
+      "seed": 366850,
+      "sha256": "0a8dcb8ae0f1c71fc0e0c2581542b1e570b2a954e7b396e151d1504543c143e0"
+    }
+  ]
+}

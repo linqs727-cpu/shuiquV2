@@ -1,0 +1,312 @@
+{
+  "format": "canal-level-editor-v3",
+  "base": {
+    "schemaVersion": 1,
+    "generatorVersion": "design-example-1",
+    "levelRevision": 16,
+    "status": "draft",
+    "seed": 210034,
+    "id": 21,
+    "name": "折岸菜畦",
+    "n": 6,
+    "rows": 6,
+    "cols": 6,
+    "shape": [
+      "fff...",
+      "ffff..",
+      ".ffff.",
+      ".fffff",
+      "...fff",
+      "...fff"
+    ],
+    "source": {
+      "side": "W",
+      "row": 0,
+      "col": 0
+    },
+    "sourceRow": 0,
+    "blocks": [
+      [
+        3,
+        5,
+        "dry"
+      ]
+    ],
+    "pre": 1,
+    "initialPipes": [
+      {
+        "row": 0,
+        "col": 0,
+        "mask": 10,
+        "source": "pre"
+      }
+    ],
+    "challenge": "分区灌溉（按各区目标）",
+    "challengeType": "zones",
+    "theme": "错落长田 · 轻松规划",
+    "biome": "garden",
+    "tip": "顺着错落的田畦铺渠，照顾右侧的干裂地。",
+    "walkOrder": "ESWN",
+    "difficulty": 2,
+    "timeLimitSeconds": 99,
+    "discardLimit": 2,
+    "passRate": 0.6,
+    "threeStarRate": 0.9,
+    "threeStarTimeRatio": 0.7,
+    "materialQueue": [
+      10,
+      12,
+      3,
+      12,
+      3,
+      12,
+      3,
+      12,
+      5,
+      9,
+      10,
+      3,
+      7,
+      9,
+      12,
+      10,
+      3,
+      7,
+      9,
+      12,
+      10,
+      10,
+      6,
+      12,
+      9,
+      5,
+      12,
+      13,
+      6
+    ],
+    "allowedRoles": [
+      "shi",
+      "ten",
+      "real",
+      "market"
+    ],
+    "recommendedRoles": [],
+    "zones": [
+      {
+        "name": "区域 1",
+        "rect": [
+          0,
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "name": "旱田",
+        "rect": [
+          3,
+          4,
+          3,
+          5
+        ]
+      }
+    ]
+  },
+  "extension": {
+    "schemaVersion": 1,
+    "levelId": 21,
+    "levelRevision": 16,
+    "requiresExtendedZoneScoring": true,
+    "storyMode": "tutorial",
+    "lesson": {
+      "newRole": "none",
+      "giftItem": "none"
+    },
+    "zones": [
+      {
+        "id": "z1",
+        "name": "区域 1",
+        "color": "#e4bd55",
+        "target": 100,
+        "cells": [
+          "0,0",
+          "1,0",
+          "1,1",
+          "1,2"
+        ]
+      },
+      {
+        "id": "z2",
+        "name": "旱田",
+        "color": "#aa66cc",
+        "target": 75,
+        "cells": [
+          "3,4",
+          "3,5"
+        ]
+      }
+    ],
+    "dialogues": [
+      {
+        "id": "auto-1",
+        "event": "enter",
+        "speaker": "current",
+        "text": "村口的土地正等着我们引水。 留心干裂的田地，接通水渠让它们恢复绿意。",
+        "style": "tutorial",
+        "threshold": 1,
+        "maxShows": 1,
+        "enabled": true
+      },
+      {
+        "id": "auto-2",
+        "event": "enter",
+        "speaker": "current",
+        "text": "这次要兼顾 2 片田，每片都得达到自己的灌溉目标。",
+        "style": "tutorial",
+        "threshold": 1,
+        "maxShows": 1,
+        "enabled": true
+      },
+      {
+        "id": "auto-3",
+        "event": "enter",
+        "speaker": "shi",
+        "text": "手牌左起第一件是当前水渠。点空田格铺设，朝向在铺设时固定。",
+        "style": "tutorial",
+        "threshold": 1,
+        "maxShows": 1,
+        "enabled": true
+      },
+      {
+        "id": "auto-4",
+        "event": "firstPlace",
+        "speaker": "shi",
+        "text": "刚刚这根若放错了，再点它一次就能拾回。只有最后一件可以这样撤回。",
+        "style": "tutorial",
+        "threshold": 1,
+        "maxShows": 1,
+        "enabled": true
+      },
+      {
+        "id": "auto-5",
+        "event": "undo",
+        "speaker": "shi",
+        "text": "拾回成功！现在重新找个合适的位置铺下去吧。",
+        "style": "tutorial",
+        "threshold": 1,
+        "maxShows": 1,
+        "enabled": true
+      },
+      {
+        "id": "auto-6",
+        "event": "discard",
+        "speaker": "current",
+        "text": "不合适的材料可以弃掉，后面的材料会补上来。",
+        "style": "tutorial",
+        "threshold": 1,
+        "maxShows": 1,
+        "enabled": true
+      },
+      {
+        "id": "auto-7",
+        "event": "placements",
+        "speaker": "current",
+        "text": "看看接下来的三件材料，安排好下一个转弯或分支。铺好后再点放水。",
+        "style": "tutorial",
+        "threshold": 3,
+        "maxShows": 1,
+        "enabled": true
+      },
+      {
+        "id": "auto-8",
+        "event": "firstConnect",
+        "speaker": "current",
+        "text": "接上啦！水已经有路可以往前走了。",
+        "style": "bubble",
+        "threshold": 1,
+        "maxShows": 1,
+        "enabled": true
+      },
+      {
+        "id": "auto-9",
+        "event": "invalid",
+        "speaker": "current",
+        "text": "先看看管口的方向和后面三件材料，别急着往下铺。",
+        "style": "bubble",
+        "threshold": 3,
+        "maxShows": 2,
+        "enabled": true
+      },
+      {
+        "id": "auto-10",
+        "event": "timeLeft",
+        "speaker": "current",
+        "text": "时辰不多了，先保住已经连通的水路吧。",
+        "style": "bubble",
+        "threshold": 20,
+        "maxShows": 1,
+        "enabled": true
+      },
+      {
+        "id": "auto-11",
+        "event": "zoneFailed",
+        "speaker": "current",
+        "text": "还有分区没达到目标，下次把水路分给那边一些。",
+        "style": "bubble",
+        "threshold": 1,
+        "maxShows": 1,
+        "enabled": true
+      },
+      {
+        "id": "auto-12",
+        "event": "zonePassed",
+        "speaker": "farmer",
+        "text": "每一片田都浇到了目标，真不容易！",
+        "style": "bubble",
+        "threshold": 1,
+        "maxShows": 1,
+        "enabled": true
+      },
+      {
+        "id": "auto-13",
+        "event": "flow",
+        "speaker": "current",
+        "text": "来喽，看看清水能流到哪些田地。",
+        "style": "bubble",
+        "threshold": 1,
+        "maxShows": 1,
+        "enabled": true
+      },
+      {
+        "id": "auto-14",
+        "event": "pass",
+        "speaker": "farmer",
+        "text": "多亏你，田里的庄稼有水喝啦！",
+        "style": "bubble",
+        "threshold": 1,
+        "maxShows": 1,
+        "enabled": true
+      },
+      {
+        "id": "auto-15",
+        "event": "threeStar",
+        "speaker": "grandma",
+        "text": "你看这片田，水路通畅得很！今年准有好收成。",
+        "style": "bubble",
+        "threshold": 1,
+        "maxShows": 1,
+        "enabled": true
+      },
+      {
+        "id": "auto-16",
+        "event": "fail",
+        "speaker": "current",
+        "text": "还有些田没浇到呢。别着急，换个走法再试试。",
+        "style": "bubble",
+        "threshold": 1,
+        "maxShows": 1,
+        "enabled": true
+      }
+    ]
+  }
+}

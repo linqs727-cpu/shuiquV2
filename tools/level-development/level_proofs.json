@@ -1,0 +1,5290 @@
+[
+  {
+    "id": 21,
+    "name": "折岸菜畦",
+    "seed": 362877,
+    "actions": [
+      {
+        "op": "place",
+        "row": 1,
+        "col": 2,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 2,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 3,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 3,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 4,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 4,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 5,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 5,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 3,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 3,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 2,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 2,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 1,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 1,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 0,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 1,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 0,
+        "mask": 3
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 1,
+      "wet": 20,
+      "total": 20,
+      "challenge": true,
+      "bonus": false,
+      "zoneRates": [],
+      "depth": 17,
+      "estimatedSeconds": 33,
+      "timeLimitSeconds": 110,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 2,
+      "moves": 18
+    }
+  },
+  {
+    "id": 22,
+    "name": "双翼花圃",
+    "seed": 363014,
+    "actions": [
+      {
+        "op": "place",
+        "row": 3,
+        "col": 2,
+        "mask": 7
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 1,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 2,
+        "mask": 15
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 3,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 4,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 2,
+        "mask": 15
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 2,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 0,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 3,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 0,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 1,
+      "wet": 22,
+      "total": 22,
+      "challenge": true,
+      "bonus": false,
+      "zoneRates": [],
+      "depth": 7,
+      "estimatedSeconds": 35,
+      "timeLimitSeconds": 115,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 3,
+      "moves": 19
+    }
+  },
+  {
+    "id": 23,
+    "name": "老槐环田",
+    "seed": 363151,
+    "actions": [
+      {
+        "op": "place",
+        "row": 3,
+        "col": 0,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 0,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 1,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 1,
+        "mask": 11
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 5,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 4,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 5,
+        "mask": 13
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 5,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 5,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 5,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 4,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 4,
+        "mask": 14
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 5,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 1,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 1,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 0,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 0,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 0,
+        "mask": 6
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 1,
+      "wet": 24,
+      "total": 24,
+      "challenge": true,
+      "bonus": false,
+      "zoneRates": [],
+      "depth": 20,
+      "estimatedSeconds": 41,
+      "timeLimitSeconds": 115,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 1,
+      "moves": 23
+    }
+  },
+  {
+    "id": 24,
+    "name": "梳齿梯田",
+    "seed": 363288,
+    "actions": [
+      {
+        "op": "place",
+        "row": 3,
+        "col": 0,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 1,
+        "mask": 15
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 0,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 0,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 2,
+        "mask": 15
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 1,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 2,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 0,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 2,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 3,
+        "mask": 14
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 0,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 2,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 3,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 4,
+        "mask": 15
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 2,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 4,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 4,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 5,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 2,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 4,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 5,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 4,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 4,
+        "mask": 5
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 1,
+      "wet": 24,
+      "total": 24,
+      "challenge": true,
+      "bonus": false,
+      "zoneRates": [],
+      "depth": 8,
+      "estimatedSeconds": 41,
+      "timeLimitSeconds": 115,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 1,
+      "moves": 23
+    }
+  },
+  {
+    "id": 25,
+    "name": "溪畔长田",
+    "seed": 363425,
+    "actions": [
+      {
+        "op": "place",
+        "row": 3,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 5,
+        "mask": 15
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 5,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 0,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 5,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 0,
+        "mask": 10
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 1,
+      "wet": 18,
+      "total": 18,
+      "challenge": true,
+      "bonus": true,
+      "zoneRates": [],
+      "depth": 11,
+      "estimatedSeconds": 28,
+      "timeLimitSeconds": 105,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 3,
+      "moves": 15
+    }
+  },
+  {
+    "id": 26,
+    "name": "石门小路",
+    "seed": 363562,
+    "actions": [
+      {
+        "op": "place",
+        "row": 3,
+        "col": 0,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 1,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 1,
+        "mask": 11
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 4,
+        "mask": 14
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 5,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 5,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 3,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 3,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 5,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 5,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 3,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 3,
+        "mask": 14
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 5,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 1,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 1,
+        "mask": 13
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 0,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 0,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 4,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 0,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 2,
+        "mask": 6
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 0.9666666666666667,
+      "wet": 29,
+      "total": 30,
+      "challenge": true,
+      "bonus": false,
+      "zoneRates": [],
+      "depth": 22,
+      "estimatedSeconds": 49,
+      "timeLimitSeconds": 125,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 1,
+      "moves": 28
+    }
+  },
+  {
+    "id": 27,
+    "name": "上下泉田",
+    "seed": 363699,
+    "actions": [
+      {
+        "op": "place",
+        "row": 0,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 5,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 5,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 3,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 0,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 5,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 5,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 5,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 4,
+        "mask": 11
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 2,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 2,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 2,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 4,
+        "mask": 5
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 1,
+      "wet": 24,
+      "total": 24,
+      "challenge": true,
+      "bonus": false,
+      "zoneRates": [
+        1,
+        1
+      ],
+      "depth": 11,
+      "estimatedSeconds": 40,
+      "timeLimitSeconds": 110,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 1,
+      "moves": 22
+    }
+  },
+  {
+    "id": 28,
+    "name": "曲谷旱田",
+    "seed": 363836,
+    "actions": [
+      {
+        "op": "place",
+        "row": 0,
+        "col": 0,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 2,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 2,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 2,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 5,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 5,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 5,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 5,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 1,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 1,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 4,
+        "mask": 9
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 1,
+      "wet": 19,
+      "total": 19,
+      "challenge": true,
+      "bonus": false,
+      "zoneRates": [],
+      "depth": 18,
+      "estimatedSeconds": 35,
+      "timeLimitSeconds": 90,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 0,
+      "moves": 19
+    }
+  },
+  {
+    "id": 29,
+    "name": "旧渠重修",
+    "seed": 363973,
+    "actions": [
+      {
+        "op": "place",
+        "row": 1,
+        "col": 5,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 5,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 5,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 5,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 4,
+        "mask": 7
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 4,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 1,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 1,
+        "mask": 14
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 3,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 0,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 0,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 1,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 1,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 0,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 4,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 4,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 4,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 1,
+        "mask": 3
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 1,
+      "wet": 28,
+      "total": 28,
+      "challenge": true,
+      "bonus": false,
+      "zoneRates": [],
+      "depth": 19,
+      "estimatedSeconds": 41,
+      "timeLimitSeconds": 125,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 5,
+      "moves": 23
+    }
+  },
+  {
+    "id": 30,
+    "name": "丰收百畦",
+    "seed": 364110,
+    "actions": [
+      {
+        "op": "place",
+        "row": 1,
+        "col": 0,
+        "mask": 15
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 0,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 1,
+        "mask": 15
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 0,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 2,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 1,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 2,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 2,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 4,
+        "mask": 11
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 3,
+        "mask": 14
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 4,
+        "mask": 7
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 3,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 4,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 3,
+        "mask": 11
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 6,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 4,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 2,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 4,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 6,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 6,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 4,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 2,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 2,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 3,
+        "mask": 6
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 1,
+      "wet": 28,
+      "total": 28,
+      "challenge": true,
+      "bonus": false,
+      "zoneRates": [],
+      "depth": 10,
+      "estimatedSeconds": 49,
+      "timeLimitSeconds": 110,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 0,
+      "moves": 28
+    }
+  },
+  {
+    "id": 31,
+    "name": "晨露小院",
+    "seed": 364247,
+    "actions": [
+      {
+        "op": "place",
+        "row": 3,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 4,
+        "mask": 11
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 5,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 5,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 3,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 4,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 3,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 3,
+        "mask": 14
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 4,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 0,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 0,
+        "mask": 10
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 1,
+      "wet": 18,
+      "total": 18,
+      "challenge": true,
+      "bonus": false,
+      "zoneRates": [],
+      "depth": 11,
+      "estimatedSeconds": 27,
+      "timeLimitSeconds": 100,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 4,
+      "moves": 14
+    }
+  },
+  {
+    "id": 32,
+    "name": "燕尾花田",
+    "seed": 364384,
+    "actions": [
+      {
+        "op": "place",
+        "row": 3,
+        "col": 1,
+        "mask": 15
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 0,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 1,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 0,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 1,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 2,
+        "mask": 11
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 1,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 0,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 2,
+        "mask": 7
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 1,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 4,
+        "mask": 14
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 3,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 2,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 5,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 3,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 4,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 5,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 5,
+        "mask": 7
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 5,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 6,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 5,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 6,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 6,
+        "mask": 3
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 1,
+      "wet": 28,
+      "total": 28,
+      "challenge": true,
+      "bonus": false,
+      "zoneRates": [],
+      "depth": 9,
+      "estimatedSeconds": 48,
+      "timeLimitSeconds": 120,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 1,
+      "moves": 27
+    }
+  },
+  {
+    "id": 33,
+    "name": "孤石三径",
+    "seed": 364521,
+    "actions": [
+      {
+        "op": "place",
+        "row": 2,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 6,
+        "mask": 13
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 6,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 6,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 0,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 6,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 0,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 6,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 3,
+        "mask": 14
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 0,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 0,
+        "mask": 6
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 0.9615384615384616,
+      "wet": 25,
+      "total": 26,
+      "challenge": true,
+      "bonus": false,
+      "zoneRates": [],
+      "depth": 15,
+      "estimatedSeconds": 43,
+      "timeLimitSeconds": 115,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 1,
+      "moves": 24
+    }
+  },
+  {
+    "id": 34,
+    "name": "盘山回廊",
+    "seed": 364658,
+    "actions": [
+      {
+        "op": "place",
+        "row": 0,
+        "col": 0,
+        "mask": 7
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 0,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 6,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 0,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 6,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 6,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 6,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 0,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 0,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 0,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 6,
+        "mask": 10
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 1,
+      "wet": 31,
+      "total": 31,
+      "challenge": true,
+      "bonus": true,
+      "zoneRates": [],
+      "depth": 24,
+      "estimatedSeconds": 54,
+      "timeLimitSeconds": 115,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 0,
+      "moves": 31
+    }
+  },
+  {
+    "id": 35,
+    "name": "荷塘小岛",
+    "seed": 364795,
+    "actions": [
+      {
+        "op": "place",
+        "row": 2,
+        "col": 2,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 0,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 2,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 0,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 5,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 6,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 6,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 6,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 3,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 3,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 4,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 4,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 3,
+        "mask": 3
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 1,
+      "wet": 21,
+      "total": 21,
+      "challenge": true,
+      "bonus": false,
+      "zoneRates": [
+        1,
+        1
+      ],
+      "depth": 11,
+      "estimatedSeconds": 32,
+      "timeLimitSeconds": 110,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 3,
+      "moves": 17
+    }
+  },
+  {
+    "id": 36,
+    "name": "墙根四畦",
+    "seed": 364932,
+    "actions": [
+      {
+        "op": "place",
+        "row": 3,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 0,
+        "mask": 7
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 1,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 2,
+        "mask": 14
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 0,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 1,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 3,
+        "mask": 14
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 2,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 4,
+        "mask": 14
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 2,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 3,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 5,
+        "mask": 11
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 4,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 3,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 2,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 5,
+        "mask": 7
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 6,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 3,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 4,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 5,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 6,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 4,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 6,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 6,
+        "mask": 9
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 1,
+      "wet": 31,
+      "total": 31,
+      "challenge": true,
+      "bonus": false,
+      "zoneRates": [],
+      "depth": 9,
+      "estimatedSeconds": 51,
+      "timeLimitSeconds": 125,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 2,
+      "moves": 29
+    }
+  },
+  {
+    "id": 37,
+    "name": "旱坡花阶",
+    "seed": 365069,
+    "actions": [
+      {
+        "op": "place",
+        "row": 0,
+        "col": 2,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 2,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 2,
+        "mask": 11
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 4,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 6,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 4,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 6,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 4,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 4,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 4,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 3,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 2,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 2,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 2,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 3,
+        "mask": 13
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 3,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 1,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 0,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 1,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 0,
+        "mask": 5
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 1,
+      "wet": 25,
+      "total": 25,
+      "challenge": true,
+      "bonus": false,
+      "zoneRates": [],
+      "depth": 19,
+      "estimatedSeconds": 43,
+      "timeLimitSeconds": 100,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 1,
+      "moves": 24
+    }
+  },
+  {
+    "id": 38,
+    "name": "双口石门",
+    "seed": 365206,
+    "actions": [
+      {
+        "op": "place",
+        "row": 0,
+        "col": 0,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 6,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 6,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 4,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 4,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 3,
+        "mask": 11
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 0,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 1,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 0,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 6,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 3,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 0,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 0,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 2,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 2,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 6,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 6,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 4,
+        "mask": 3
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 1,
+      "wet": 36,
+      "total": 36,
+      "challenge": true,
+      "bonus": false,
+      "zoneRates": [
+        1,
+        1
+      ],
+      "depth": 17,
+      "estimatedSeconds": 62,
+      "timeLimitSeconds": 125,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 0,
+      "moves": 36
+    }
+  },
+  {
+    "id": 39,
+    "name": "竹影田园",
+    "seed": 365343,
+    "actions": [
+      {
+        "op": "place",
+        "row": 3,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 5,
+        "mask": 13
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 5,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 2,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 5,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 4,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 4,
+        "mask": 14
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 0,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 0,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 0,
+        "mask": 9
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 1,
+      "wet": 21,
+      "total": 21,
+      "challenge": true,
+      "bonus": false,
+      "zoneRates": [],
+      "depth": 13,
+      "estimatedSeconds": 32,
+      "timeLimitSeconds": 110,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 4,
+      "moves": 17
+    }
+  },
+  {
+    "id": 40,
+    "name": "鹤翼长堤",
+    "seed": 365480,
+    "actions": [
+      {
+        "op": "place",
+        "row": 0,
+        "col": 0,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 1,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 0,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 1,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 1,
+        "mask": 15
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 2,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 0,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 1,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 2,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 4,
+        "mask": 11
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 3,
+        "mask": 14
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 4,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 3,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 3,
+        "mask": 15
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 5,
+        "mask": 11
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 6,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 4,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 2,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 3,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 6,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 5,
+        "mask": 7
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 4,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 2,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 5,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 6,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 6,
+        "mask": 9
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 1,
+      "wet": 28,
+      "total": 28,
+      "challenge": true,
+      "bonus": true,
+      "zoneRates": [],
+      "depth": 11,
+      "estimatedSeconds": 48,
+      "timeLimitSeconds": 105,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 1,
+      "moves": 27
+    }
+  },
+  {
+    "id": 41,
+    "name": "井边半月",
+    "seed": 365617,
+    "actions": [
+      {
+        "op": "place",
+        "row": 5,
+        "col": 1,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 4,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 4,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 5,
+        "mask": 11
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 6,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 5,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 5,
+        "mask": 7
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 6,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 5,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 4,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 4,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 1,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 1,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 0,
+        "mask": 10
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 1,
+      "wet": 23,
+      "total": 23,
+      "challenge": true,
+      "bonus": false,
+      "zoneRates": [],
+      "depth": 19,
+      "estimatedSeconds": 33,
+      "timeLimitSeconds": 110,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 4,
+      "moves": 18
+    }
+  },
+  {
+    "id": 42,
+    "name": "石桥两岸",
+    "seed": 365754,
+    "actions": [
+      {
+        "op": "place",
+        "row": 2,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 2,
+        "mask": 15
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 6,
+        "mask": 13
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 6,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 6,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 4,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 5,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 4,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 6,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 4,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 4,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 6,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 2,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 2,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 0,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 0,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 1,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 2,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 0,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 0,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 2,
+        "mask": 9
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 1,
+      "wet": 31,
+      "total": 31,
+      "challenge": true,
+      "bonus": false,
+      "zoneRates": [
+        1,
+        1
+      ],
+      "depth": 12,
+      "estimatedSeconds": 52,
+      "timeLimitSeconds": 130,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 1,
+      "moves": 30
+    }
+  },
+  {
+    "id": 43,
+    "name": "三泉花谷",
+    "seed": 365891,
+    "actions": [
+      {
+        "op": "place",
+        "row": 1,
+        "col": 0,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 2,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 2,
+        "mask": 13
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 0,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 2,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 7,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 0,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 6,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 7,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 7,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 6,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 5,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 5,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 5,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 3,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 5,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 4,
+        "mask": 11
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 5,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 5,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 2,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 2,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 4,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 2,
+        "mask": 5
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 1,
+      "wet": 30,
+      "total": 30,
+      "challenge": true,
+      "bonus": false,
+      "zoneRates": [
+        1,
+        1,
+        1
+      ],
+      "depth": 10,
+      "estimatedSeconds": 49,
+      "timeLimitSeconds": 110,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 0,
+      "moves": 28
+    }
+  },
+  {
+    "id": 44,
+    "name": "阶上旱圃",
+    "seed": 366028,
+    "actions": [
+      {
+        "op": "place",
+        "row": 0,
+        "col": 0,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 2,
+        "mask": 13
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 2,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 2,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 5,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 5,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 5,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 2,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 2,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 2,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 6,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 7,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 7,
+        "col": 5,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 7,
+        "col": 6,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 7,
+        "col": 7,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 0,
+        "mask": 10
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 1,
+      "wet": 25,
+      "total": 25,
+      "challenge": true,
+      "bonus": false,
+      "zoneRates": [],
+      "depth": 22,
+      "estimatedSeconds": 44,
+      "timeLimitSeconds": 105,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 0,
+      "moves": 25
+    }
+  },
+  {
+    "id": 45,
+    "name": "麦香平畴",
+    "seed": 366165,
+    "actions": [
+      {
+        "op": "place",
+        "row": 3,
+        "col": 6,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 7,
+        "mask": 13
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 7,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 7,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 6,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 0,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 0,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 6,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 7,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 6,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 0,
+        "mask": 10
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 1,
+      "wet": 32,
+      "total": 32,
+      "challenge": true,
+      "bonus": false,
+      "zoneRates": [],
+      "depth": 23,
+      "estimatedSeconds": 46,
+      "timeLimitSeconds": 130,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 6,
+      "moves": 26
+    }
+  },
+  {
+    "id": 46,
+    "name": "古道石阵",
+    "seed": 366302,
+    "actions": [
+      {
+        "op": "place",
+        "row": 0,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 4,
+        "mask": 14
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 5,
+        "mask": 13
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 4,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 3,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 3,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 3,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 4,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 3,
+        "mask": 7
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 5,
+        "mask": 14
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 3,
+        "mask": 11
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 7,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 6,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 7,
+        "mask": 13
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 6,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 7,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 7,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 6,
+        "mask": 11
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 5,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 6,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 7,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 5,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 3,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 1,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 0,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 0,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 0,
+        "mask": 7
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 0,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 1,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 2,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 0,
+        "mask": 12
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 0.975,
+      "wet": 39,
+      "total": 40,
+      "challenge": true,
+      "bonus": false,
+      "zoneRates": [],
+      "depth": 20,
+      "estimatedSeconds": 65,
+      "timeLimitSeconds": 125,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 1,
+      "moves": 38
+    }
+  },
+  {
+    "id": 47,
+    "name": "双湾回响",
+    "seed": 366439,
+    "actions": [
+      {
+        "op": "place",
+        "row": 2,
+        "col": 0,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 3,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 3,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 3,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 7,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 0,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 6,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 6,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 7,
+        "mask": 11
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 7,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 5,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 6,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 5,
+        "mask": 7
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 5,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 3,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 5,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 5,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 5,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 4,
+        "mask": 11
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 2,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 4,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 2,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 2,
+        "mask": 5
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 1,
+      "wet": 31,
+      "total": 31,
+      "challenge": true,
+      "bonus": true,
+      "zoneRates": [],
+      "depth": 10,
+      "estimatedSeconds": 51,
+      "timeLimitSeconds": 110,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 1,
+      "moves": 29
+    }
+  },
+  {
+    "id": 48,
+    "name": "丰年九曲",
+    "seed": 366576,
+    "actions": [
+      {
+        "op": "place",
+        "row": 0,
+        "col": 0,
+        "mask": 14
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 4,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 4,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 4,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 6,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 7,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 7,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 7,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 7,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 7,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 0,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 7,
+        "col": 7,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 0,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 2,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 2,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 2,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 4,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 4,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 4,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 3,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 1,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 7,
+        "col": 1,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 7,
+        "col": 0,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 0,
+        "mask": 12
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 1,
+      "wet": 31,
+      "total": 31,
+      "challenge": true,
+      "bonus": false,
+      "zoneRates": [],
+      "depth": 16,
+      "estimatedSeconds": 54,
+      "timeLimitSeconds": 105,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 0,
+      "moves": 31
+    }
+  },
+  {
+    "id": 49,
+    "name": "归禾小田",
+    "seed": 366713,
+    "actions": [
+      {
+        "op": "place",
+        "row": 2,
+        "col": 4,
+        "mask": 7
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 3,
+        "mask": 13
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 5,
+        "mask": 14
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 4,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 3,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 2,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 6,
+        "mask": 14
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 5,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 4,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 3,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 0,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 7,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 6,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 4,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 0,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 7,
+        "mask": 3
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 1,
+      "wet": 24,
+      "total": 24,
+      "challenge": true,
+      "bonus": false,
+      "zoneRates": [],
+      "depth": 7,
+      "estimatedSeconds": 35,
+      "timeLimitSeconds": 115,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 5,
+      "moves": 19
+    }
+  },
+  {
+    "id": 50,
+    "name": "百渠归村",
+    "seed": 366850,
+    "actions": [
+      {
+        "op": "place",
+        "row": 1,
+        "col": 0,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 0,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 3,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 1,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 3,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 2,
+        "mask": 11
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 5,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 5,
+        "col": 3,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 3,
+        "mask": 13
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 5,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 7,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 7,
+        "col": 6,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 6,
+        "mask": 14
+      },
+      {
+        "op": "place",
+        "row": 7,
+        "col": 4,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 3,
+        "mask": 14
+      },
+      {
+        "op": "place",
+        "row": 7,
+        "col": 5,
+        "mask": 10
+      },
+      {
+        "op": "place",
+        "row": 7,
+        "col": 3,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 4,
+        "col": 2,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 2,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 2,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 6,
+        "col": 4,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 6,
+        "mask": 6
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 1,
+        "mask": 14
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 2,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 0,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 7,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 7,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 7,
+        "mask": 9
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 7,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 5,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 1,
+        "col": 5,
+        "mask": 5
+      },
+      {
+        "op": "place",
+        "row": 3,
+        "col": 6,
+        "mask": 3
+      },
+      {
+        "op": "place",
+        "row": 2,
+        "col": 6,
+        "mask": 12
+      },
+      {
+        "op": "place",
+        "row": 0,
+        "col": 5,
+        "mask": 5
+      },
+      {
+        "op": "flow"
+      }
+    ],
+    "result": {
+      "rate": 0.972972972972973,
+      "wet": 36,
+      "total": 37,
+      "challenge": true,
+      "bonus": false,
+      "zoneRates": [
+        0.9230769230769231,
+        1,
+        1
+      ],
+      "depth": 17,
+      "estimatedSeconds": 60,
+      "timeLimitSeconds": 115,
+      "stars": 3,
+      "discards": 0,
+      "skillUsed": false,
+      "itemsUsed": 0,
+      "pre": 0,
+      "moves": 35
+    }
+  }
+]

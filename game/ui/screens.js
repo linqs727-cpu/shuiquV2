@@ -96,13 +96,13 @@ function drawHome(p,art,m,state,ui,now) {
   const qx=quest.x+13, qr=quest.x+quest.w-13;
   const target=nextIndex(profile),level=LEVELS[target],stars=Object.values(profile.bestByLevel).reduce((n,b)=>n+b.stars,0);
   text(level?'第 '+String(level.id).padStart(2,'0')+' 关 · '+level.name:'全部关卡已完成',qx,quest.y+19,13,'#f7e2b5',{weight:900});
-  text('★ '+stars+'/60',qr,quest.y+19,12,'#f5d38a',{align:'right'});
+  text('★ '+stars+'/'+(LEVELS.length*3),qr,quest.y+19,12,'#f5d38a',{align:'right'});
   rule(qx,quest.y+28,qr-qx,'#a38256');
   const progressY=quest.y+48, preview=rect(qr-51,progressY-8,51,17);
-  text(profile.rewards.length+' / 20 关',qx,progressY,10,'#ead4a7');
+  text(profile.rewards.length+' / '+LEVELS.length+' 关',qx,progressY,10,'#ead4a7');
   const progress=rect(qx+50,progressY-3,Math.max(18,qr-qx-(profile.checkpoint?164:106)),7);
   fill(progress,'#ad8956');fill(inset(progress,1),'#503d2c');
-  if (cleared)fill(rect(progress.x+1,progress.y+1,(progress.w-2)*profile.rewards.length/20,progress.h-2),'#9db76a');
+  if (cleared)fill(rect(progress.x+1,progress.y+1,(progress.w-2)*profile.rewards.length/LEVELS.length,progress.h-2),'#9db76a');
   fill(preview,'#b89461');fill(inset(preview,1),'#9c784a');text('地形预览',centerX(preview),progressY,10,'#fff0cc',{align:'center'});
   ui.hit('preview',preview);
   if (profile.checkpoint) {

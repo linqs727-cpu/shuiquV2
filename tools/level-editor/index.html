@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>水渠大作战 · 关卡工作室</title>
+  <link rel="stylesheet" href="/prototype.css">
+  <link rel="stylesheet" href="/editor.css">
+  <script defer src="/core.js"></script>
+  <script defer src="/zones.js"></script>
+  <script defer src="/advanced.js"></script>
+  <script defer src="/editor.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="mark">🌾</div><div class="brand"><strong>水渠大作战</strong><small>关卡工作室 · V3 / V34 + 扩展</small></div>
+  <div class="spacer"></div>
+  <button id="new">＋ 新建关卡</button><button id="generate">✦ 自动生成</button>
+  <button id="import-button">导入 JSON</button><button id="backup">批量导出</button>
+  <button id="candidate" class="publish">发布包</button><button class="primary" id="export">↓ 导出配置</button>
+  <input id="import" type="file" accept=".json,.zip" hidden>
+</header>
+<div class="bar">
+  <span class="subtle">关卡库 /</span><h1 id="selection-title"></h1><span class="tag warn" id="selection-meta"></span>
+  <div class="spacer"></div><span class="subtle" id="save-info">草稿自动保存</span>
+  <button id="copy">复制为草稿</button><button id="history">修订记录</button><button id="save">保存草稿</button>
+  <button class="blue" id="play">▶ 试玩关卡</button>
+</div>
+<main class="workspace">
+  <aside class="left">
+    <section class="panel">
+      <div class="panelhead"><h2>关卡库</h2><span class="spacer"></span><span class="mini" id="library-count"></span></div>
+      <div class="pad library-search"><input id="search" placeholder="搜索关号 / 名称" aria-label="搜索关卡"></div>
+      <div id="library" class="library"></div>
+      <div class="statusline row"><span>前 20 关只读</span><span class="spacer"></span>
+        <button class="quiet" id="library-filters">筛选</button><button class="quiet" id="seed-batch">载入 21–50</button></div>
+    </section>
+    <section class="panel brush-panel">
+      <div class="panelhead"><h2>地形画笔</h2><span class="spacer"></span><span class="mini">单击 / 拖画</span></div>
+      <div class="pad">
+        <div class="palette" id="palette"></div>
+        <div class="sectionlabel">橡皮擦</div><div class="erase-list" id="erasers"></div>
+        <div class="sectionlabel">水源 / 预铺管件 / 区域</div><div class="palette" id="special"></div>
+        <div class="help smallhint" id="waterRule">水源位于画布外侧，选择水源工具查看可接入位置。</div>
+        <div class="field" id="preField" hidden><label for="preMask">预铺件朝向</label><select id="preMask"></select></div>
+        <div class="help" id="brushHelp">选择画笔后点击地图。</div>
+      </div>
+    </section>
+  </aside>
+  <section class="center">
+    <section class="panel">
+      <div class="workhead">
+        <div><h2>地图编辑</h2><span id="mapHint" class="subtle"></span></div>
+        <div class="tools">
+          <button id="undo" title="撤销">↶</button><button id="redo" title="重做">↷</button>
+          <button id="rotateBtn">旋转</button><button id="mirrorBtn">镜像</button><button id="coordBtn">坐标</button>
+          <button id="minus">－</button><span id="zoomVal" class="mini">100%</span><button id="plus">＋</button>
+        </div>
+      </div>
+      <div class="mapmodes">
+        <span class="mode-label">绘制模式</span><button id="modePen" class="mode active">画笔</button>
+        <button id="modeRect" class="mode">矩形</button><button id="modeFill" class="mode">连通填充</button>
+        <span class="mode-divider"></span><button id="regionCopy">区域复制</button><button id="regionPaste" disabled>粘贴区域</button>
+        <span class="spacer"></span><button id="alignBtn">贴边对齐</button>
+      </div>
+      <div class="metrics"><div class="metric"><small>计入灌溉分母</small><strong id="land">—</strong></div>
+        <div class="metric"><small>独立水源</small><strong id="sources">—</strong></div>
+        <div class="metric"><small>预铺水渠</small><strong id="preCount">—</strong></div></div>
+      <div id="mapGuide" class="mapguide"></div>
+      <div id="board" class="stage" aria-label="地图画布"></div>
+      <div class="mapfoot"><span class="subtle" id="coordinates">将鼠标移入田格查看坐标</span>
+        <button id="clearPreview">清除解法预览</button></div>
+    </section>
+    <section class="panel queue">
+      <div class="queuehead"><h2>材料队列</h2><span class="mini" id="queue-size"></span><span class="spacer"></span>
+        <button id="queue-edit">编辑顺序</button><button id="generateQueue">由地图生成队列</button><button id="resetQueue">清空</button></div>
+      <div id="queue" class="queuegrid"></div>
+      <div class="queueadd"><span class="mini nowrap">插入管件</span><div class="row" id="pipe-palette"></div></div>
+      <div class="statusline">黄色为当前材料，后续 3 件为玩家预览。拖动排序，选择渠件插入，× 删除。
+        <button class="quiet" id="queue-replace" disabled>用所选渠件替换</button></div>
+    </section>
+  </section>
+  <aside class="right panel">
+    <div class="tabs v3tabs" role="tablist" aria-label="关卡设置">
+      <button class="active" id="propTab" role="tab" aria-controls="properties">属性</button>
+      <button id="zoneTab" role="tab" aria-controls="zonesPanel">分区</button>
+      <button id="storyTab" role="tab" aria-controls="advanced-controls">剧情</button>
+      <button id="valTab" role="tab" aria-controls="validation">校验</button>
+    </div>
+    <div id="properties" class="pad scrollsection" role="tabpanel"></div>
+    <div id="zonesPanel" class="pad scrollsection" role="tabpanel" hidden></div>
+    <div id="advanced-controls" class="pad scrollsection" role="tabpanel" hidden></div>
+    <div id="validation" class="pad scrollsection" role="tabpanel" hidden></div>
+    <div class="pad validation-actions">
+      <button id="validate" class="primary full">✓ 校验可解性</button>
+      <div class="row validation-buttons"><button id="replayBtn">▶ 解法回放</button><button id="review">标记已审核</button></div>
+      <div class="statusline" id="verification">真实通关证明通过后，人工审核再导出发布包。</div>
+    </div>
+  </aside>
+</main>
+<div class="foot">内部策划工具 V3 · 正式规则验证 · <span id="rules-version"></span></div>
+<div class="toast" id="notice" role="status" aria-live="polite"></div>
+<dialog id="dialog" class="dialog" aria-label="关卡操作"><div id="dialog-body"></div></dialog>
+<dialog id="trial" class="dialog trial-dialog" aria-labelledby="trial-title">
+  <div class="play-heading"><h2 id="trial-title">内部试玩</h2><div id="trial-character" class="tag trial-role"></div></div>
+  <div class="help">使用正式规则和固定队列试玩，剧情与扩展分区在编辑器内预览。</div>
+  <div class="playstats"><span id="trial-state"></span><button id="trial-timer">计时：开启</button></div>
+  <div id="trial-board" class="playboard"></div>
+  <div id="trial-zones" class="play-zone-list"></div><div id="trial-message" class="play-speech" hidden></div>
+  <div id="trial-queue" class="queuegrid"></div>
+  <div class="row trial-primary"><button id="trial-discard">弃件</button><button id="trial-flow" class="blue">放水结算</button></div>
+  <div id="trial-tools" class="tools">
+    <button id="trial-undo">撤回</button>
+    <button id="trial-skill">角色技能</button><button id="trial-lesson" hidden>继续原关教学</button>
+    <button id="trial-proof">验证本局操作</button>
+  </div>
+  <p id="trial-result" class="help" aria-live="polite"></p>
+  <details id="trial-events" class="play-debug" hidden><summary>对话触发记录</summary><ol id="trial-log"></ol>
+    <div id="trial-simulate" class="tools"></div>
+  </details>
+  <div class="actions"><button id="trial-restart">重玩</button><button id="trial-close" class="primary">返回编辑</button></div>
+</dialog>
+</body>
+</html>

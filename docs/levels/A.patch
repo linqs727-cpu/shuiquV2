@@ -1,0 +1,688 @@
+diff --git a/game/shared/level-config.js b/game/shared/level-config.js
+new file mode 100644
+index 0000000..3b3c15e
+--- /dev/null
++++ b/game/shared/level-config.js
+@@ -0,0 +1,219 @@
++// Base v1 exchange format. Legacy levels keep their original data and loader.
++const SIDES = 'NESW';
++const MASKS = [3, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15];
++const TERRAIN = ['rock', 'tree', 'house', 'high', 'dry', 'spring'];
++const BIOMES = ['garden', 'courtyard', 'gorge', 'forest', 'drought', 'creek', 'terrace', 'lake', 'harvest'];
++const CHALLENGES = ['none', 'allRocks', 'zones', 'branch', 'noDiscard', 'noCross', 'dryAll', 'bonus', 'noSkill'];
++const ROLES = ['shi', 'ten', 'real', 'market'];
++const STATUSES = ['draft', 'reviewed', 'published', 'archived'];
++const REQUIRED = [
++  'schemaVersion', 'generatorVersion', 'levelRevision', 'status', 'seed', 'id', 'name',
++  'n', 'rows', 'cols', 'shape', 'source', 'blocks', 'pre', 'initialPipes', 'challenge',
++  'challengeType', 'theme', 'biome', 'difficulty', 'timeLimitSeconds', 'discardLimit',
++  'passRate', 'threeStarRate', 'threeStarTimeRatio', 'materialQueue', 'allowedRoles',
++];
++const OPTIONAL = [
++  'sourceRow', 'sources', 'tip', 'walkOrder', 'breadth', 'horizontalRiver', 'zones',
++  'bonusRow', 'recommendedRoles',
++];
++
++function check(condition, path, message) {
++  if (!condition) throw new TypeError(path + ': ' + message);
++}
++function object(value, path, required, optional = []) {
++  check(value && typeof value === 'object' && !Array.isArray(value), path, '需要 JSON 对象');
++  for (const key of Object.keys(value)) {
++    check(required.includes(key) || optional.includes(key), path + '.' + key, '未知字段');
++  }
++  for (const key of required) {
++    check(Object.prototype.hasOwnProperty.call(value, key), path + '.' + key, '缺少字段');
++  }
++}
++function integer(value, min, max) {
++  return Number.isSafeInteger(value) && value >= min && value <= max;
++}
++function list(value, path, min, max = Infinity) {
++  check(Array.isArray(value) && value.length >= min && value.length <= max, path, '数组长度无效');
++}
++function string(value, min, max = Infinity) {
++  return typeof value === 'string' && Array.from(value).length >= min && Array.from(value).length <= max;
++}
++function roles(value, path, min) {
++  list(value, path, min, ROLES.length);
++  check(Array.from(value).every(id => ROLES.includes(id)), path, '未知角色');
++  check(new Set(value).size === value.length, path, '角色重复');
++}
++function point(side, row, col) {
++  return side + '/' + row + ',' + col;
++}
++
++function validateBase(level) {
++  object(level, 'base', REQUIRED, OPTIONAL);
++  check(level.schemaVersion === 1, 'schemaVersion', '仅支持 base v1');
++  check(string(level.generatorVersion, 1), 'generatorVersion', '需要非空字符串');
++  check(integer(level.id, 21, Number.MAX_SAFE_INTEGER), 'id', '需要 21 起的安全整数');
++  check(integer(level.levelRevision, 1, Number.MAX_SAFE_INTEGER), 'levelRevision', '需要正整数');
++  check(STATUSES.includes(level.status), 'status', '未知状态');
++  check(integer(level.seed, 0, 4294967295), 'seed', '需要无符号 32 位整数');
++  check(string(level.name, 1, 24), 'name', '需要 1–24 个字符');
++  check(string(level.theme, 0) && string(level.challenge, 1), 'theme/challenge', '主题和挑战需要文字');
++  if ('tip' in level) check(string(level.tip, 0), 'tip', '需要字符串');
++  check(BIOMES.includes(level.biome), 'biome', '未知场景');
++  check(CHALLENGES.includes(level.challengeType), 'challengeType', '未知挑战');
++  check(integer(level.difficulty, 1, 5), 'difficulty', '需要 1–5');
++  check(Number.isFinite(level.timeLimitSeconds) && level.timeLimitSeconds > 0 &&
++    level.timeLimitSeconds <= 300, 'timeLimitSeconds', '需要大于 0 且不超过 300 秒');
++  check(integer(level.discardLimit, 0, 2), 'discardLimit', 'base v1 仅记录 0–2');
++  check(level.passRate === .6, 'passRate', 'base v1 固定为 0.6');
++  check(level.threeStarRate === .9, 'threeStarRate', 'base v1 固定为 0.9');
++  check(level.threeStarTimeRatio === .7, 'threeStarTimeRatio', 'base v1 固定为 0.7');
++  if ('walkOrder' in level) {
++    check(typeof level.walkOrder === 'string' && /^[NESW]{4}$/.test(level.walkOrder),
++      'walkOrder', '需要四个 NESW 方向字符');
++  }
++  for (const field of ['breadth', 'horizontalRiver']) {
++    if (field in level) check(typeof level[field] === 'boolean', field, '需要布尔值');
++  }
++  roles(level.allowedRoles, 'allowedRoles', 1);
++  if ('recommendedRoles' in level) {
++    roles(level.recommendedRoles, 'recommendedRoles', 0);
++    check(level.recommendedRoles.every(role => level.allowedRoles.includes(role)),
++      'recommendedRoles', '推荐角色必须在可用角色内');
++  }
++
++  const { n, shape, blocks, initialPipes, source } = level;
++  check(integer(n, 3, 8), 'n', '需要 3–8');
++  for (const field of ['rows', 'cols']) {
++    check(integer(level[field], 1, n), field, '展示尺寸超出画布');
++  }
++  list(shape, 'shape', n, n);
++  for (let r = 0; r < n; r++) {
++    check(typeof shape[r] === 'string' && shape[r].length === n && /^[.f]+$/.test(shape[r]),
++      'shape[' + r + ']', '需要等长的 f 与 .');
++  }
++  const coord = (row, col) => integer(row, 0, n - 1) && integer(col, 0, n - 1);
++  const field = (row, col) => coord(row, col) && shape[row][col] === 'f';
++  const obstacles = new Map();
++  const tile = (row, col) => obstacles.get(row + ',' + col);
++  const placeable = (row, col) => field(row, col) && (!tile(row, col) || tile(row, col) === 'dry');
++  const irrigable = (row, col) => placeable(row, col) || ['rock', 'spring'].includes(tile(row, col));
++
++  list(blocks, 'blocks', 0, n * n);
++  for (const [i, block] of blocks.entries()) {
++    const path = 'blocks[' + i + ']';
++    list(block, path, 3, 3);
++    const [r, c, type] = block;
++    check(field(r, c), path, '地形必须位于有效田格');
++    check(TERRAIN.includes(type), path, '未知地形');
++    check(!tile(r, c), path, '地形重叠');
++    obstacles.set(r + ',' + c, type);
++  }
++  function sourceKey(value, path) {
++    object(value, path, ['side', 'row', 'col']);
++    const { side, row, col } = value;
++    check(placeable(row, col), path, '外源入口必须是可铺田格');
++    check(string(side, 1, 1) && SIDES.includes(side) &&
++      ({ N: row === 0, E: col === n - 1, S: row === n - 1, W: col === 0 })[side],
++      path, '外源方向需对应画布边缘');
++    return point(side, row, col);
++  }
++  const primary = sourceKey(source, 'source');
++  if ('sourceRow' in level) check(level.sourceRow === source.row, 'sourceRow', '与主入口行不一致');
++  const entries = new Set([primary]);
++  if ('sources' in level) {
++    list(level.sources, 'sources', 1, 4);
++    entries.clear();
++    for (const [i, entry] of level.sources.entries()) {
++      const path = 'sources[' + i + ']';
++      const key = sourceKey(entry, path);
++      check(!entries.has(key), path, '水源重复');
++      entries.add(key);
++    }
++    check(entries.has(primary), 'sources', '必须包含主入口');
++  }
++  if ('bonusRow' in level) {
++    const r = level.bonusRow;
++    check(placeable(r, n - 1), 'bonusRow', '右边界必须是可铺田格');
++    check(!entries.has(point('E', r, n - 1)), 'bonusRow', '奖池与东侧水源冲突');
++  }
++
++  list(initialPipes, 'initialPipes', 0, n * n);
++  check(level.pre === initialPipes.length, 'pre', '与预铺数量不一致');
++  const occupied = new Set();
++  for (const [i, pipe] of initialPipes.entries()) {
++    const path = 'initialPipes[' + i + ']';
++    object(pipe, path, ['row', 'col', 'mask', 'source']);
++    const { row, col, mask } = pipe;
++    check(pipe.source === 'pre' && MASKS.includes(mask), path, '非法预铺类型或 mask');
++    check(placeable(row, col), path, '预铺必须位于可铺田格');
++    const key = row + ',' + col;
++    check(!occupied.has(key), path, '预铺重叠');
++    occupied.add(key);
++  }
++  list(level.materialQueue, 'materialQueue', 4);
++  for (const [i, mask] of level.materialQueue.entries()) {
++    check(MASKS.includes(mask), 'materialQueue[' + i + ']', '非法 mask');
++  }
++
++  if ('zones' in level) {
++    list(level.zones, 'zones', 0, n * n);
++    const covered = new Set();
++    for (const [i, zone] of level.zones.entries()) {
++      const path = 'zones[' + i + ']';
++      object(zone, path, ['name', 'rect']);
++      check(string(zone.name, 0), path + '.name', '需要字符串');
++      list(zone.rect, path + '.rect', 4, 4);
++      const [r0, c0, r1, c1] = zone.rect;
++      check(coord(r0, c0) && coord(r1, c1) && r0 <= r1 && c0 <= c1, path, '分区边界无效');
++      let land = 0;
++      for (let r = r0; r <= r1; r++) {
++        for (let c = c0; c <= c1; c++) {
++          const key = r + ',' + c;
++          check(!covered.has(key), path, '分区重叠');
++          covered.add(key);
++          if (irrigable(r, c)) land++;
++        }
++      }
++      check(land > 0, path, '无参与灌溉计分的田格');
++    }
++  }
++  if (level.challengeType === 'zones') check(level.zones?.length, 'zones', '分区挑战需要分区');
++  if (level.challengeType === 'bonus') check('bonusRow' in level, 'bonusRow', '奖池挑战需要奖池');
++  return level;
++}
++
++const clone = value => JSON.parse(JSON.stringify(value));
++
++function adaptBase(level) {
++  validateBase(level);
++  check(level.allowedRoles.length === ROLES.length, 'allowedRoles', '现行游戏仅支持新关全部四个已解锁角色');
++  return clone(level);
++}
++
++function parseBaseJson(text) {
++  check(typeof text === 'string', 'JSON', '需要 JSON 文本');
++  const value = JSON.parse(text);
++  const batch = Array.isArray(value) ? value : [value];
++  createLevelRegistry(batch);
++  return value;
++}
++
++function createLevelRegistry(levels) {
++  list(levels, 'levels', 0);
++  const byId = new Map();
++  for (const level of levels) {
++    validateBase(level);
++    check(!byId.has(level.id), 'id ' + level.id, '关号重复，须显式解决修订冲突');
++    byId.set(level.id, clone(level));
++  }
++  return {
++    ids: () => [...byId.keys()].sort((a, b) => a - b),
++    read(id, revision) {
++      const level = byId.get(id);
++      if (!level || (revision !== undefined && revision !== level.levelRevision)) return undefined;
++      return clone(level);
++    },
++  };
++}
++
++module.exports = { validateBase, adaptBase, parseBaseJson, createLevelRegistry };
+diff --git a/tests/level-config.cjs b/tests/level-config.cjs
+new file mode 100644
+index 0000000..c98a6b7
+--- /dev/null
++++ b/tests/level-config.cjs
+@@ -0,0 +1,102 @@
++const assert = require('node:assert/strict');
++const fs = require('node:fs');
++const { createHash } = require('node:crypto');
++const { validateBase, adaptBase, parseBaseJson, createLevelRegistry } = require('../game/shared/level-config');
++const legacy = require('../game/shared/levels');
++const { LEVELS, freshRound } = require('../game/shared/rules');
++const baseline = require('../docs/levels/baseline.json');
++
++const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
++assert.equal(hash(legacy), baseline.levelsSha256);
++assert.deepEqual(legacy.map(hash), baseline.levels.map(level => level.sha256));
++assert.ok(legacy.every((level, index) => level === LEVELS[index]), 'legacy loader retains original objects');
++for (const { role, replay, failStreak, sha256 } of baseline.rounds) {
++  const rounds = legacy.map((level, index) => {
++    const r = freshRound(0, index, {
++      rewards: replay ? [level.id] : [], bag: ['rotate', 'time', null, null], failStreak,
++    }, role);
++    return [r.level.id, r.role, r.terrain, r.queue, r.pipes, r.base, r.discards, r.total, r.assisted,
++      r.tutorialRoute, r.tutorialStep, r.wrenchLesson, r.roleLesson];
++  });
++  assert.equal(hash(rounds), sha256, 'legacy round fingerprint');
++}
++
++const sample = {
++  id: 21, schemaVersion: 1, levelRevision: 4, generatorVersion: 'test', status: 'draft', seed: 12,
++  name: '三行田', theme: '田', difficulty: 2, biome: 'garden', n: 3, rows: 3, cols: 3,
++  shape: ['fff', 'fff', '.ff'], blocks: [[1, 1, 'rock'], [0, 1, 'dry'], [2, 2, 'spring']],
++  source: { row: 0, col: 0, side: 'W' }, sources: [{ row: 0, col: 0, side: 'W' }], sourceRow: 0,
++  pre: 1, initialPipes: [{ row: 0, col: 1, mask: 10, source: 'pre' }],
++  materialQueue: [10, 12, 3, 15], timeLimitSeconds: 60, discardLimit: 2,
++  passRate: .6, threeStarRate: .9, threeStarTimeRatio: .7, challenge: '区域', challengeType: 'zones',
++  zones: [{ name: '南田', rect: [2, 0, 2, 2] }], allowedRoles: ['shi', 'ten', 'real', 'market'],
++};
++assert.deepEqual(parseBaseJson(JSON.stringify(sample)), sample);
++assert.deepEqual(parseBaseJson(JSON.stringify([sample])), [sample]);
++const second = { ...sample, id: 25, levelRevision: 1 };
++const registry = createLevelRegistry([second, sample]);
++assert.deepEqual(registry.ids(), [21, 25]);
++assert.equal(registry.read(21, 1), undefined);
++assert.equal(registry.read(25, 1).id, 25);
++assert.equal(registry.read(20), undefined);
++const copy = registry.read(21, 4);
++copy.materialQueue.shift();
++copy.blocks[0][2] = 'high';
++copy.initialPipes[0].mask = 5;
++copy.sources[0].col = 2;
++copy.zones[0].rect[0] = 0;
++assert.deepEqual(registry.read(21), sample);
++assert.deepEqual(adaptBase(sample), sample);
++assert.notEqual(adaptBase(sample).materialQueue, sample.materialQueue);
++
++const failures = [
++  [/unknown|未知字段/, l => { l.proof = {}; }],
++  [/source.*未知字段/, l => { l.source.x = 1; }],
++  [/timeLimitSeconds/, l => { delete l.timeLimitSeconds; }],
++  [/schemaVersion/, l => { l.schemaVersion = 2; }],
++  [/shape/, l => { l.shape[0] = 'ff'; }],
++  [/shape/, l => { l.shape[0] = 'rff'; }],
++  [/source/, l => { l.source.col = 4; }],
++  [/画布边缘/, l => { l.source = { row: 1, col: 2, side: 'N' }; }],
++  [/水源重复/, l => { l.sources.push(l.source); }],
++  [/包含主入口/, l => { l.sources[0].side = 'N'; }],
++  [/sourceRow/, l => { l.sourceRow = 1; }],
++  [/bonusRow.*冲突/, l => { l.bonusRow = 0; l.sources.push({ row: 0, col: 2, side: 'E' }); }],
++  [/地形重叠/, l => { l.blocks.push([1, 1, 'dry']); }],
++  [/有效田格/, l => { l.blocks.push([2, 0, 'rock']); }],
++  [/pre/, l => { l.pre = 2; }],
++  [/预铺重叠/, l => { l.pre++; l.initialPipes.push(l.initialPipes[0]); }],
++  [/可铺田格/, l => { l.initialPipes[0].col = 2; l.initialPipes[0].row = 2; }],
++  [/mask/, l => { l.initialPipes[0].mask = 1; }],
++  [/materialQueue\[1\]/, l => { l.materialQueue[1] = '12'; }],
++  [/zones.*重叠/, l => { l.zones.push(l.zones[0]); }],
++  [/分区边界/, l => { l.zones[0].rect[2] = 3; }],
++  [/无参与灌溉/, l => { l.zones[0].rect = [2, 0, 2, 0]; }],
++  [/分区挑战/, l => { l.zones = []; }],
++  [/奖池挑战/, l => { l.challengeType = 'bonus'; }],
++  [/discardLimit/, l => { l.discardLimit = 10; }],
++  [/可用角色/, l => { l.recommendedRoles = ['ten']; l.allowedRoles = ['shi']; }],
++];
++for (const [error, mutate] of failures) {
++  const invalid = structuredClone(sample);
++  mutate(invalid);
++  assert.throws(() => validateBase(invalid), error);
++  assert.throws(() => createLevelRegistry([second, invalid]), error);
++  assert.deepEqual(registry.read(21), sample);
++}
++assert.throws(() => parseBaseJson('{'), SyntaxError);
++assert.throws(() => parseBaseJson('null'), TypeError);
++assert.throws(() => createLevelRegistry([sample, { ...sample, levelRevision: 5 }]), /关号重复/);
++assert.throws(() => adaptBase({ ...sample, allowedRoles: ['shi'] }), /全部四个/);
++const source = structuredClone(sample);
++const isolated = createLevelRegistry([source]);
++source.materialQueue[0] = 6;
++assert.deepEqual(isolated.read(21), sample);
++
++if (process.argv[2]) {
++  const batch = parseBaseJson(fs.readFileSync(process.argv[2], 'utf8'));
++  assert.deepEqual(batch.map(level => level.id), Array.from({ length: 30 }, (_, i) => i + 21));
++  for (const level of batch) assert.deepEqual(adaptBase(level), level);
++  console.log('PASS 30 delivered levels accepted without changing any field');
++}
++console.log('PASS base v1, errors and isolation, stable ID/revision, 20 levels × 16 legacy round configurations');
+diff --git a/docs/levels/baseline.json b/docs/levels/baseline.json
+new file mode 100644
+index 0000000..309fcb8
+--- /dev/null
++++ b/docs/levels/baseline.json
+@@ -0,0 +1,306 @@
++{
++  "baseline": "Current workspace before integration; backup Git HEAD c563be0 for comparison only",
++  "levelFileSha256": "8c61f32befaf52c691718ab58ba497c5e6e5b322f103d4eb5743bb3290cc22ec",
++  "levelsSha256": "dd37f8f7ea228859bcf3c4c9f37a3ca16e323d605b66730197c6381bd18a3b4d",
++  "levels": [
++    {
++      "id": 1,
++      "name": "初到田埂",
++      "sha256": "230b9f58448a28d4d523b5a6fea50223105c4082b6dc2600afe58cea5c7e88f1"
++    },
++    {
++      "id": 2,
++      "name": "村口菜园",
++      "sha256": "dfae09683a9a04ccf322176004fca34cf6f58383c58da59a28f1db0e971258ce"
++    },
++    {
++      "id": 3,
++      "name": "石头挡道",
++      "sha256": "c3fc2677c1e4d4eff70f62f636d751b8828c88abcc92945f354d08b32ffd9dad"
++    },
++    {
++      "id": 4,
++      "name": "屋后新田",
++      "sha256": "5b74250ea55448673ed1b84262cfe2087c5bf5ce8ed38ef324dfae7ce2859df3"
++    },
++    {
++      "id": 5,
++      "name": "修渠小帮手",
++      "sha256": "e69e6291299845f5fdee03f99265e3e355240afb4550b1a55e4472a4d7a422ad"
++    },
++    {
++      "id": 6,
++      "name": "久旱逢甘霖",
++      "sha256": "fdd16fb671a161850c4f3ef6d109aaf460c852cf5006fc50d3aca231ad61d69f"
++    },
++    {
++      "id": 7,
++      "name": "林间良田",
++      "sha256": "44880bfb392541105e6702c39dc2d39a607bd40af13b0e88146d18797b375b38"
++    },
++    {
++      "id": 8,
++      "name": "三岔农田",
++      "sha256": "b528f37dcfacc1ca267afeea7ab78fa8af92c84793589df50b19f57630480cf2"
++    },
++    {
++      "id": 9,
++      "name": "山间小径",
++      "sha256": "065fdc614b0f5f9d89f495dd27d03e47bc07e6a284e1a846e74a0ddcffafeb37"
++    },
++    {
++      "id": 10,
++      "name": "石墙之间",
++      "sha256": "9d94c9de08a5be3f7e8641a59bdcc4ec671543180b45519b8076ec406939dc63"
++    },
++    {
++      "id": 11,
++      "name": "曲径通田",
++      "sha256": "2d54c59b15ea0c570757ab388634a1f6db1ef5bb14eb93d0e94f420c1427a6e9"
++    },
++    {
++      "id": 12,
++      "name": "回字农田",
++      "sha256": "c6f64efae4e7e637f474112211fea8b7a8f88b362e31ae445f5a9f1484578a8d"
++    },
++    {
++      "id": 13,
++      "name": "水边菜园",
++      "sha256": "c5756729f833295e9eb54b6b806a81228e10817496dbdb072cbb4df0a3156686"
++    },
++    {
++      "id": 14,
++      "name": "双泉沃野",
++      "sha256": "e645edbeed73e2b5bfcda2e23a35582917ddbf45065d0c85b22f771284648dd0"
++    },
++    {
++      "id": 15,
++      "name": "湖畔丰收",
++      "sha256": "f4e42d47a635bf2905923e0ba13e0dcd5d4cc7f5cc362bf4f6bef26ef2290c2c"
++    },
++    {
++      "id": 16,
++      "name": "河谷三亩地",
++      "sha256": "94322c8520d38b01bf58903147ebf8196aacfd19d0226cd15aa6e0be1b11ee93"
++    },
++    {
++      "id": 17,
++      "name": "山石梯田",
++      "sha256": "9d18a09cb3caf608c345ce2877f2d640232e9d2cf45f26028f1e39e7a9dea75b"
++    },
++    {
++      "id": 18,
++      "name": "林泉小筑",
++      "sha256": "7bf41ef67dc517d4d8d96e640385c7d5d84a6b1d8bc29745bf0598228b370277"
++    },
++    {
++      "id": 19,
++      "name": "九曲水乡",
++      "sha256": "4e55926353451edd1300fa7c9c5d99e9b9f3c97277b274f5411a456d6c7aba69"
++    },
++    {
++      "id": 20,
++      "name": "青禾丰年",
++      "sha256": "b4690b017922839ef35f6b6ee799acfb8fda56ceaa957cdf6353578c9b62c871"
++    }
++  ],
++  "rounds": [
++    {
++      "role": 0,
++      "replay": false,
++      "failStreak": 0,
++      "sha256": "90fbc4e350a00fd6e943518c40b67e8092c538d992fa38250c9403cf2299546f"
++    },
++    {
++      "role": 0,
++      "replay": false,
++      "failStreak": 3,
++      "sha256": "501dc79934ae5b3be1acc2fd4f397e2419505254fc1fd519b39a19f0946ef69d"
++    },
++    {
++      "role": 0,
++      "replay": true,
++      "failStreak": 0,
++      "sha256": "324fbf5ceca5d0a96b27a1de238a368dafb81620a5bc14cda57da1b60eebca82"
++    },
++    {
++      "role": 0,
++      "replay": true,
++      "failStreak": 3,
++      "sha256": "b75aae76ce6da9dfdae000fac4fc8247adfbe5fa751bf684b12c2cfb20e65392"
++    },
++    {
++      "role": 1,
++      "replay": false,
++      "failStreak": 0,
++      "sha256": "955c29586c995394a0e040be975bc4a13cd04a1c57ea23b0a0b7aeca4ef7bbe4"
++    },
++    {
++      "role": 1,
++      "replay": false,
++      "failStreak": 3,
++      "sha256": "9ec421b4674b0a6cbf3b3382b9dd29e425b9b5866143d7a2dd4f51bfe05678bb"
++    },
++    {
++      "role": 1,
++      "replay": true,
++      "failStreak": 0,
++      "sha256": "af5c72b3f5f9dd49954ebe35b5544fc1022535257ae21ae288b5bec613cd30a7"
++    },
++    {
++      "role": 1,
++      "replay": true,
++      "failStreak": 3,
++      "sha256": "be72f5384ff292823c1d4620fa78de2dbdc5aebf1cca30ee34a4407c517ee9ce"
++    },
++    {
++      "role": 2,
++      "replay": false,
++      "failStreak": 0,
++      "sha256": "2a67dae09210279c00468d51d0e1ce841236822ef4f41323b6f7fce678d51e7a"
++    },
++    {
++      "role": 2,
++      "replay": false,
++      "failStreak": 3,
++      "sha256": "25c028f330e94efdd763bc401c837297171bfd486f08c06c17b023878edbd8f4"
++    },
++    {
++      "role": 2,
++      "replay": true,
++      "failStreak": 0,
++      "sha256": "369a3a7f8b1b2734a5eeee354a19120de5a485a228077dcea502c18bc14140d5"
++    },
++    {
++      "role": 2,
++      "replay": true,
++      "failStreak": 3,
++      "sha256": "3e178b2f98d922d43b7a49ca653250e4dc368cddc00a1aa559b6c1e20f9991ad"
++    },
++    {
++      "role": 3,
++      "replay": false,
++      "failStreak": 0,
++      "sha256": "32a9403109bd42baeb952889d57a0b26d04a45c07dc29b55de89b552eeb66e06"
++    },
++    {
++      "role": 3,
++      "replay": false,
++      "failStreak": 3,
++      "sha256": "6626044328e2e1cfb8b1368151ebc39c400df17dc487c97b919e61c11ff3c8ca"
++    },
++    {
++      "role": 3,
++      "replay": true,
++      "failStreak": 0,
++      "sha256": "33593ceab7cd1505be3a852ad2dc89f8020855cf4d5a7b2679aca7c63f36cc18"
++    },
++    {
++      "role": 3,
++      "replay": true,
++      "failStreak": 3,
++      "sha256": "e9e5266ee1255932c34e0b401bcc45f3485812986c1ba6ebea0c5e03067995cf"
++    }
++  ],
++  "files": {
++    "game/AGENTS.md": "10d793ee494e87609b283d3037044b611476bc4f63655461396fd3ea0bb657bf",
++    "game/app.js": "a483ed292751cd1925db57135ac2191cc3c9c4ccd03042344a1e552135d94ff1",
++    "game/assets/audio/original/二星_欢呼鼓掌.wav": "08fb4df25ca8016a8f69944d8e0f93cc04eef74e9ddbddf60e06cc262ab24386",
++    "game/assets/audio/original/三星_多人欢呼鼓掌.wav": "e6c99a0f22fca0ca02dcf7a604a62347c0360a939f987d7cb03b600da0c7aed8",
++    "game/assets/audio/original/田埂微风_BGM.mp3": "6e38759cc00d994e71f651b070c59bc02f86f7495fb712f41eae873408d61fa2",
++    "game/assets/audio/original/一星_鼓掌.wav": "72469aa64b954bdff254c31e39a1f4df3204befdc88b4b2ef514b3db908f7747",
++    "game/assets/characters/role_market.png": "0e4cb3e9cafa4004e76e018715e9e7cfe7d7743d2258556353602b5a34c20ee3",
++    "game/assets/characters/role_real.png": "459523b192be2c11042ebbaf265c95d3a5fd0296a2ad870075920cf0d7ddd08a",
++    "game/assets/characters/role_shi.png": "b32f6b63fac400600fbcbe51f5716d4db4a6a0763c7c0b401ac33f821001a334",
++    "game/assets/characters/role_ten.png": "eddc5607b5c96ef345e9c4097a3e211c381e9e97cbadfb9a1607276b7e643414",
++    "game/assets/items/bomb.png": "11a4ad8f1a93e9fd19888179cd93211ac37c5b3231968e7d260e9d3e06f73d29",
++    "game/assets/items/cart.png": "353a18b2e21ae7bd3e14de305dc0b82da121851ca6060843de7978a7c50f4f42",
++    "game/assets/items/compass.png": "74ec27ccbe1cb40f45fe2d2cad165d7ac41eb36f9b7413ff074d5b9a81484623",
++    "game/assets/items/cross.png": "d7164ab6b2fa628f9e4e526c4a3ed53f068fb6188575d8a7f9349225bfaad865",
++    "game/assets/items/hammer.png": "657a6357a3c7bd6ac30f0eb6b95de35cfefe451b939d64f88265e7ae414f6ed8",
++    "game/assets/items/stash.png": "fed4030555e2780e40003926f09cb65c7cdcdd7a1b0436b50d2cae7b5180e140",
++    "game/assets/items/time.png": "6e3df4229da14eaeb946b0e531416a14b591a64113eda597bdc71f71d61187f8",
++    "game/assets/items/wrench.png": "0ec9e30d4bcd5d223a8ff5477657b330eaeefadbb90d8f739d4604a1dd422835",
++    "game/assets/npc/aunt.png": "7686613c4a1ef8d2c09d62eec1bbcff13624a2ba9791f92156c6cc5dc5a6c915",
++    "game/assets/npc/boy.png": "3b2b70972a1c335057a44ee04587df6f697da2af5e621bf571571cbfcd3d8ca9",
++    "game/assets/npc/farmer.png": "70b0d469355d705bd5475595243e406b5d263e3c2dcbb12ad359dd8478dfb8df",
++    "game/assets/npc/grandma.png": "4ab68677b140359413b65536ca475bc6f07e1b6fe931aea6c9bec86b138d95f1",
++    "game/assets/terrain/dry.png": "746eea299f5cd1a1cd88f992cd14c8ee1641609b1e19aed47de3c3b5a56690d9",
++    "game/assets/terrain/high.png": "fed709abc310a073ce2868750515c9c0c0d6f5c06f3762517f6b030aa09ecb72",
++    "game/assets/terrain/house.png": "313558c8168086314b39bc18dfb6a41607699f71e95eafa998d96261d56dd387",
++    "game/assets/terrain/pool.png": "c5b2b46a422f3a2f2a959609c37919a77d950d41492736c359c1e0a883f5b6f9",
++    "game/assets/terrain/rock.png": "1a46e43410a011a94b747c0313a29ef010476fce7169a95eaff6e7240f9d6f22",
++    "game/assets/terrain/spring.png": "a5347a252e5b320e5b2db0aacbe733fea90bfacf708cb56956b5caae62e5d366",
++    "game/assets/terrain/tree.png": "d3bdf4719843eae4f5a47406afedd658ea19bd636cf502cb4cd757e2ba0b29f8",
++    "game/assets/ui/icons/coin.png": "1fd0f81d17f4727b7447007040b6271a169756e291371f3cf53f5b5eea49dd10",
++    "game/assets/ui/icons/icon_03.png": "f6b623fa49ac13522dc9944229e90d76d647b30a461d2bca616ca54e74380186",
++    "game/assets/ui/icons/icon_04.png": "b249e703c108c2f2b1676b6c7b0d12d21d7463c987863b26fb4ebfec4ed33132",
++    "game/assets/ui/icons/icon_05.png": "e1bd92d51efce59134b351acc6e808c62b9a18e376fef98fe6f4d73d8546f50d",
++    "game/assets/ui/icons/icon_06.png": "5d0a9cda4fe658a8258b0dd38dccb0662613f6cc3a5dbfc634416234fa874684",
++    "game/assets/ui/icons/icon_07.png": "3b821f73cd0d3229a24849d8a7146c7a1f026fa88363e86478a96eedaaa2b185",
++    "game/assets/ui/icons/icon_08.png": "e5c39de727eb935471191119d692a127b721544fcf6c279f4a4b01ddd3ab98f7",
++    "game/assets/ui/icons/icon_09.png": "737e9845d4abd9c5fd2165926faa2e1d69fc91febfa3146f6e566edb788bd737",
++    "game/assets/ui/icons/icon_10.png": "1573daa632ad123bd02638655b30c7a7578846a73628b53560db12ef75d9958d",
++    "game/assets/ui/icons/icon_11.png": "885461cbc559a510be71a225991ab12d735d5fae6f2137c9645d373299cb8757",
++    "game/assets/ui/icons/icon_12.png": "d5b2ba02f4b421c1c4c7710584aa8420c31aeb8690eb1c1f4fdc06acc8a3b077",
++    "game/assets/ui/icons/icon_13.png": "2f90c9817b9734b4b540e947f38f805cfaff9ae8feb73ab03fc06946e799b0e6",
++    "game/assets/ui/icons/icon_14.png": "9eec64e15b55549b20935cdcadce9e01c4aee7d93e0a021068f8cfb66a379d96",
++    "game/assets/ui/icons/icon_15.png": "730abe3b8949cc1142857cd51eb4b866a9d6f1c4602816c55216619d39a6e92f",
++    "game/assets/ui/icons/icon_16.png": "5b2d7ca59d7feac0f83eace7a42f235ff518d4cd93e9004ec0877fdeccaca05d",
++    "game/assets/ui/icons/icon_17.png": "9b2afa0e77c2a0a0144ad83c80e75425027d0d5461ae20542d5d43cac9b4b086",
++    "game/assets/ui/icons/icon_18.png": "14262d2e1ad938aee9242f6dbbeffbf00a4525e35cd02ecf3ffcf72c7c77b419",
++    "game/assets/ui/icons/icon_19.png": "a31300216d9172844ac7b08e01106848998ed29117fcbe29bdb9ca26bbb1367b",
++    "game/assets/ui/icons/icon_20.png": "1fd0f81d17f4727b7447007040b6271a169756e291371f3cf53f5b5eea49dd10",
++    "game/assets/ui/icons/icon_21.png": "d0b5023b5fe53c11904761fe17b0049f555ea5aeba9e043d99c48fb00e7bcd30",
++    "game/assets/ui/icons/icon_22.png": "63f2d817351c1bfe7af4812908163cb1764a5fc656e7d304855a595cab9d3de3",
++    "game/assets/ui/icons/icon_23.png": "80244eb7b8f8dc4eb806d041b415f4a2f51c23e0ab1703597095ac3077f690d6",
++    "game/assets/ui/icons/icon_24.png": "f6b623fa49ac13522dc9944229e90d76d647b30a461d2bca616ca54e74380186",
++    "game/assets/ui/icons/icon_25.png": "1e1241c6ea66e421d0e92168ef0dd5dc6ddad9999ca6c51b2c7bc37967236b4a",
++    "game/assets/ui/icons/icon_26.png": "25c6bf45fcca1718aebda0dd1f55cebf2d42c95d3e6d283ef313b4c283ba71c6",
++    "game/assets/ui/icons/icon_27.png": "3bb19bba312ffad3a441e343ee8100cb4de5d1507238ef0ca89496de8f25cb96",
++    "game/assets/ui/icons/icon_28.png": "3f914389894b68a10bce53705b5a22d11938fe1969d3a0f655dc45e8421536ec",
++    "game/assets/ui/icons/icon_29.png": "e44be5e63de4538bf748ecbfdb7642e38c643bd24f949b91085aa3fec827897c",
++    "game/assets/ui/icons/icon_30.png": "bc1145cbf9009f5ec889a94cd750ed14bcbc0f4c54f8c3bd0397e7e7957a59d4",
++    "game/assets/ui/icons/next.png": "1573daa632ad123bd02638655b30c7a7578846a73628b53560db12ef75d9958d",
++    "game/assets/ui/v36/star_empty_58.png": "78545b6cd4ecf01d639b7c7f9606f136e73496c5aabf6b51ab1f86fd33f48e9a",
++    "game/assets/ui/v36/star_empty_73.png": "05fb93db339baafba10deaebcc9be7362b982eec33b89a6c1a8242623862b33b",
++    "game/assets/ui/v36/star_lit_58.png": "7057bdc09295e7f5b8861d17800f4059b7d109a9c5d13b5dce048602c48eabbd",
++    "game/assets/ui/v36/star_lit_73.png": "fdc3fd26435f4df47af72d9a03c0710fca4187c2e21fa252a5e714ec760c9c64",
++    "game/audio/original.js": "a6ae8ab117f4aff1105d1c3ef4aa1f6b421e47d76eaad1f6ab1bb41ce71107f7",
++    "game/game.js": "362462e8f77f88f2dadcb727bb60cd5f2126d07f5cbb84cf96a432b0d7e896dc",
++    "game/game.json": "e23b7456c765ca50e200988ac2df2bcc1c8fa23ffb6b76557d1b9a169afecf4f",
++    "game/platform/services.js": "967692babd3b811b7c6db04a647490c0497840b96dd0517ac90a12e7b5cd9482",
++    "game/platform/wechat.js": "d5baac76c86f0cd75950f9776e28a4191e638e0e87b44e3170ebb4b05002b6af",
++    "game/project.config.json": "d368a06fb83d003f231dcea566aadf420613e5544f5ab8656e302bbec98a7ce8",
++    "game/project.private.config.json": "3fcbc87f541c5a3270c86445097507c99a20c4ad63dc3f8c336ef183adc5aee8",
++    "game/scenes/art.js": "bc87bbce09b4f930efe8436a20bc96f6e49bd1979df72cc520f9cf6faf789c4a",
++    "game/scenes/campaign.js": "11b16073b70bd11df271959026a5f732ccc06b423982a612d891bcc639089ebf",
++    "game/scenes/session.js": "30ea73725165e54c3a0d4e1c3cd945d35a6557579a74b876c735d03136fc4447",
++    "game/scenes/tools.js": "7d9ebae50d09273f1c5f215daad9cee4c7342d2d77c863377930c72f3560b7ac",
++    "game/service.config.js": "82f373526323adb059889aa3342b4b2eb6e8f1eba5ec7e7b9bbaf43bf317011b",
++    "game/shared/catalog.js": "318c76b1daa7e3c83700d3226adfba4185fa31055fac3dba5aa84b99a5c109e0",
++    "game/shared/levels.js": "8c61f32befaf52c691718ab58ba497c5e6e5b322f103d4eb5743bb3290cc22ec",
++    "game/shared/progress.js": "0a0339fce1bd3fa542bd533fe6191eb59a4d2a136169a9fd4bece712ab6a3ac9",
++    "game/shared/rules.js": "dbe3fa66153a4991d21cd2b4cc428216221fa34b7c632137e762b5dbd1061ec8",
++    "game/ui/campaign.js": "360f7c1bac0c656e05a7d4f40e2bf9586c56b883568956f80cadd2ffd2cbe464",
++    "game/ui/lobby.js": "1d2d974ec8334c37aa9429af3fae3069ce5a0d79fcacaa01850419697ec7e023",
++    "game/ui/overlays.js": "28ab40a44c8e1a83924ab1123447f86a2f337dd39c57a2e7dbffa22b11801343",
++    "game/ui/overlays.js.~#0": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "game/ui/paint.js": "ac1d03e3a61ea485f132d2792e58da05294a520d4e1ce394563e03431f24c8b4",
++    "game/ui/screens.js": "26814eddc9ee0f6b0d3afc63429287ec4c050592bdbb1c1c5706ed6ea3d77304",
++    "src/shared/rules.ts": "be0a303503c084e79ccd7773c06e0acb4c1a094ce706269fc49e3525880ec96f",
++    "tests/build-rules.cjs": "16e5f88bdbffdd5a54a86a0fe97f084cb553bc6c1c233d569606bc11879806b0",
++    "tests/build-scroll-revive-preview.py": "7f2c40372315b093f76f325f8972af18e0c9ae95d490982f31a5414ed6d4396f",
++    "tests/fixtures/revive-preview.js": "20ceb0509226da6ba62648341cce16e2c4c3d5536e724eddd7aecea8dc386fe0",
++    "tests/level-audio-browser.cjs": "c040713e0299270a109d841915e25f6239c4019cd6306870be0b5b50a17b25c0",
++    "tests/stage-one-browser.cjs": "ad2dd788c1186a502525ea1a8bb8e1ae9bca88f47ac7adec8d241e28ab5c515f",
++    "tests/stage-one-clock.cjs": "8cc814b0bfb4b13327a59910ce86024f58dbd9404a684ed87947abce1b23c223",
++    "tests/stage-one-compare.py": "946703916c9ecb5bdc2b201e9379c3d820c5ffa189c72ce4f43cb4ad0b4d5505",
++    "tests/stage-one-rules.cjs": "e96eba180587715cfa59a7e303cec5ea203e5db0b9b3037d613f8ed6a2701359",
++    "tests/stage-two-browser.cjs": "032fba09b5f2481552ecf1da0e46e5538723a4b8c84a9e1da5f2e9ccd7782979",
++    "tests/stage-two-compare.py": "2239a346f261a0ac7a35c0c2a030f04c7c56d4db7e6b686944782eb36fe13246",
++    "tests/stage-two-rules.cjs": "6a65e6b163c11d7bbb37d6dff757e7be25c8f57195d83cbd4c925c42f38e7fea",
++    "tests/v36-lobby-browser.cjs": "a1835e023d2cbf4c37eb5cadc35c8d6b09e940c424169c71208dfa13fb96705d",
++    "tests/v36-lobby-compare.py": "51dc88c4a3bd7e547753735b2302cdbffe3dfeed2f6303aecd05cc5d32196c3c"
++  }
++}
+diff --git a/docs/levels/A-protocol.md b/docs/levels/A-protocol.md
+new file mode 100644
+index 0000000..3ed2945
+--- /dev/null
++++ b/docs/levels/A-protocol.md
+@@ -0,0 +1,37 @@
++# P0 A · 关卡协议与基线
++
++当前工作目录的 `game/`、`src/` 和 `tests/` 为基线。目录本身没有 Git 元数据。内嵌备份的 Git HEAD 是 `c563be0`，状态干净，仅用于比对。当前目录已有自己的微信项目配置、本机配置和界面备份文件，缺少备份里的 `tests/scroll-revive-browser.cjs`。这些差异保留。
++
++[指纹清单](baseline.json) 保存实施前 99 个工程文件的 SHA-256、20 关逐关数据指纹及同一组 20 关在 16 种角色、首通/复耕、正常/辅助组合下的开局指纹。关卡全集指纹为 `dd37f8f7ea228859bcf3c4c9f37a3ca16e323d605b66730197c6381bd18a3b4d`，以 Node 的 `JSON.stringify` 序列化后按 UTF-8 计算。第一阶段仍从 `game/shared/levels.js` 直接读取旧关。
++
++| base v1 | 当前运行模型及处理 |
++| --- | --- |
++| `id`、`levelRevision` | 正整数关号，21 起。注册表按关号读取，可指定完全匹配的修订。同一批次禁止重复关号，包括不同修订。旧关存档仍按原有关号和索引读取。 |
++| `schemaVersion`、`generatorVersion`、`seed`、`status` | 保留协议元数据。状态为 draft、reviewed、published、archived。seed 和生成字段不重新洗牌。 |
++| `name`、`theme`、`tip`、`difficulty` | 沿用现有文字和难度字段，档位 1–5。 |
++| `n`、`shape`、`rows`、`cols` | `n` 为 3–8 方形坐标画布，零起始、先行后列。`f` 为有效田格，`.` 转 void。rows/cols 保留展示口径，例如第 27 关空行不计入显示的 5 行。地形、坐标及灌溉范围由 shape/blocks 决定。旧关含地形缩写的 shape 继续由旧路径读取。 |
++| `blocks` | 零起始三元组 [行, 列, 类型]。rock 石、dry 干裂、tree 树、house 房、high 土坎、spring 泉。岩石、泉眼、干裂和普通田计入灌溉分母。树房土坎和 void 排除，dry 可铺，spring 独立供水且不可铺。 |
++| `source`、`sources`、`sourceRow` | N/E/S/W 和零起始入口格，采用当前画布外沿绘制。sources 出现时包含主入口并保持顺序，sourceRow 若有须等于主入口行。 |
++| `bonusRow` | 右边界零起始行，要求可铺田格及东侧出口空闲；接通奖池现行加 80 分。 |
++| `initialPipes`、`pre`、`materialQueue` | 预铺坐标、mask、source=pre，pre 须等于数组长度。固定顺序读取队列，不参与旧关 DFS/BFS 和随机备用牌算法。适配/注册读取时深拷贝。 |
++| mask | N=1、E=2、S=4、W=8。直 10/5、弯 3/6/12/9、T 7/14/13/11、十 15。不存在单口 mask。 |
++| `walkOrder`、`breadth`、`horizontalRiver` | 前两项是历史生成提示，保留元数据。horizontalRiver 原样交给现有场景参数。 |
++| `biome` | garden、courtyard、gorge、forest、drought、creek、terrace、lake、harvest 对应现有场景。 |
++| `challenge`、`challengeType`、`zones` | none、allRocks、zones、branch、noDiscard、noCross、dryAll、bonus、noSkill。矩形分区四边坐标均包含，80% 每区为三星词条。noCross 查看十字道具使用，普通十字手牌合法。 |
++| `allowedRoles`、`recommendedRoles` | shi→0、ten→1、real→2、market→3。现行第 21 关起已有全部四名角色。30 份协议一致。v1 可以表达角色子集，玩家兼容适配拒绝该子集以避免新增关卡角色限制。推荐角色保留为策划数据。 |
++| `timeLimitSeconds` | 新关使用逐关配置的时间。旧关使用原计算公式。 |
++| `discardLimit`、`passRate`、`threeStarRate`、`threeStarTimeRatio` | v1 字段校验为 0–2、0.6、0.9、0.7，结算仍走正式引擎。当前源码与运行文件实际每局 2 次免费弃件；本工作区没有已实现的 10 次配置。通关 ≥60%，二星 ≥80%，三星还需 ≥90%、剩余条件为用时 ≤70%、挑战达成且未复活。 |
++
++完整 V3 草稿的自由分区、独立目标、事件对话和教学暂停属于内部工具。当前正式引擎支持矩形 80% 评分和既有手写教程。兼容检查必须验证矩形投影等价，事件及内部标注需明确确认基础导出。
++
++## 验收门 A
++
++| 检查 | 结果与证据 |
++| --- | --- |
++| 协议和附件 | 通过。使用附件中的批量 JSON 执行 `node tests/level-config.cjs <levels_21_50.json>`，30 条全部校验并适配后逐字段相等。 |
++| 错误拒绝、修改隔离和指纹 | 通过。同一命令覆盖单关、批量、坏 JSON、字段、mask、越界、不同修订重复关号、来源隔离以及 320 个旧关开局。 |
++| 既有逻辑回归 | 通过。`node tests/stage-one-rules.cjs`、`node tests/stage-one-clock.cjs`、`node tests/stage-two-rules.cjs`，后者覆盖 146 项及 20 关正常操作。 |
++| 浏览器/微信/人工 | 未测。本机缺少旧浏览器脚本所需的 Playwright。 |
++| 文件范围 | 新增共享协议 `game/shared/level-config.js`、验证脚本 `tests/level-config.cjs` 和本目录基线与报告。本阶段没有改动任何既有游戏文件。 |
++
++门 A 自动项通过，可继续门 B。还未接入新增关，也尚无新关发布授权。

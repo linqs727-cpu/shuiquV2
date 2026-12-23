@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "水渠大作战 V3 剧情/分区扩展 v1（编辑器 Demo 协议）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "levelId",
+    "levelRevision",
+    "requiresExtendedZoneScoring",
+    "storyMode",
+    "zones",
+    "dialogues"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "levelId": {
+      "type": "integer",
+      "minimum": 21
+    },
+    "levelRevision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "requiresExtendedZoneScoring": {
+      "type": "boolean"
+    },
+    "storyMode": {
+      "enum": [
+        "normal",
+        "tutorial"
+      ]
+    },
+    "lesson": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "newRole",
+        "giftItem"
+      ],
+      "properties": {
+        "newRole": {
+          "enum": [
+            "none",
+            "shi",
+            "ten",
+            "real",
+            "market"
+          ]
+        },
+        "giftItem": {
+          "enum": [
+            "none",
+            "wrench",
+            "bomb",
+            "time",
+            "cross",
+            "hammer",
+            "hint",
+            "cart"
+          ]
+        }
+      }
+    },
+    "zones": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "color",
+          "target",
+          "cells"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "cells": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-7],[0-7]$"
+            }
+          }
+        }
+      }
+    },
+    "dialogues": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "event",
+          "speaker",
+          "text",
+          "style",
+          "threshold",
+          "maxShows",
+          "enabled"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "event": {
+            "enum": [
+              "enter",
+              "firstPlace",
+              "firstConnect",
+              "placements",
+              "streak",
+              "undo",
+              "invalid",
+              "blockedRock",
+              "discard",
+              "timeLeft",
+              "flow",
+              "pass",
+              "threeStar",
+              "fail",
+              "zoneFailed",
+              "zonePassed",
+              "skillUsed",
+              "itemUsed",
+              "roleUnlock"
+            ]
+          },
+          "speaker": {
+            "enum": [
+              "current",
+              "shi",
+              "ten",
+              "real",
+              "market",
+              "grandma",
+              "farmer",
+              "aunt",
+              "boy"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "style": {
+            "enum": [
+              "bubble",
+              "tutorial"
+            ]
+          },
+          "threshold": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 299
+          },
+          "maxShows": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

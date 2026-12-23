@@ -1,0 +1,356 @@
+[
+  {
+    "path": "editor_assets/characters/role_market.png",
+    "bytes": 96415,
+    "sha256": "0e4cb3e9cafa4004e76e018715e9e7cfe7d7743d2258556353602b5a34c20ee3",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/characters/role_real.png",
+    "bytes": 105771,
+    "sha256": "459523b192be2c11042ebbaf265c95d3a5fd0296a2ad870075920cf0d7ddd08a",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/characters/role_shi.png",
+    "bytes": 94711,
+    "sha256": "b32f6b63fac400600fbcbe51f5716d4db4a6a0763c7c0b401ac33f821001a334",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/characters/role_ten.png",
+    "bytes": 108022,
+    "sha256": "eddc5607b5c96ef345e9c4097a3e211c381e9e97cbadfb9a1607276b7e643414",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/npc/aunt.png",
+    "bytes": 117553,
+    "sha256": "7686613c4a1ef8d2c09d62eec1bbcff13624a2ba9791f92156c6cc5dc5a6c915",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/npc/boy.png",
+    "bytes": 125085,
+    "sha256": "3b2b70972a1c335057a44ee04587df6f697da2af5e621bf571571cbfcd3d8ca9",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/npc/farmer.png",
+    "bytes": 120865,
+    "sha256": "70b0d469355d705bd5475595243e406b5d263e3c2dcbb12ad359dd8478dfb8df",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/npc/grandma.png",
+    "bytes": 123870,
+    "sha256": "4ab68677b140359413b65536ca475bc6f07e1b6fe931aea6c9bec86b138d95f1",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_10_dry.png",
+    "bytes": 252,
+    "sha256": "b2cc3abc42f6dcd259e1357bbf80d47ae9751f4efbfeab46367c67d8edd42151",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_10_pre.png",
+    "bytes": 302,
+    "sha256": "bbd60fb20ec6f6c99dfa6d728280991672b18bba95fe8daf490be2c768d27fbc",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_10_pre_wet.png",
+    "bytes": 329,
+    "sha256": "074ef2b1a3e3e7c3fd1dac9f0298340c07bfda0fde892d6af62bb684f5ce78ec",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_10_wet.png",
+    "bytes": 278,
+    "sha256": "f11154c5d8336cf52687b99df139cee4a93f0824c48f026431bf4db27c72ffbc",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_11_dry.png",
+    "bytes": 354,
+    "sha256": "9624b6a1bc44f9efa74eb050cb9e5db80adc950b1de2ac2c549b6d4f9cd77239",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_11_pre.png",
+    "bytes": 392,
+    "sha256": "b444427378a25eaedc82d0937ce5bb99c93561883d59faf56e74587c10d5dce2",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_11_pre_wet.png",
+    "bytes": 457,
+    "sha256": "7c9fe48f741f3b15915c1f90e8ffa697e054c4ba164047a8c8b63586e474929d",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_11_wet.png",
+    "bytes": 415,
+    "sha256": "1f0a860e627d127fcd87c99ae5f16b08571c66e4020c2063ceada1e36d6f8c35",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_12_dry.png",
+    "bytes": 334,
+    "sha256": "51cee215eec2f5122fc343a0b2fc75cd314c5cd722c0bbb34abf863935411731",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_12_pre.png",
+    "bytes": 384,
+    "sha256": "c6cf2bd812b171b02724a3c6561141930f0d5db7657a3d9c5e49a685b71ed9cd",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_12_pre_wet.png",
+    "bytes": 434,
+    "sha256": "038c208edf2fcb17c6d58be266bcbeec4403150238956604d14b444d1fac603c",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_12_wet.png",
+    "bytes": 386,
+    "sha256": "7e1193dc2ef3fc627bdf4f20287e9a5d86e47a9f50829d5957be62b08e935589",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_13_dry.png",
+    "bytes": 378,
+    "sha256": "94537c7768d4c1cb1820d7f991520e1076ab9ec54a9c4403e65f5817dff0513b",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_13_pre.png",
+    "bytes": 422,
+    "sha256": "c9fdc1071f58b91695879aafe5e41d58aaf35889c183e03d3623d7cdeeb43ac6",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_13_pre_wet.png",
+    "bytes": 489,
+    "sha256": "1a65ea39c160b57deb3fbca4ea1f4dfbb5a5c0363044f85d7d8b7e2e201bbe75",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_13_wet.png",
+    "bytes": 446,
+    "sha256": "485c5c7811a2ab3e0c8d17737afb95f0bdc8cf2508455ae083d2b85dbc33b362",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_14_dry.png",
+    "bytes": 321,
+    "sha256": "61648854c9f05e0c96393caa970a0087daad99578640390f1b7bbf219f21d94c",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_14_pre.png",
+    "bytes": 371,
+    "sha256": "d35e6c0a28ee6f617bf6891c86132e4e134471b7b7b4b7b6ce2c58f47fba1368",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_14_pre_wet.png",
+    "bytes": 428,
+    "sha256": "660cc1bdad40fcd2ea65d233024e28a8d9e9da8d26cf9853314b2120ab5ba682",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_14_wet.png",
+    "bytes": 385,
+    "sha256": "3a085979bcdadd5c79f6479f72b562c5d1c815374d202a69f5aafe5218a28b54",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_15_dry.png",
+    "bytes": 401,
+    "sha256": "f567c724314f6606f5ffde64bc23c3085aed68ae2e30410fa630125549d604ca",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_15_pre.png",
+    "bytes": 447,
+    "sha256": "f90ac1aa21bb2c01e4c245dda9aceb8ea0458f3a4f56c89506f20083d36d0188",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_15_pre_wet.png",
+    "bytes": 516,
+    "sha256": "136e780c1d59be868b11a71f97d13e6452705972e230c4515cd97ca302810113",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_15_wet.png",
+    "bytes": 474,
+    "sha256": "b4e8789455a9e9891950071126770d395d35416d9dc2d0a88001e2d86903ed18",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_3_dry.png",
+    "bytes": 355,
+    "sha256": "9b58b2c458dcc45fe8333d7f7f6b83e7fc749fd14cfc333176b27efa9c38c4a5",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_3_pre.png",
+    "bytes": 396,
+    "sha256": "6a461976ac6ac81fe959c0be863af9f2980cbc130772cba3a25af22fc484da3c",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_3_pre_wet.png",
+    "bytes": 463,
+    "sha256": "fbd5beb6961fc1a3ee9d39ad2594a983bfcfa9c9e647fb0bd96d25dfd1061e6a",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_3_wet.png",
+    "bytes": 416,
+    "sha256": "e95fd42d5f1054e9dbb89fba610fa9544dcd3f1f82d30546c33de197d5280d11",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_5_dry.png",
+    "bytes": 312,
+    "sha256": "0f3bd43e48c5390cdbd66f69f89eeb9b99aeddba9c25fc822814617b574d5119",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_5_pre.png",
+    "bytes": 360,
+    "sha256": "b428de21b5fd551d9ca7e8a95ec3f194e2cc20405577abcbeafa06f1653fa439",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_5_pre_wet.png",
+    "bytes": 394,
+    "sha256": "cc55d6fba3589133124489772bcb94b289c67fc1f6d77f8ac8a1bf778f1b9b50",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_5_wet.png",
+    "bytes": 346,
+    "sha256": "cd202b080a584a8a5ad0d24f31a47587188861f26d17dc48be6910437596e0de",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_6_dry.png",
+    "bytes": 336,
+    "sha256": "86255f51e5d4e4f3df9d20ae148915d4164c529e6d28065a94fe2001b82779c9",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_6_pre.png",
+    "bytes": 381,
+    "sha256": "84a38747bb927cad22080fcb8c34aa814073ae3b63905af338f8284e2b30fc74",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_6_pre_wet.png",
+    "bytes": 434,
+    "sha256": "f4b7edc166dbcaa7eb6de7dab9891e85a1a4b69f0fed001db573031978f00f08",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_6_wet.png",
+    "bytes": 394,
+    "sha256": "cb894139a70dbd87c324f0919792ffb6eb331d4c09dd1ddac09e00015b276d9f",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_7_dry.png",
+    "bytes": 386,
+    "sha256": "a23ab8b6419b41954480e71b7ec1159b4d8cff649d9d054b15c66013ee585ff8",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_7_pre.png",
+    "bytes": 430,
+    "sha256": "330061ca309304fc118fed52bcdc6a19fa39a11980dc09f00e682c1d52061c84",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_7_pre_wet.png",
+    "bytes": 502,
+    "sha256": "6f9cd6a85436dafafbbc8739e44c433bbcd30328700366e40a8901acab2803fe",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_7_wet.png",
+    "bytes": 458,
+    "sha256": "d60ec8886539dd08b996f2a23e568ea27e63f3d3b0d3d8a6c0171da73dad8541",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_9_dry.png",
+    "bytes": 327,
+    "sha256": "66156bb1ec0d13544bf0b7df7c57323830a4aec426f3676a0659704b502b39a1",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_9_pre.png",
+    "bytes": 372,
+    "sha256": "018515fd7785000d8c8851f17e8c2575bf32096aff8e7bd02ca510940d8b6379",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_9_pre_wet.png",
+    "bytes": 432,
+    "sha256": "da04bc25380c36c891f9f8cf720645ab38ede1f0e0cbf8d3b1b303df8622f0be",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/pipes/mask_9_wet.png",
+    "bytes": 386,
+    "sha256": "6be4e983a42baba38b79d21b4141b558d2fde42aa0070f86166f7344cb662117",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/terrain/dry.png",
+    "bytes": 38193,
+    "sha256": "746eea299f5cd1a1cd88f992cd14c8ee1641609b1e19aed47de3c3b5a56690d9",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/terrain/high.png",
+    "bytes": 28067,
+    "sha256": "fed709abc310a073ce2868750515c9c0c0d6f5c06f3762517f6b030aa09ecb72",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/terrain/house.png",
+    "bytes": 38286,
+    "sha256": "313558c8168086314b39bc18dfb6a41607699f71e95eafa998d96261d56dd387",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/terrain/pool.png",
+    "bytes": 42330,
+    "sha256": "c5b2b46a422f3a2f2a959609c37919a77d950d41492736c359c1e0a883f5b6f9",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/terrain/rock.png",
+    "bytes": 2135,
+    "sha256": "1a46e43410a011a94b747c0313a29ef010476fce7169a95eaff6e7240f9d6f22",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/terrain/spring.png",
+    "bytes": 43759,
+    "sha256": "a5347a252e5b320e5b2db0aacbe733fea90bfacf708cb56956b5caae62e5d366",
+    "source": "V3 editor embedded asset, exact bytes"
+  },
+  {
+    "path": "editor_assets/terrain/tree.png",
+    "bytes": 40452,
+    "sha256": "d3bdf4719843eae4f5a47406afedd658ea19bd636cf502cb4cd757e2ba0b29f8",
+    "source": "V3 editor embedded asset, exact bytes"
+  }
+]

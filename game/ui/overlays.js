@@ -1,7 +1,7 @@
 const { rect, inset, centerX, contains, craft, gear, octagon } = require('./paint');
 const { icon, ease } = require('./screens');
 const { LESSONS } = require('../scenes/session');
-const { clamp } = require('../shared/rules');
+const { clamp, LEVELS } = require('../shared/rules');
 const { ROLES,skillOpen } = require('../shared/catalog');
 const {shopOpen}=require('../shared/progress');
 const {drawCampaign}=require('./campaign');
@@ -257,7 +257,7 @@ function overlays(p, art, m, viewport, state, ui, now) {
     image('coin',rect(wallet.x+wallet.w-47,py+7,18,18));
     text(state.profile.gold,wallet.x+wallet.w-12,py+17,20,'#fff0c4',{align:'right',weight:900});
     py+=43;
-    text(a.passed?r.level.id===20?'全部 20 关已通关。':'下一关继续学习新玩法。':'本局已使用的道具已退回背包。',body.x+2,py+9,12,'#695337',{weight:500});
+    text(a.passed?r.index===LEVELS.length-1?'全部 '+LEVELS.length+' 关已通关。':'下一关继续学习新玩法。':'本局已使用的道具已退回背包。',body.x+2,py+9,12,'#695337',{weight:500});
     if(r.index){
       const info=[r.revives?'已救援 '+r.revives+' 次 · 最高两星':'',r.assisted?'保护局':'',
         (a.bonusConnected||a.sim?.bonusConnected)?'蓄水槽 +80 分':''].filter(Boolean);
@@ -270,7 +270,7 @@ function overlays(p, art, m, viewport, state, ui, now) {
     const supply=state.campaign.supplyEligible();
     const failedShop=!a.passed&&shopOpen(state.profile)&&r.level.id>=6;
     button(rect(footer.x+bw+8,footer.y,bw,footer.h),a.passed?'next':supply?'supply':failedShop?'failed-shop':'next',
-      a.passed?(r.level.id===20?'返回小铺':'下一关'):supply?'救援补给':failedShop?'补给后重试':'下一关',
+      a.passed?(r.index===LEVELS.length-1?'返回小铺':'下一关'):supply?'救援补给':failedShop?'补给后重试':'下一关',
       'green',10,!a.passed&&!supply&&!failedShop);
     return;
   }

@@ -1,0 +1,22 @@
+{
+  "title": "青渠新田",
+  "id": 51,
+  "revision": 2,
+  "status": "draft",
+  "baseSha256": "20083492dd0f51c0205ad2895c821004c25aeffac882cd403922a9b57847b7cb",
+  "first50Sha256": "04818ebd801e129ff56e2041d59f45292a1a30cf8171e11436b93172c4dff46e",
+  "ruleVersion": "a113266a7752dc92f313e6b496da8853930fa3b0940c2ef6405f90473421c437",
+  "normal": {
+    "stars": 3,
+    "points": 856,
+    "wet": 16,
+    "total": 16,
+    "operations": 14,
+    "seconds": 22.400000000000002
+  },
+  "paths": {
+    "preview50": "50 → shop",
+    "preview51": "50 → 51 → shop"
+  },
+  "humanApproval": "pending"
+}
