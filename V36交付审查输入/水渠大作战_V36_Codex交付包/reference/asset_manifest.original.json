@@ -1,0 +1,378 @@
+{
+  "version": "V36",
+  "assets": [
+    {
+      "key": "role_shi",
+      "file": "assets/characters/role_shi.png",
+      "source": "V34 ASSET_DATA 原始字节"
+    },
+    {
+      "key": "role_ten",
+      "file": "assets/characters/role_ten.png",
+      "source": "V34 ASSET_DATA 原始字节"
+    },
+    {
+      "key": "role_real",
+      "file": "assets/characters/role_real.png",
+      "source": "V34 ASSET_DATA 原始字节"
+    },
+    {
+      "key": "role_market",
+      "file": "assets/characters/role_market.png",
+      "source": "V34 ASSET_DATA 原始字节"
+    },
+    {
+      "key": "tree",
+      "file": "assets/terrain/tree.png",
+      "source": "V34 ASSET_DATA 原始字节"
+    },
+    {
+      "key": "house",
+      "file": "assets/terrain/house.png",
+      "source": "V34 ASSET_DATA 原始字节"
+    },
+    {
+      "key": "spring",
+      "file": "assets/terrain/spring.png",
+      "source": "V34 ASSET_DATA 原始字节"
+    },
+    {
+      "key": "pool",
+      "file": "assets/terrain/pool.png",
+      "source": "V34 ASSET_DATA 原始字节"
+    },
+    {
+      "key": "dry",
+      "file": "assets/terrain/dry.png",
+      "source": "V34 ASSET_DATA 原始字节"
+    },
+    {
+      "key": "high",
+      "file": "assets/terrain/high.png",
+      "source": "V34 ASSET_DATA 原始字节"
+    },
+    {
+      "key": "bomb",
+      "file": "assets/items/bomb.png",
+      "source": "V34 ASSET_DATA 原始字节"
+    },
+    {
+      "key": "time",
+      "file": "assets/items/time.png",
+      "source": "V34 ASSET_DATA 原始字节"
+    },
+    {
+      "key": "hammer",
+      "file": "assets/items/hammer.png",
+      "source": "V34 ASSET_DATA 原始字节"
+    },
+    {
+      "key": "cart",
+      "file": "assets/items/cart.png",
+      "source": "V34 ASSET_DATA 原始字节"
+    },
+    {
+      "key": "wrench",
+      "file": "assets/items/wrench.png",
+      "source": "V34 ASSET_DATA 原始字节"
+    },
+    {
+      "key": "cross",
+      "file": "assets/items/cross.png",
+      "source": "V34 ASSET_DATA 原始字节"
+    },
+    {
+      "key": "stash",
+      "file": "assets/items/stash.png",
+      "source": "V34 ASSET_DATA 原始字节"
+    },
+    {
+      "key": "compass",
+      "file": "assets/items/compass.png",
+      "source": "V34 ASSET_DATA 原始字节"
+    },
+    {
+      "key": "npc_farmer",
+      "file": "assets/npc/farmer.png",
+      "source": "V34 NPC_PORTRAITS 原始字节"
+    },
+    {
+      "key": "npc_aunt",
+      "file": "assets/npc/aunt.png",
+      "source": "V34 NPC_PORTRAITS 原始字节"
+    },
+    {
+      "key": "npc_grandma",
+      "file": "assets/npc/grandma.png",
+      "source": "V34 NPC_PORTRAITS 原始字节"
+    },
+    {
+      "key": "npc_boy",
+      "file": "assets/npc/boy.png",
+      "source": "V34 NPC_PORTRAITS 原始字节"
+    },
+    {
+      "key": "田埂微风_BGM",
+      "file": "assets/audio/original/田埂微风_BGM.mp3",
+      "source": "V34 Demo下载包 原始音频"
+    },
+    {
+      "key": "一星_鼓掌",
+      "file": "assets/audio/original/一星_鼓掌.wav",
+      "source": "V34 Demo下载包 原始音频"
+    },
+    {
+      "key": "二星_欢呼鼓掌",
+      "file": "assets/audio/original/二星_欢呼鼓掌.wav",
+      "source": "V34 Demo下载包 原始音频"
+    },
+    {
+      "key": "三星_多人欢呼鼓掌",
+      "file": "assets/audio/original/三星_多人欢呼鼓掌.wav",
+      "source": "V34 Demo下载包 原始音频"
+    }
+  ],
+  "cssIcons": [
+    {
+      "key": "coin",
+      "file": "assets/ui/icons/coin.png",
+      "selector": ":root",
+      "css_variable": "--px-coin",
+      "source": "V34 CSS 原始字节",
+      "usage": "coin"
+    },
+    {
+      "key": "next",
+      "file": "assets/ui/icons/next.png",
+      "selector": ":root",
+      "css_variable": "--px-next",
+      "source": "V34 CSS 原始字节",
+      "usage": "next"
+    },
+    {
+      "key": "icon_03",
+      "file": "assets/ui/icons/icon_03.png",
+      "selector": ":root",
+      "css_variable": "--px-lock",
+      "source": "V34 CSS 原始字节",
+      "usage": "lock"
+    },
+    {
+      "key": "icon_04",
+      "file": "assets/ui/icons/icon_04.png",
+      "selector": "#shopHome,#levelHome,#done,#bagHome,#supplyHome,#settingsHome,#closeModal.go-home",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "home"
+    },
+    {
+      "key": "icon_05",
+      "file": "assets/ui/icons/icon_05.png",
+      "selector": "#homeShop,#prepCancel,#bagShop,#failedSupply",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "shop"
+    },
+    {
+      "key": "icon_06",
+      "file": "assets/ui/icons/icon_06.png",
+      "selector": "#homeBag",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "bag"
+    },
+    {
+      "key": "icon_07",
+      "file": "assets/ui/icons/icon_07.png",
+      "selector": "#homeRank,#shopRank,#levelRank,#rankProgress",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "rank"
+    },
+    {
+      "key": "icon_08",
+      "file": "assets/ui/icons/icon_08.png",
+      "selector": "#homeLevels",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "fields"
+    },
+    {
+      "key": "icon_09",
+      "file": "assets/ui/icons/icon_09.png",
+      "selector": "#homeContinue,#storyStart,#prepStart,#helpOK",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "start"
+    },
+    {
+      "key": "icon_10",
+      "file": "assets/ui/icons/icon_10.png",
+      "selector": "#next,#shopContinue",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "next"
+    },
+    {
+      "key": "icon_11",
+      "file": "assets/ui/icons/icon_11.png",
+      "selector": "#shopCancel,#adCancel,#abandonRevive,#supplyBack,#replacementCancel,#rankBack",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "back"
+    },
+    {
+      "key": "icon_12",
+      "file": "assets/ui/icons/icon_12.png",
+      "selector": "#retry",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "retry"
+    },
+    {
+      "key": "icon_13",
+      "file": "assets/ui/icons/icon_13.png",
+      "selector": "#flowButton",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "flow"
+    },
+    {
+      "key": "icon_14",
+      "file": "assets/ui/icons/icon_14.png",
+      "selector": "#discardButton",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "discard"
+    },
+    {
+      "key": "icon_15",
+      "file": "assets/ui/icons/icon_15.png",
+      "selector": "#homeSupply,[data-gift],#rewardSupply",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "supply"
+    },
+    {
+      "key": "icon_16",
+      "file": "assets/ui/icons/icon_16.png",
+      "selector": "#reviveAd",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "revive"
+    },
+    {
+      "key": "icon_17",
+      "file": "assets/ui/icons/icon_17.png",
+      "selector": "#supplyConfirm,[data-free],#replacementConfirm",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "confirm"
+    },
+    {
+      "key": "icon_18",
+      "file": "assets/ui/icons/icon_18.png",
+      "selector": "#closeModal:not(.go-home),#adError",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "close"
+    },
+    {
+      "key": "icon_19",
+      "file": "assets/ui/icons/icon_19.png",
+      "selector": "#homeSettings",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "settings"
+    },
+    {
+      "key": "icon_20",
+      "file": "assets/ui/icons/icon_20.png",
+      "selector": "#testCoins",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "testcoins"
+    },
+    {
+      "key": "icon_21",
+      "file": "assets/ui/icons/icon_21.png",
+      "selector": "#helpButton,#settingHelp",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "help"
+    },
+    {
+      "key": "icon_22",
+      "file": "assets/ui/icons/icon_22.png",
+      "selector": "#homeLastResult,#flowButton.result-act",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "result"
+    },
+    {
+      "key": "icon_23",
+      "file": "assets/ui/icons/icon_23.png",
+      "selector": "#expandBag",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "expand"
+    },
+    {
+      "key": "icon_24",
+      "file": "assets/ui/icons/icon_24.png",
+      "selector": "[data-buy].lock-buy,[data-free].reward-locked",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "locked"
+    },
+    {
+      "key": "icon_25",
+      "file": "assets/ui/icons/icon_25.png",
+      "selector": "#adComplete,[data-free].reward-claimed",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "claimed"
+    },
+    {
+      "key": "icon_26",
+      "file": "assets/ui/icons/icon_26.png",
+      "selector": "[data-free].reward-replace",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "replace"
+    },
+    {
+      "key": "icon_27",
+      "file": "assets/ui/icons/icon_27.png",
+      "selector": "#settingMotion",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "motion"
+    },
+    {
+      "key": "icon_28",
+      "file": "assets/ui/icons/icon_28.png",
+      "selector": "#stageButton,#rankSingle",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "stage"
+    },
+    {
+      "key": "icon_29",
+      "file": "assets/ui/icons/icon_29.png",
+      "selector": "#settingSound",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "sound_on"
+    },
+    {
+      "key": "icon_30",
+      "file": "assets/ui/icons/icon_30.png",
+      "selector": "#settingSound[aria-pressed=\"false\"]",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "sound_off"
+    }
+  ],
+  "scope": "原嵌入素材索引；与V34相同的原始字节来源保留。"
+}

@@ -1,0 +1,2929 @@
+{
+  "version": "V36",
+  "scope": "每个独立素材；来源明确区分原文件、绘制导出、近似输出。动态表现以HTML原始绘制和音频代码为准。",
+  "assetCount": 234,
+  "assets": [
+    {
+      "file": "assets/audio/cues/bomb_pipe.wav",
+      "sha256": "2f7d7f04046376d39c608ea7e54e04bc9a508f2ac92de5cf82058eed09b19258",
+      "bytes": 33806,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.383,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "usage": "炸药或阿石清除水渠",
+      "requested": true,
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/bomb_rock.wav",
+      "sha256": "61abf884716a72de3a3cd897955f43798b273643cd32fbc0138664d6e7c4da0b",
+      "bytes": 33806,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.383,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "usage": "炸药或阿石爆破石块",
+      "requested": true,
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/click.wav",
+      "sha256": "f058520401b7da5be86a8e6ed9fc10d06ac5a11115e458ef4edecb64c6e8eb40",
+      "bytes": 10606,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.12,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/clock.wav",
+      "sha256": "fd58f0a5d9f0af2fffc054ddc57f16cf324a321e174529f6a3370cac2c2f6709",
+      "bytes": 11920,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.135,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/coin.wav",
+      "sha256": "3a580a8b1252e97199618cb554b98e828571f710eaaacf34f6e61d65cebd8a3a",
+      "bytes": 38396,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.435,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/connect_1.wav",
+      "sha256": "c58d2a53c2cdccffa9484302859f946954b7b76e3e74d42e4dcc0696b2272071",
+      "bytes": 22060,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.25,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "usage": "连续有效铺渠第1次的升高音",
+      "requested": true,
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/connect_2.wav",
+      "sha256": "df0fd61b79649f6c757bbdf2453834db27b6293fe269b2780c2c7afa2fe904e0",
+      "bytes": 22032,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.249,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "usage": "连续有效铺渠第2次的升高音",
+      "requested": true,
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/connect_3.wav",
+      "sha256": "2c43824baf0fa5cd42d5a71980bef3cd0f43f853f5c6fe92c6e3a0bd8773f1a2",
+      "bytes": 22042,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.249,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "usage": "连续有效铺渠第3次的升高音",
+      "requested": true,
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/connect_4.wav",
+      "sha256": "e0a130f732f4d0e80c9b13bacd08c8e50ae2a1a8535ed375578f3d5186c75ebe",
+      "bytes": 22062,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.25,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "usage": "连续有效铺渠第4次的升高音",
+      "requested": true,
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/connect_5.wav",
+      "sha256": "75d91bcded904ad946d0671999e232ff70bbe77af96b59c5c63fd0dbd8fff6b7",
+      "bytes": 38392,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.435,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "usage": "连续有效铺渠第5次的升高音（含第5次里程碑反馈）",
+      "requested": true,
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/connect_branch.wav",
+      "sha256": "3165d5f02cb17489e49e705d5e57954d745eb75794b4eca6e1b0329cfbe692b4",
+      "bytes": 27344,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.31,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "usage": "形成多端口连接的分支反馈（第3阶代表组合）",
+      "requested": true,
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/cross.wav",
+      "sha256": "6e660b5997b756b0e8e6a10b9d34a4b1e9bfa98ef81a5425ebaf3e3999f6dbc2",
+      "bytes": 41932,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.475,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/discard.wav",
+      "sha256": "14a112829bd752ea45dfe69caffbf3b7cd383398aab3514ef1eecea60741c711",
+      "bytes": 20134,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.228,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/fail.wav",
+      "sha256": "f7be9113eae5d6a0bf962d93c801015597d5118e9c4f1655c695e3cddbdbd459",
+      "bytes": 64824,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.734,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/flowStart.wav",
+      "sha256": "28195a9b1ec8a7dbd12f80c5b7e555a2cd3fe88f489079a7084ed9085d41b999",
+      "bytes": 26020,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.295,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/fullHarvest.wav",
+      "sha256": "bf0df137a9c9699d19db68f29df6ba260e592c0835a1b5e4a519834271df86d4",
+      "bytes": 112490,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 1.275,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "usage": "最终结算补充的全田丰收音，内含V34的延迟",
+      "requested": true,
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/gift.wav",
+      "sha256": "ed252626e8ea5c80d44ce2d38d20cff1c3d60acb0944d319c2027cdc7a9f9e0c",
+      "bytes": 46764,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.53,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/hammer.wav",
+      "sha256": "339d20a5e06abd51dc53085e5b18caec5853a774d11bbe376c980e353856cba0",
+      "bytes": 38390,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.435,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "usage": "回收锤收回水渠",
+      "requested": true,
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/harvest.wav",
+      "sha256": "8da30fbe4a95e627072ac1a49592d46294f29cbb4f95caf227401646567fc42a",
+      "bytes": 49396,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.56,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "usage": "放水推进至丰收节点，大片田地恢复生机",
+      "requested": true,
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/harvest_full.wav",
+      "sha256": "7ac4874270a03a07c7c7448397d7f5224e420d04811f7b01a7b99a891fcca9e1",
+      "bytes": 59550,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.675,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "usage": "放水推进至丰收节点，整片可灌溉田100%湿润",
+      "requested": true,
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/hint.wav",
+      "sha256": "7df4830986f1cfa47693e9f06915cc50b0ba8b30b9a6c8cbaab66a124396efa5",
+      "bytes": 45458,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.515,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/invalid.wav",
+      "sha256": "46835ca23ee2cc7ecc12da3e4e9cc4f8ff4aa89cb3da5153d1b5cd065921266c",
+      "bytes": 14424,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.163,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/move.wav",
+      "sha256": "6b5fe3d150424acfae9a2fff4f7c2198d4f09d344000074426a259b9bf024675",
+      "bytes": 40170,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.455,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "usage": "阿实改道搬运水渠",
+      "requested": true,
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/place.wav",
+      "sha256": "b4a2d53150b4f948d4e00062769b999a10a3ac0abc39254c325c1fd0958b4aeb",
+      "bytes": 13658,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.154,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/repair.wav",
+      "sha256": "010b90a599af935d6401c771d6eaa51426951b1702d0dc94e7ea1715fd78884f",
+      "bytes": 33992,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.385,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "usage": "复活后应急救援维修确认",
+      "requested": true,
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/revive.wav",
+      "sha256": "6391d714bf7f0312042d21c92955d303615625d56d64fcb88a7a6ba9be3ec6a9",
+      "bytes": 56902,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.645,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/select.wav",
+      "sha256": "1ed711319bbc15abe9a4b43086d4f2b93ac37d12997f3ff1336e33c5eee57f68",
+      "bytes": 15450,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.175,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/shuffle.wav",
+      "sha256": "5f9c2decca3307373ba123a35bcdd20e1d7eedd0ccb268f143ac650a4235f217",
+      "bytes": 48096,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.545,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/start.wav",
+      "sha256": "47235d10a159de60e0651c778587c2a77d5fad8152c4a8bb59d30efb9344c1f2",
+      "bytes": 41012,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.464,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/stashIn.wav",
+      "sha256": "011ff6a2b852fa6fb5ad849ff6fc5a5e9bc7d7795fc6d7f6cfef40bf7d174fca",
+      "bytes": 26496,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.3,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "usage": "阿市囤积存入当前材料",
+      "requested": true,
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/stashOut.wav",
+      "sha256": "a7a7295578bd39df759ccf0e6a60fb211b8f0640406c4cc0ed35aa58714d2d4e",
+      "bytes": 35748,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.405,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "usage": "阿市囤积取回材料",
+      "requested": true,
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/time.wav",
+      "sha256": "537029e719bcdfea169360cf436d6c6c34541ec90a4d9687a98350b790ffb5f6",
+      "bytes": 49852,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.565,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/turn.wav",
+      "sha256": "84f2af02ac5385d30761a6c802672cbcad0d3ba7c7925c8c38aadeb2d8d6a119",
+      "bytes": 33084,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.375,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/undo.wav",
+      "sha256": "9e0cbe2c6bc31dd6eff02d5ddec579ec8011d2a6fc1d1d5da3304db8521dd4fd",
+      "bytes": 18050,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.204,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/villageHover.wav",
+      "sha256": "9df78adc32bf3f1c96d3e70d4073f27b267ad6665b9b63776977c7da8acf3e2f",
+      "bytes": 16320,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.185,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "usage": "村庄热点悬停或选中反馈",
+      "requested": true,
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/win_1.wav",
+      "sha256": "a7513418389aa7c90b71797a3b4854e674d51ed8ae4908529973c228dd044669",
+      "bytes": 65722,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.745,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "usage": "1星结算通关旋律（不是村民鼓掌欢呼）",
+      "requested": true,
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/win_2.wav",
+      "sha256": "fdea9ecf39309fcab7a00e020baf3b2cd78a86311c6f719f9665424bc490e027",
+      "bytes": 71898,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.815,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "usage": "2星结算通关旋律（不是村民鼓掌欢呼）",
+      "requested": true,
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/cues/win_3.wav",
+      "sha256": "9f2d96b6b9b35a31753a8865cb9f9c9612194bce3bbf713367893e813a6ad676",
+      "bytes": 82488,
+      "source": "按V34合成音效配方离线近似渲染，非原浏览器输出",
+      "durationSeconds": 0.935,
+      "sampleRate": 44100,
+      "channels": 1,
+      "category": "effects",
+      "usage": "3星结算通关旋律（不是村民鼓掌欢呼）",
+      "requested": true,
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/dynamic/bird_field.wav",
+      "bytes": 22094,
+      "sha256": "dbaa0b7fb00b5b4f7e172968bc09e957bd538dbc713ca64c9a565b60e8e39635",
+      "durationSeconds": 0.25,
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleBits": 16,
+      "peakDbFS": -42.87,
+      "rmsDbFS": -57.0,
+      "category": "ambience",
+      "source": "根据 V36 不变的 WebAudio 合成公式离线近似渲染（LCG、频率/包络和滤波；非原浏览器录音，不含终端压缩器响应）",
+      "usage": "田间低音量鸟声",
+      "loopableReference": false
+    },
+    {
+      "file": "assets/audio/dynamic/bird_village_0.wav",
+      "bytes": 31796,
+      "sha256": "8bf8f420e10da5e6a507e94b595166888f9ebbd996ae23a98012bf37225a4f67",
+      "durationSeconds": 0.36,
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleBits": 16,
+      "peakDbFS": -33.88,
+      "rmsDbFS": -50.43,
+      "category": "ambience",
+      "source": "根据 V36 不变的 WebAudio 合成公式离线近似渲染（LCG、频率/包络和滤波；非原浏览器录音，不含终端压缩器响应）",
+      "usage": "村庄随机鸟声 variant 0",
+      "loopableReference": false
+    },
+    {
+      "file": "assets/audio/dynamic/bird_village_1.wav",
+      "bytes": 31796,
+      "sha256": "36ed204b61102ca3e5b4db340f78cead53a922670c6e0749a2eb9d4ba17e8488",
+      "durationSeconds": 0.36,
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleBits": 16,
+      "peakDbFS": -33.88,
+      "rmsDbFS": -48.69,
+      "category": "ambience",
+      "source": "根据 V36 不变的 WebAudio 合成公式离线近似渲染（LCG、频率/包络和滤波；非原浏览器录音，不含终端压缩器响应）",
+      "usage": "村庄随机鸟声 variant 1",
+      "loopableReference": false
+    },
+    {
+      "file": "assets/audio/dynamic/bird_village_2.wav",
+      "bytes": 31796,
+      "sha256": "8bf8f420e10da5e6a507e94b595166888f9ebbd996ae23a98012bf37225a4f67",
+      "durationSeconds": 0.36,
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleBits": 16,
+      "peakDbFS": -33.88,
+      "rmsDbFS": -50.43,
+      "category": "ambience",
+      "source": "根据 V36 不变的 WebAudio 合成公式离线近似渲染（LCG、频率/包络和滤波；非原浏览器录音，不含终端压缩器响应）",
+      "usage": "村庄随机鸟声 variant 2",
+      "loopableReference": false
+    },
+    {
+      "file": "assets/audio/dynamic/bird_village_3.wav",
+      "bytes": 31796,
+      "sha256": "36ed204b61102ca3e5b4db340f78cead53a922670c6e0749a2eb9d4ba17e8488",
+      "durationSeconds": 0.36,
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleBits": 16,
+      "peakDbFS": -33.88,
+      "rmsDbFS": -48.69,
+      "category": "ambience",
+      "source": "根据 V36 不变的 WebAudio 合成公式离线近似渲染（LCG、频率/包络和滤波；非原浏览器录音，不含终端压缩器响应）",
+      "usage": "村庄随机鸟声 variant 3",
+      "loopableReference": false
+    },
+    {
+      "file": "assets/audio/dynamic/chicken.wav",
+      "bytes": 36206,
+      "sha256": "2c44237c9b204093aac98bd5b5004820d2226adab08449a99419ef06535081d3",
+      "durationSeconds": 0.41,
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleBits": 16,
+      "peakDbFS": -38.42,
+      "rmsDbFS": -55.44,
+      "category": "ambience",
+      "source": "根据 V36 不变的 WebAudio 合成公式离线近似渲染（LCG、频率/包络和滤波；非原浏览器录音，不含终端压缩器响应）",
+      "usage": "村庄随机鸡鸣",
+      "loopableReference": false
+    },
+    {
+      "file": "assets/audio/dynamic/connect_1_branch.wav",
+      "bytes": 37088,
+      "sha256": "f0a4b240a9d225d00ede553bf113d2c2d7bd7095ff2aa4fd584f70816fb4b2fe",
+      "durationSeconds": 0.42,
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleBits": 16,
+      "peakDbFS": -24.45,
+      "rmsDbFS": -41.17,
+      "category": "effects",
+      "source": "根据 V36 不变的 WebAudio 合成公式离线近似渲染（LCG、频率/包络和滤波；非原浏览器录音，不含终端压缩器响应）",
+      "usage": "连接第1阶（分支）；5仅一次里程碑，6代表6及以后",
+      "loopableReference": false
+    },
+    {
+      "file": "assets/audio/dynamic/connect_2_branch.wav",
+      "bytes": 37088,
+      "sha256": "1a6bb341720e78a1c99882775fb76603312b533560f3c1726afcbddfdb106901",
+      "durationSeconds": 0.42,
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleBits": 16,
+      "peakDbFS": -24.28,
+      "rmsDbFS": -41.22,
+      "category": "effects",
+      "source": "根据 V36 不变的 WebAudio 合成公式离线近似渲染（LCG、频率/包络和滤波；非原浏览器录音，不含终端压缩器响应）",
+      "usage": "连接第2阶（分支）；5仅一次里程碑，6代表6及以后",
+      "loopableReference": false
+    },
+    {
+      "file": "assets/audio/dynamic/connect_3_branch.wav",
+      "bytes": 37088,
+      "sha256": "c8000ba3e7ba828d1bc5346b61aabfeaae070b658f5dc1b5fe2da0f93049a07e",
+      "durationSeconds": 0.42,
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleBits": 16,
+      "peakDbFS": -24.07,
+      "rmsDbFS": -41.17,
+      "category": "effects",
+      "source": "根据 V36 不变的 WebAudio 合成公式离线近似渲染（LCG、频率/包络和滤波；非原浏览器录音，不含终端压缩器响应）",
+      "usage": "连接第3阶（分支）；5仅一次里程碑，6代表6及以后",
+      "loopableReference": false
+    },
+    {
+      "file": "assets/audio/dynamic/connect_4_branch.wav",
+      "bytes": 37088,
+      "sha256": "ca30fd6543d3b407e9b31db9715f9cee6726e17428b442ce876517be92eaf4a9",
+      "durationSeconds": 0.42,
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleBits": 16,
+      "peakDbFS": -24.18,
+      "rmsDbFS": -41.17,
+      "category": "effects",
+      "source": "根据 V36 不变的 WebAudio 合成公式离线近似渲染（LCG、频率/包络和滤波；非原浏览器录音，不含终端压缩器响应）",
+      "usage": "连接第4阶（分支）；5仅一次里程碑，6代表6及以后",
+      "loopableReference": false
+    },
+    {
+      "file": "assets/audio/dynamic/connect_5_branch.wav",
+      "bytes": 37088,
+      "sha256": "0c20f44d4c3d69fb63530b924287c38656ce487afb62575e51c1015c4c98d00e",
+      "durationSeconds": 0.42,
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleBits": 16,
+      "peakDbFS": -24.19,
+      "rmsDbFS": -39.13,
+      "category": "effects",
+      "source": "根据 V36 不变的 WebAudio 合成公式离线近似渲染（LCG、频率/包络和滤波；非原浏览器录音，不含终端压缩器响应）",
+      "usage": "连接第5阶（分支）；5仅一次里程碑，6代表6及以后",
+      "loopableReference": false
+    },
+    {
+      "file": "assets/audio/dynamic/connect_6plus_branch.wav",
+      "bytes": 37088,
+      "sha256": "1aa4dca6c5f1485ee422ad8bbbcd28baf4f2bca2622a2415fb7f3eabb407b16a",
+      "durationSeconds": 0.42,
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleBits": 16,
+      "peakDbFS": -24.19,
+      "rmsDbFS": -41.2,
+      "category": "effects",
+      "source": "根据 V36 不变的 WebAudio 合成公式离线近似渲染（LCG、频率/包络和滤波；非原浏览器录音，不含终端压缩器响应）",
+      "usage": "连接第6阶（分支）；5仅一次里程碑，6代表6及以后",
+      "loopableReference": false
+    },
+    {
+      "file": "assets/audio/dynamic/connect_6plus_single.wav",
+      "bytes": 37088,
+      "sha256": "8e616a7e04bdc58a8f87a67d38753761417c5158a4cceca40aab63ca51ccfb49",
+      "durationSeconds": 0.42,
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleBits": 16,
+      "peakDbFS": -24.18,
+      "rmsDbFS": -42.79,
+      "category": "effects",
+      "source": "根据 V36 不变的 WebAudio 合成公式离线近似渲染（LCG、频率/包络和滤波；非原浏览器录音，不含终端压缩器响应）",
+      "usage": "连接第6阶（单连接）；5仅一次里程碑，6代表6及以后",
+      "loopableReference": false
+    },
+    {
+      "file": "assets/audio/dynamic/insect.wav",
+      "bytes": 28268,
+      "sha256": "fd3c10d853fb8bf403d2e115c99c37e149f765270a2cc93d1e630a2c77942fcb",
+      "durationSeconds": 0.32,
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleBits": 16,
+      "peakDbFS": -49.06,
+      "rmsDbFS": -65.8,
+      "category": "ambience",
+      "source": "根据 V36 不变的 WebAudio 合成公式离线近似渲染（LCG、频率/包络和滤波；非原浏览器录音，不含终端压缩器响应）",
+      "usage": "田间随机虫鸣",
+      "loopableReference": false
+    },
+    {
+      "file": "assets/audio/dynamic/sprout_full.wav",
+      "bytes": 72368,
+      "sha256": "41b5865fd26ea76d61a76541664983630404b65774fcdc5ae7e9f0a5c3d4b17f",
+      "durationSeconds": 0.82,
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleBits": 16,
+      "peakDbFS": -35.12,
+      "rmsDbFS": -52.34,
+      "category": "ambience",
+      "source": "根据 V36 不变的 WebAudio 合成公式离线近似渲染（LCG、频率/包络和滤波；非原浏览器录音，不含终端压缩器响应）",
+      "usage": "丰收时环境鸟鸣，已含延迟，按原 sprout(full) 调用",
+      "loopableReference": false
+    },
+    {
+      "file": "assets/audio/dynamic/sprout_normal.wav",
+      "bytes": 53846,
+      "sha256": "8c1e0478a021f08d32e85e4e9abb3c5ddc94ca3df03482164fdfb8a3ea230df5",
+      "durationSeconds": 0.61,
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleBits": 16,
+      "peakDbFS": -38.0,
+      "rmsDbFS": -54.74,
+      "category": "ambience",
+      "source": "根据 V36 不变的 WebAudio 合成公式离线近似渲染（LCG、频率/包络和滤波；非原浏览器录音，不含终端压缩器响应）",
+      "usage": "丰收时环境鸟鸣，已含延迟，按原 sprout(full) 调用",
+      "loopableReference": false
+    },
+    {
+      "file": "assets/audio/dynamic/village_nonverbal_ambient.wav",
+      "bytes": 132344,
+      "sha256": "1e899a6a9cf3cddea7ad68b246d0acb130abf09a1b6e319a16b298f8e8686044",
+      "durationSeconds": 1.5,
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleBits": 16,
+      "peakDbFS": -40.41,
+      "rmsDbFS": -54.89,
+      "category": "villager",
+      "source": "根据 V36 不变的 WebAudio 合成公式离线近似渲染（LCG、频率/包络和滤波；非原浏览器录音，不含终端压缩器响应）",
+      "usage": "仅村庄大厅已有的非语言环境合成声（并非角色配音，绝不用于结算）；按原版村民音效开关和随机时机",
+      "loopableReference": false
+    },
+    {
+      "file": "assets/audio/dynamic/water_0p3s.wav",
+      "bytes": 26504,
+      "sha256": "ded7d2b96f97db1f284aeafd64e30c76c2ddcb7f6659d7d8220bcfb5324db8f8",
+      "durationSeconds": 0.3,
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleBits": 16,
+      "peakDbFS": -29.59,
+      "rmsDbFS": -44.75,
+      "category": "effects",
+      "source": "根据 V36 不变的 WebAudio 合成公式离线近似渲染（LCG、频率/包络和滤波；非原浏览器录音，不含终端压缩器响应）",
+      "usage": "流水持续声（长度代表 0.3s）；自然或跳过时停止，不另叠固定重复流水",
+      "loopableReference": false
+    },
+    {
+      "file": "assets/audio/dynamic/water_1s.wav",
+      "bytes": 88244,
+      "sha256": "fa55bb1a056980bd9daeafd57bfc3b44985029a711ec00760d15058e6065a368",
+      "durationSeconds": 1.0,
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleBits": 16,
+      "peakDbFS": -27.43,
+      "rmsDbFS": -41.64,
+      "category": "effects",
+      "source": "根据 V36 不变的 WebAudio 合成公式离线近似渲染（LCG、频率/包络和滤波；非原浏览器录音，不含终端压缩器响应）",
+      "usage": "流水持续声（长度代表 1s）；自然或跳过时停止，不另叠固定重复流水",
+      "loopableReference": false
+    },
+    {
+      "file": "assets/audio/dynamic/water_2s.wav",
+      "bytes": 176444,
+      "sha256": "1cb15e7831ff97448f69e290a6cda0dd55d1b3a690d75afc8a71c0c57ef84c20",
+      "durationSeconds": 2.0,
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleBits": 16,
+      "peakDbFS": -27.43,
+      "rmsDbFS": -41.22,
+      "category": "effects",
+      "source": "根据 V36 不变的 WebAudio 合成公式离线近似渲染（LCG、频率/包络和滤波；非原浏览器录音，不含终端压缩器响应）",
+      "usage": "流水持续声（长度代表 2s）；自然或跳过时停止，不另叠固定重复流水",
+      "loopableReference": false
+    },
+    {
+      "file": "assets/audio/dynamic/water_3s.wav",
+      "bytes": 264644,
+      "sha256": "2cce7a18186bc65181aafc24ebab7243840570590f0c887863ce761699e39134",
+      "durationSeconds": 3.0,
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleBits": 16,
+      "peakDbFS": -27.43,
+      "rmsDbFS": -41.13,
+      "category": "effects",
+      "source": "根据 V36 不变的 WebAudio 合成公式离线近似渲染（LCG、频率/包络和滤波；非原浏览器录音，不含终端压缩器响应）",
+      "usage": "流水持续声（长度代表 3s）；自然或跳过时停止，不另叠固定重复流水",
+      "loopableReference": false
+    },
+    {
+      "file": "assets/audio/dynamic/water_4p5s.wav",
+      "bytes": 396944,
+      "sha256": "f6bcb8ac95c7d2c3f9bb9f82a06bf647f26973e08f54aced6d3f0d4c012faeb0",
+      "durationSeconds": 4.5,
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleBits": 16,
+      "peakDbFS": -27.43,
+      "rmsDbFS": -41.04,
+      "category": "effects",
+      "source": "根据 V36 不变的 WebAudio 合成公式离线近似渲染（LCG、频率/包络和滤波；非原浏览器录音，不含终端压缩器响应）",
+      "usage": "流水持续声（长度代表 4.5s）；自然或跳过时停止，不另叠固定重复流水",
+      "loopableReference": false
+    },
+    {
+      "file": "assets/audio/dynamic/wind_field_story.wav",
+      "bytes": 1058444,
+      "sha256": "a4899dd3613aa6ea66cfb116499a45dfc6936633af369f7ebdd96e461568cdbf",
+      "durationSeconds": 12.0,
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleBits": 16,
+      "peakDbFS": -50.27,
+      "rmsDbFS": -63.01,
+      "category": "ambience",
+      "source": "根据 V36 不变的 WebAudio 合成公式离线近似渲染（LCG、频率/包络和滤波；非原浏览器录音，不含终端压缩器响应）",
+      "usage": "环境风声；原源码连续LFO，参考循环近似；进入时0.6秒音量渐入，切场景停止",
+      "loopableReference": true
+    },
+    {
+      "file": "assets/audio/dynamic/wind_village.wav",
+      "bytes": 1058444,
+      "sha256": "30baa424f4d47de5b43fc75cb2331604f9a43ab458eebd430c95444bb5fa2ea4",
+      "durationSeconds": 12.0,
+      "sampleRate": 44100,
+      "channels": 1,
+      "sampleBits": 16,
+      "peakDbFS": -42.41,
+      "rmsDbFS": -55.3,
+      "category": "ambience",
+      "source": "根据 V36 不变的 WebAudio 合成公式离线近似渲染（LCG、频率/包络和滤波；非原浏览器录音，不含终端压缩器响应）",
+      "usage": "环境风声；原源码连续LFO，参考循环近似；进入时0.6秒音量渐入，切场景停止",
+      "loopableReference": true
+    },
+    {
+      "file": "assets/audio/original/一星_鼓掌.wav",
+      "sha256": "72469aa64b954bdff254c31e39a1f4df3204befdc88b4b2ef514b3db908f7747",
+      "bytes": 55242,
+      "key": "一星_鼓掌",
+      "source": "V34 Demo下载包 原始音频",
+      "durationSeconds": 1.15,
+      "sampleRate": 24000,
+      "channels": 1,
+      "category": "villager",
+      "usage": "1星村民欢呼/鼓掌（独立villager音量通道）",
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/original/三星_多人欢呼鼓掌.wav",
+      "sha256": "e6c99a0f22fca0ca02dcf7a604a62347c0360a939f987d7cb03b600da0c7aed8",
+      "bytes": 88844,
+      "key": "三星_多人欢呼鼓掌",
+      "source": "V34 Demo下载包 原始音频",
+      "durationSeconds": 1.85,
+      "sampleRate": 24000,
+      "channels": 1,
+      "category": "villager",
+      "usage": "3星村民欢呼/鼓掌（独立villager音量通道）",
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/original/二星_欢呼鼓掌.wav",
+      "sha256": "08fb4df25ca8016a8f69944d8e0f93cc04eef74e9ddbddf60e06cc262ab24386",
+      "bytes": 74444,
+      "key": "二星_欢呼鼓掌",
+      "source": "V34 Demo下载包 原始音频",
+      "durationSeconds": 1.55,
+      "sampleRate": 24000,
+      "channels": 1,
+      "category": "villager",
+      "usage": "2星村民欢呼/鼓掌（独立villager音量通道）",
+      "sampleBits": 16
+    },
+    {
+      "file": "assets/audio/original/田埂微风_BGM.mp3",
+      "sha256": "6e38759cc00d994e71f651b070c59bc02f86f7495fb712f41eae873408d61fa2",
+      "bytes": 410444,
+      "key": "田埂微风_BGM",
+      "source": "V34 Demo下载包 原始音频",
+      "durationSeconds": 51.264,
+      "category": "music",
+      "usage": "关卡期间播放的原版51秒轻柔循环BGM"
+    },
+    {
+      "file": "assets/characters/role_market.png",
+      "sha256": "0e4cb3e9cafa4004e76e018715e9e7cfe7d7743d2258556353602b5a34c20ee3",
+      "bytes": 96415,
+      "key": "role_market",
+      "source": "V34 ASSET_DATA 原始字节",
+      "width": 244,
+      "height": 299
+    },
+    {
+      "file": "assets/characters/role_real.png",
+      "sha256": "459523b192be2c11042ebbaf265c95d3a5fd0296a2ad870075920cf0d7ddd08a",
+      "bytes": 105771,
+      "key": "role_real",
+      "source": "V34 ASSET_DATA 原始字节",
+      "width": 239,
+      "height": 310
+    },
+    {
+      "file": "assets/characters/role_shi.png",
+      "sha256": "b32f6b63fac400600fbcbe51f5716d4db4a6a0763c7c0b401ac33f821001a334",
+      "bytes": 94711,
+      "key": "role_shi",
+      "source": "V34 ASSET_DATA 原始字节",
+      "width": 244,
+      "height": 296
+    },
+    {
+      "file": "assets/characters/role_ten.png",
+      "sha256": "eddc5607b5c96ef345e9c4097a3e211c381e9e97cbadfb9a1607276b7e643414",
+      "bytes": 108022,
+      "key": "role_ten",
+      "source": "V34 ASSET_DATA 原始字节",
+      "width": 244,
+      "height": 292
+    },
+    {
+      "file": "assets/items/bomb.png",
+      "sha256": "11a4ad8f1a93e9fd19888179cd93211ac37c5b3231968e7d260e9d3e06f73d29",
+      "bytes": 22507,
+      "key": "bomb",
+      "source": "V34 ASSET_DATA 原始字节",
+      "width": 108,
+      "height": 128
+    },
+    {
+      "file": "assets/items/cart.png",
+      "sha256": "353a18b2e21ae7bd3e14de305dc0b82da121851ca6060843de7978a7c50f4f42",
+      "bytes": 21696,
+      "key": "cart",
+      "source": "V34 ASSET_DATA 原始字节",
+      "width": 128,
+      "height": 107
+    },
+    {
+      "file": "assets/items/compass.png",
+      "sha256": "74ec27ccbe1cb40f45fe2d2cad165d7ac41eb36f9b7413ff074d5b9a81484623",
+      "bytes": 509,
+      "key": "compass",
+      "source": "V34 ASSET_DATA 原始字节",
+      "width": 32,
+      "height": 32
+    },
+    {
+      "file": "assets/items/cross.png",
+      "sha256": "d7164ab6b2fa628f9e4e526c4a3ed53f068fb6188575d8a7f9349225bfaad865",
+      "bytes": 26348,
+      "key": "cross",
+      "source": "V34 ASSET_DATA 原始字节",
+      "width": 128,
+      "height": 125
+    },
+    {
+      "file": "assets/items/hammer.png",
+      "sha256": "657a6357a3c7bd6ac30f0eb6b95de35cfefe451b939d64f88265e7ae414f6ed8",
+      "bytes": 17147,
+      "key": "hammer",
+      "source": "V34 ASSET_DATA 原始字节",
+      "width": 126,
+      "height": 128
+    },
+    {
+      "file": "assets/items/stash.png",
+      "sha256": "fed4030555e2780e40003926f09cb65c7cdcdd7a1b0436b50d2cae7b5180e140",
+      "bytes": 360,
+      "key": "stash",
+      "source": "V34 ASSET_DATA 原始字节",
+      "width": 48,
+      "height": 48
+    },
+    {
+      "file": "assets/items/time.png",
+      "sha256": "6e3df4229da14eaeb946b0e531416a14b591a64113eda597bdc71f71d61187f8",
+      "bytes": 17873,
+      "key": "time",
+      "source": "V34 ASSET_DATA 原始字节",
+      "width": 70,
+      "height": 128
+    },
+    {
+      "file": "assets/items/wrench.png",
+      "sha256": "0ec9e30d4bcd5d223a8ff5477657b330eaeefadbb90d8f739d4604a1dd422835",
+      "bytes": 15619,
+      "key": "wrench",
+      "source": "V34 ASSET_DATA 原始字节",
+      "width": 128,
+      "height": 124
+    },
+    {
+      "file": "assets/npc/aunt.png",
+      "sha256": "7686613c4a1ef8d2c09d62eec1bbcff13624a2ba9791f92156c6cc5dc5a6c915",
+      "bytes": 117553,
+      "key": "npc_aunt",
+      "source": "V34 NPC_PORTRAITS 原始字节",
+      "width": 244,
+      "height": 288
+    },
+    {
+      "file": "assets/npc/boy.png",
+      "sha256": "3b2b70972a1c335057a44ee04587df6f697da2af5e621bf571571cbfcd3d8ca9",
+      "bytes": 125085,
+      "key": "npc_boy",
+      "source": "V34 NPC_PORTRAITS 原始字节",
+      "width": 240,
+      "height": 296
+    },
+    {
+      "file": "assets/npc/farmer.png",
+      "sha256": "70b0d469355d705bd5475595243e406b5d263e3c2dcbb12ad359dd8478dfb8df",
+      "bytes": 120865,
+      "key": "npc_farmer",
+      "source": "V34 NPC_PORTRAITS 原始字节",
+      "width": 244,
+      "height": 270
+    },
+    {
+      "file": "assets/npc/grandma.png",
+      "sha256": "4ab68677b140359413b65536ca475bc6f07e1b6fe931aea6c9bec86b138d95f1",
+      "bytes": 123870,
+      "key": "npc_grandma",
+      "source": "V34 NPC_PORTRAITS 原始字节",
+      "width": 244,
+      "height": 292
+    },
+    {
+      "file": "assets/pipes/mask_10_dry.png",
+      "sha256": "b2cc3abc42f6dcd259e1357bbf80d47ae9751f4efbfeab46367c67d8edd42151",
+      "bytes": 252,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "EW · 未通水自铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        18,
+        64,
+        46
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_10_pre.png",
+      "sha256": "bbd60fb20ec6f6c99dfa6d728280991672b18bba95fe8daf490be2c768d27fbc",
+      "bytes": 302,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "EW · 未通水预铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        2,
+        64,
+        46
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_10_pre_wet.png",
+      "sha256": "074ef2b1a3e3e7c3fd1dac9f0298340c07bfda0fde892d6af62bb684f5ce78ec",
+      "bytes": 329,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "EW · 已通水预铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        2,
+        64,
+        46
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_10_wet.png",
+      "sha256": "f11154c5d8336cf52687b99df139cee4a93f0824c48f026431bf4db27c72ffbc",
+      "bytes": 278,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "EW · 已通水自铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        18,
+        64,
+        46
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_11_dry.png",
+      "sha256": "9624b6a1bc44f9efa74eb050cb9e5db80adc950b1de2ac2c549b6d4f9cd77239",
+      "bytes": 354,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NEW · 未通水自铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        64,
+        46
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_11_pre.png",
+      "sha256": "b444427378a25eaedc82d0937ce5bb99c93561883d59faf56e74587c10d5dce2",
+      "bytes": 392,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NEW · 未通水预铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        64,
+        46
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_11_pre_wet.png",
+      "sha256": "7c9fe48f741f3b15915c1f90e8ffa697e054c4ba164047a8c8b63586e474929d",
+      "bytes": 457,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NEW · 已通水预铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        64,
+        46
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_11_wet.png",
+      "sha256": "1f0a860e627d127fcd87c99ae5f16b08571c66e4020c2063ceada1e36d6f8c35",
+      "bytes": 415,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NEW · 已通水自铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        64,
+        46
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_12_dry.png",
+      "sha256": "51cee215eec2f5122fc343a0b2fc75cd314c5cd722c0bbb34abf863935411731",
+      "bytes": 334,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "SW · 未通水自铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        18,
+        46,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_12_pre.png",
+      "sha256": "c6cf2bd812b171b02724a3c6561141930f0d5db7657a3d9c5e49a685b71ed9cd",
+      "bytes": 384,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "SW · 未通水预铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        2,
+        62,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_12_pre_wet.png",
+      "sha256": "038c208edf2fcb17c6d58be266bcbeec4403150238956604d14b444d1fac603c",
+      "bytes": 434,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "SW · 已通水预铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        2,
+        62,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_12_wet.png",
+      "sha256": "7e1193dc2ef3fc627bdf4f20287e9a5d86e47a9f50829d5957be62b08e935589",
+      "bytes": 386,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "SW · 已通水自铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        18,
+        46,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_13_dry.png",
+      "sha256": "94537c7768d4c1cb1820d7f991520e1076ab9ec54a9c4403e65f5817dff0513b",
+      "bytes": 378,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NSW · 未通水自铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        46,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_13_pre.png",
+      "sha256": "c9fdc1071f58b91695879aafe5e41d58aaf35889c183e03d3623d7cdeeb43ac6",
+      "bytes": 422,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NSW · 未通水预铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        62,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_13_pre_wet.png",
+      "sha256": "1a65ea39c160b57deb3fbca4ea1f4dfbb5a5c0363044f85d7d8b7e2e201bbe75",
+      "bytes": 489,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NSW · 已通水预铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        62,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_13_wet.png",
+      "sha256": "485c5c7811a2ab3e0c8d17737afb95f0bdc8cf2508455ae083d2b85dbc33b362",
+      "bytes": 446,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NSW · 已通水自铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        46,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_14_dry.png",
+      "sha256": "61648854c9f05e0c96393caa970a0087daad99578640390f1b7bbf219f21d94c",
+      "bytes": 321,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "ESW · 未通水自铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        18,
+        64,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_14_pre.png",
+      "sha256": "d35e6c0a28ee6f617bf6891c86132e4e134471b7b7b4b7b6ce2c58f47fba1368",
+      "bytes": 371,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "ESW · 未通水预铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        2,
+        64,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_14_pre_wet.png",
+      "sha256": "660cc1bdad40fcd2ea65d233024e28a8d9e9da8d26cf9853314b2120ab5ba682",
+      "bytes": 428,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "ESW · 已通水预铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        2,
+        64,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_14_wet.png",
+      "sha256": "3a085979bcdadd5c79f6479f72b562c5d1c815374d202a69f5aafe5218a28b54",
+      "bytes": 385,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "ESW · 已通水自铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        18,
+        64,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_15_dry.png",
+      "sha256": "f567c724314f6606f5ffde64bc23c3085aed68ae2e30410fa630125549d604ca",
+      "bytes": 401,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NESW · 未通水自铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_15_pre.png",
+      "sha256": "f90ac1aa21bb2c01e4c245dda9aceb8ea0458f3a4f56c89506f20083d36d0188",
+      "bytes": 447,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NESW · 未通水预铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_15_pre_wet.png",
+      "sha256": "136e780c1d59be868b11a71f97d13e6452705972e230c4515cd97ca302810113",
+      "bytes": 516,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NESW · 已通水预铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_15_wet.png",
+      "sha256": "b4e8789455a9e9891950071126770d395d35416d9dc2d0a88001e2d86903ed18",
+      "bytes": 474,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NESW · 已通水自铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_3_dry.png",
+      "sha256": "9b58b2c458dcc45fe8333d7f7f6b83e7fc749fd14cfc333176b27efa9c38c4a5",
+      "bytes": 355,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NE · 未通水自铺",
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        0,
+        64,
+        46
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_3_pre.png",
+      "sha256": "6a461976ac6ac81fe959c0be863af9f2980cbc130772cba3a25af22fc484da3c",
+      "bytes": 396,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NE · 未通水预铺",
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        0,
+        64,
+        46
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_3_pre_wet.png",
+      "sha256": "fbd5beb6961fc1a3ee9d39ad2594a983bfcfa9c9e647fb0bd96d25dfd1061e6a",
+      "bytes": 463,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NE · 已通水预铺",
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        0,
+        64,
+        46
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_3_wet.png",
+      "sha256": "e95fd42d5f1054e9dbb89fba610fa9544dcd3f1f82d30546c33de197d5280d11",
+      "bytes": 416,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NE · 已通水自铺",
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        0,
+        64,
+        46
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_5_dry.png",
+      "sha256": "0f3bd43e48c5390cdbd66f69f89eeb9b99aeddba9c25fc822814617b574d5119",
+      "bytes": 312,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NS · 未通水自铺",
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        0,
+        46,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_5_pre.png",
+      "sha256": "b428de21b5fd551d9ca7e8a95ec3f194e2cc20405577abcbeafa06f1653fa439",
+      "bytes": 360,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NS · 未通水预铺",
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        0,
+        62,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_5_pre_wet.png",
+      "sha256": "cc55d6fba3589133124489772bcb94b289c67fc1f6d77f8ac8a1bf778f1b9b50",
+      "bytes": 394,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NS · 已通水预铺",
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        0,
+        62,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_5_wet.png",
+      "sha256": "cd202b080a584a8a5ad0d24f31a47587188861f26d17dc48be6910437596e0de",
+      "bytes": 346,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NS · 已通水自铺",
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        0,
+        46,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_6_dry.png",
+      "sha256": "86255f51e5d4e4f3df9d20ae148915d4164c529e6d28065a94fe2001b82779c9",
+      "bytes": 336,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "ES · 未通水自铺",
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        18,
+        64,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_6_pre.png",
+      "sha256": "84a38747bb927cad22080fcb8c34aa814073ae3b63905af338f8284e2b30fc74",
+      "bytes": 381,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "ES · 未通水预铺",
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        2,
+        64,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_6_pre_wet.png",
+      "sha256": "f4b7edc166dbcaa7eb6de7dab9891e85a1a4b69f0fed001db573031978f00f08",
+      "bytes": 434,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "ES · 已通水预铺",
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        2,
+        64,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_6_wet.png",
+      "sha256": "cb894139a70dbd87c324f0919792ffb6eb331d4c09dd1ddac09e00015b276d9f",
+      "bytes": 394,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "ES · 已通水自铺",
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        18,
+        64,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_7_dry.png",
+      "sha256": "a23ab8b6419b41954480e71b7ec1159b4d8cff649d9d054b15c66013ee585ff8",
+      "bytes": 386,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NES · 未通水自铺",
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        0,
+        64,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_7_pre.png",
+      "sha256": "330061ca309304fc118fed52bcdc6a19fa39a11980dc09f00e682c1d52061c84",
+      "bytes": 430,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NES · 未通水预铺",
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        0,
+        64,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_7_pre_wet.png",
+      "sha256": "6f9cd6a85436dafafbbc8739e44c433bbcd30328700366e40a8901acab2803fe",
+      "bytes": 502,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NES · 已通水预铺",
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        0,
+        64,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_7_wet.png",
+      "sha256": "d60ec8886539dd08b996f2a23e568ea27e63f3d3b0d3d8a6c0171da73dad8541",
+      "bytes": 458,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NES · 已通水自铺",
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        0,
+        64,
+        64
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_9_dry.png",
+      "sha256": "66156bb1ec0d13544bf0b7df7c57323830a4aec426f3676a0659704b502b39a1",
+      "bytes": 327,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NW · 未通水自铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        46,
+        46
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_9_pre.png",
+      "sha256": "018515fd7785000d8c8851f17e8c2575bf32096aff8e7bd02ca510940d8b6379",
+      "bytes": 372,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NW · 未通水预铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        62,
+        46
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_9_pre_wet.png",
+      "sha256": "da04bc25380c36c891f9f8cf720645ab38ede1f0e0cbf8d3b1b303df8622f0be",
+      "bytes": 432,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NW · 已通水预铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        62,
+        46
+      ]
+    },
+    {
+      "file": "assets/pipes/mask_9_wet.png",
+      "sha256": "6be4e983a42baba38b79d21b4141b558d2fde42aa0070f86166f7344cb662117",
+      "bytes": 386,
+      "source": "V34 drawPipe实际绘制导出（独立透明PNG，64px）",
+      "width": 64,
+      "height": 64,
+      "kind": "pipe",
+      "usage": "NW · 已通水自铺",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        46,
+        46
+      ]
+    },
+    {
+      "file": "assets/scenes/backgrounds/level_01_base.png",
+      "source": "V36 原绘制代码离屏导出",
+      "bytes": 32603,
+      "sha256": "fe783a1be7b6d67ca5c233410871e474b83e06d616f0df1fbc744ca01a6c894e",
+      "width": 260,
+      "height": 264,
+      "usage": "无动态田格/水渠叠层的静态关卡背景；逻辑坐标和源/边界原绘制"
+    },
+    {
+      "file": "assets/scenes/backgrounds/level_02_base.png",
+      "source": "V36 原绘制代码离屏导出",
+      "bytes": 26446,
+      "sha256": "d47c55db69d183e91686763a4f866b2799591563f718a6b54f72ae1cca1121e9",
+      "width": 260,
+      "height": 264,
+      "usage": "无动态田格/水渠叠层的静态关卡背景；逻辑坐标和源/边界原绘制"
+    },
+    {
+      "file": "assets/scenes/backgrounds/level_03_base.png",
+      "source": "V36 原绘制代码离屏导出",
+      "bytes": 24479,
+      "sha256": "ce203c6d9758eeed442af702bbea8c2cac9ba6550c862c864147014ce3ddcade",
+      "width": 260,
+      "height": 264,
+      "usage": "无动态田格/水渠叠层的静态关卡背景；逻辑坐标和源/边界原绘制"
+    },
+    {
+      "file": "assets/scenes/backgrounds/level_04_base.png",
+      "source": "V36 原绘制代码离屏导出",
+      "bytes": 32313,
+      "sha256": "92bf35182b9229932f50097a7bea112e48ddf6d86f1dd110b149c05fbf61f190",
+      "width": 260,
+      "height": 264,
+      "usage": "无动态田格/水渠叠层的静态关卡背景；逻辑坐标和源/边界原绘制"
+    },
+    {
+      "file": "assets/scenes/backgrounds/level_05_base.png",
+      "source": "V36 原绘制代码离屏导出",
+      "bytes": 26193,
+      "sha256": "4bc3daf3d2bb8290c7a77f8bdfb1e88afafc5e89868cb6259233055ee05e8d7b",
+      "width": 260,
+      "height": 264,
+      "usage": "无动态田格/水渠叠层的静态关卡背景；逻辑坐标和源/边界原绘制"
+    },
+    {
+      "file": "assets/scenes/backgrounds/level_06_base.png",
+      "source": "V36 原绘制代码离屏导出",
+      "bytes": 24829,
+      "sha256": "da1fcfde7a5a345cbcd484fa4eb2bae2efde302a1ba7a2444f3d403e0d72dc29",
+      "width": 260,
+      "height": 264,
+      "usage": "无动态田格/水渠叠层的静态关卡背景；逻辑坐标和源/边界原绘制"
+    },
+    {
+      "file": "assets/scenes/backgrounds/level_07_base.png",
+      "source": "V36 原绘制代码离屏导出",
+      "bytes": 38088,
+      "sha256": "78c1b0cc30828c955abd66a7bd4635c367577b3dd9afedb738345b43126f640e",
+      "width": 260,
+      "height": 264,
+      "usage": "无动态田格/水渠叠层的静态关卡背景；逻辑坐标和源/边界原绘制"
+    },
+    {
+      "file": "assets/scenes/backgrounds/level_08_base.png",
+      "source": "V36 原绘制代码离屏导出",
+      "bytes": 56137,
+      "sha256": "f5b364f5c01f6bb29703356800b10810e72de64b1de09d1db71f31972fc7f6db",
+      "width": 260,
+      "height": 302,
+      "usage": "无动态田格/水渠叠层的静态关卡背景；逻辑坐标和源/边界原绘制"
+    },
+    {
+      "file": "assets/scenes/backgrounds/level_09_base.png",
+      "source": "V36 原绘制代码离屏导出",
+      "bytes": 24568,
+      "sha256": "75bb73a394075a425751ea0fdc06f3793f32fff2321356eab6cbdd4804de6c90",
+      "width": 260,
+      "height": 300,
+      "usage": "无动态田格/水渠叠层的静态关卡背景；逻辑坐标和源/边界原绘制"
+    },
+    {
+      "file": "assets/scenes/backgrounds/level_10_base.png",
+      "source": "V36 原绘制代码离屏导出",
+      "bytes": 21503,
+      "sha256": "3af4a425403325a129788d8dbe3fb0624b7e17c41452f4bae92e209c196a4345",
+      "width": 260,
+      "height": 264,
+      "usage": "无动态田格/水渠叠层的静态关卡背景；逻辑坐标和源/边界原绘制"
+    },
+    {
+      "file": "assets/scenes/backgrounds/level_11_base.png",
+      "source": "V36 原绘制代码离屏导出",
+      "bytes": 22496,
+      "sha256": "def8bde7b4920b8c43842bf2bd300a57b9f12c8e35dd26fc7b4400bb9f8ca531",
+      "width": 260,
+      "height": 264,
+      "usage": "无动态田格/水渠叠层的静态关卡背景；逻辑坐标和源/边界原绘制"
+    },
+    {
+      "file": "assets/scenes/backgrounds/level_12_base.png",
+      "source": "V36 原绘制代码离屏导出",
+      "bytes": 20087,
+      "sha256": "4584d980c24c017b04ef5f54a48c967bfd73eee788963375d43521834004adf7",
+      "width": 260,
+      "height": 264,
+      "usage": "无动态田格/水渠叠层的静态关卡背景；逻辑坐标和源/边界原绘制"
+    },
+    {
+      "file": "assets/scenes/backgrounds/level_13_base.png",
+      "source": "V36 原绘制代码离屏导出",
+      "bytes": 22052,
+      "sha256": "284bf4937bcbcc635d3d2aacc4e1bcefea6217fa1755afb3cbd9071d10f78da7",
+      "width": 260,
+      "height": 264,
+      "usage": "无动态田格/水渠叠层的静态关卡背景；逻辑坐标和源/边界原绘制"
+    },
+    {
+      "file": "assets/scenes/backgrounds/level_14_base.png",
+      "source": "V36 原绘制代码离屏导出",
+      "bytes": 21456,
+      "sha256": "c41e5480631022587f88677cd56e89c706741f83a310a7a00c9ac1f4bbe3ff9d",
+      "width": 260,
+      "height": 300,
+      "usage": "无动态田格/水渠叠层的静态关卡背景；逻辑坐标和源/边界原绘制"
+    },
+    {
+      "file": "assets/scenes/backgrounds/level_15_base.png",
+      "source": "V36 原绘制代码离屏导出",
+      "bytes": 26717,
+      "sha256": "2794aa655c9bcfe5ae91b6c344375f389fe0d05ad639c3ab95d7c76fef92a30d",
+      "width": 260,
+      "height": 264,
+      "usage": "无动态田格/水渠叠层的静态关卡背景；逻辑坐标和源/边界原绘制"
+    },
+    {
+      "file": "assets/scenes/backgrounds/level_16_base.png",
+      "source": "V36 原绘制代码离屏导出",
+      "bytes": 24105,
+      "sha256": "e13edda55f6083b7dbda83c626cba74f9f30bdef667481c57e627bc5d60286d7",
+      "width": 260,
+      "height": 264,
+      "usage": "无动态田格/水渠叠层的静态关卡背景；逻辑坐标和源/边界原绘制"
+    },
+    {
+      "file": "assets/scenes/backgrounds/level_17_base.png",
+      "source": "V36 原绘制代码离屏导出",
+      "bytes": 22421,
+      "sha256": "4cb4c8f94de2703cc7971305ecf8b1e0f15aba3480f6742ce4c09ef5f498ab33",
+      "width": 260,
+      "height": 264,
+      "usage": "无动态田格/水渠叠层的静态关卡背景；逻辑坐标和源/边界原绘制"
+    },
+    {
+      "file": "assets/scenes/backgrounds/level_18_base.png",
+      "source": "V36 原绘制代码离屏导出",
+      "bytes": 57117,
+      "sha256": "27981ec0cdc9c09e4560716a3f8d344d3e9c0d1717342e2d769887a9a015bb2e",
+      "width": 260,
+      "height": 302,
+      "usage": "无动态田格/水渠叠层的静态关卡背景；逻辑坐标和源/边界原绘制"
+    },
+    {
+      "file": "assets/scenes/backgrounds/level_19_base.png",
+      "source": "V36 原绘制代码离屏导出",
+      "bytes": 24167,
+      "sha256": "d18194f218cad18eb9d891eee4baef8bdf5c0eb89792cb6d6f0da018aa8cd9de",
+      "width": 260,
+      "height": 264,
+      "usage": "无动态田格/水渠叠层的静态关卡背景；逻辑坐标和源/边界原绘制"
+    },
+    {
+      "file": "assets/scenes/backgrounds/level_20_base.png",
+      "source": "V36 原绘制代码离屏导出",
+      "bytes": 27191,
+      "sha256": "f0971591b3a95b0405cf310c8616f4d536f58f487816eb274735877c3ba42481",
+      "width": 260,
+      "height": 264,
+      "usage": "无动态田格/水渠叠层的静态关卡背景；逻辑坐标和源/边界原绘制"
+    },
+    {
+      "file": "assets/scenes/landmarks/homeBag.png",
+      "sha256": "7b3b7249543bba59c993eda59b2461fe0cd49542ed56f4a8a66312a7455488df",
+      "bytes": 4768,
+      "source": "V34地标轮廓绘制导出（交互蒙版参考）",
+      "width": 320,
+      "height": 500,
+      "kind": "landmark",
+      "usage": "仓库地标透明层",
+      "transparent": true,
+      "alphaBounds": [
+        207,
+        93,
+        294,
+        176
+      ]
+    },
+    {
+      "file": "assets/scenes/landmarks/homeLevels.png",
+      "sha256": "c49ed4ecd6ef32af5a696eb51fb6d6c85597b7658125ec5690b6ba51ef02f23a",
+      "bytes": 9268,
+      "source": "V34地标轮廓绘制导出（交互蒙版参考）",
+      "width": 320,
+      "height": 500,
+      "kind": "landmark",
+      "usage": "农田关卡入口地标透明层",
+      "transparent": true,
+      "alphaBounds": [
+        13,
+        200,
+        166,
+        321
+      ]
+    },
+    {
+      "file": "assets/scenes/landmarks/homeRank.png",
+      "sha256": "365f830c2910cd2444973ab74741e4307c8e45803d5b3728b5ae8b9029961bca",
+      "bytes": 1345,
+      "source": "V34地标轮廓绘制导出（交互蒙版参考）",
+      "width": 320,
+      "height": 500,
+      "kind": "landmark",
+      "usage": "排行榜公告板地标透明层",
+      "transparent": true,
+      "alphaBounds": [
+        211,
+        217,
+        285,
+        269
+      ]
+    },
+    {
+      "file": "assets/scenes/landmarks/homeShop.png",
+      "sha256": "7ee39992f69e3c298796eb7d14f3a2c26af9e231de25818cbbc85cf57049c8a3",
+      "bytes": 10915,
+      "source": "V34地标轮廓绘制导出（交互蒙版参考）",
+      "width": 320,
+      "height": 500,
+      "kind": "landmark",
+      "usage": "杂货铺地标透明层",
+      "transparent": true,
+      "alphaBounds": [
+        36,
+        94,
+        129,
+        171
+      ]
+    },
+    {
+      "file": "assets/scenes/landmarks/homeSupply.png",
+      "sha256": "ede8c3bef4929cede02a07c6403470056c2ee15e3182fc790d096006bc68a76c",
+      "bytes": 6195,
+      "source": "V34地标轮廓绘制导出（交互蒙版参考）",
+      "width": 320,
+      "height": 500,
+      "kind": "landmark",
+      "usage": "水井/免费补给地标透明层",
+      "transparent": true,
+      "alphaBounds": [
+        216,
+        321,
+        285,
+        364
+      ]
+    },
+    {
+      "file": "assets/scenes/level_01_reference.png",
+      "sha256": "b83f1c9926167de80068d1ca03544fd3aa789c76fa2676069b2e25c0f14e3be9",
+      "bytes": 35237,
+      "source": "V36 原绘制代码、原始地形素材离屏场景导出；不是浏览器截图",
+      "width": 260,
+      "height": 264
+    },
+    {
+      "file": "assets/scenes/level_02_reference.png",
+      "sha256": "5b6ec42fb29c3772b372272253093c1023bca2f77a0b4e4acb568d14cbf79685",
+      "bytes": 30528,
+      "source": "V36 原绘制代码、原始地形素材离屏场景导出；不是浏览器截图",
+      "width": 260,
+      "height": 264
+    },
+    {
+      "file": "assets/scenes/level_03_reference.png",
+      "sha256": "f4a3464175df0a3a66f292e14f4619dbe89835388968eca42fb9a93ada820846",
+      "bytes": 29099,
+      "source": "V36 原绘制代码、原始地形素材离屏场景导出；不是浏览器截图",
+      "width": 260,
+      "height": 264
+    },
+    {
+      "file": "assets/scenes/level_04_reference.png",
+      "sha256": "a2a1f18ba03fb2476ec69d3c5d261bb58419c5df114f08274d8ac5f14b403032",
+      "bytes": 36437,
+      "source": "V36 原绘制代码、原始地形素材离屏场景导出；不是浏览器截图",
+      "width": 260,
+      "height": 264
+    },
+    {
+      "file": "assets/scenes/level_05_reference.png",
+      "sha256": "c7c621ff4e510f0962708bd34b7dffe746eb24eaad55c8d997a82f89e3fb82a3",
+      "bytes": 30725,
+      "source": "V36 原绘制代码、原始地形素材离屏场景导出；不是浏览器截图",
+      "width": 260,
+      "height": 264
+    },
+    {
+      "file": "assets/scenes/level_06_reference.png",
+      "sha256": "f26314266670d3c913265fe8a839c6bb673afb7a7ead07854620ad7952a6eea2",
+      "bytes": 33332,
+      "source": "V36 原绘制代码、原始地形素材离屏场景导出；不是浏览器截图",
+      "width": 260,
+      "height": 264
+    },
+    {
+      "file": "assets/scenes/level_07_reference.png",
+      "sha256": "1b2b9d5daae2ca17c3faf7297db40b1e70a9bafb384c6d967437321a9d887031",
+      "bytes": 49921,
+      "source": "V36 原绘制代码、原始地形素材离屏场景导出；不是浏览器截图",
+      "width": 260,
+      "height": 264
+    },
+    {
+      "file": "assets/scenes/level_08_reference.png",
+      "sha256": "c09e9fab9ba13a510e99cfec5f8f011e4cef00929e084d87c863a58cdd98edd7",
+      "bytes": 60457,
+      "source": "V36 原绘制代码、原始地形素材离屏场景导出；不是浏览器截图",
+      "width": 260,
+      "height": 302
+    },
+    {
+      "file": "assets/scenes/level_09_reference.png",
+      "sha256": "e1dca4a5e6bc3956a1da0c21a410e11347cb97cbb5e915b66088f5fd6a0c3554",
+      "bytes": 30718,
+      "source": "V36 原绘制代码、原始地形素材离屏场景导出；不是浏览器截图",
+      "width": 260,
+      "height": 300
+    },
+    {
+      "file": "assets/scenes/level_10_reference.png",
+      "sha256": "b1dc4e0f257c08751cea0d64804d5e89c8be70fc48c58befacb980f7bd9a4202",
+      "bytes": 34213,
+      "source": "V36 原绘制代码、原始地形素材离屏场景导出；不是浏览器截图",
+      "width": 260,
+      "height": 264
+    },
+    {
+      "file": "assets/scenes/level_11_reference.png",
+      "sha256": "61e9eadf675fd42a9a65ace464b3fee97c1515a4231c398050d9cb63bc9f0fc8",
+      "bytes": 34693,
+      "source": "V36 原绘制代码、原始地形素材离屏场景导出；不是浏览器截图",
+      "width": 260,
+      "height": 264
+    },
+    {
+      "file": "assets/scenes/level_12_reference.png",
+      "sha256": "cac2fb2d9172a23e0764435eedbd4b683bd1eab94b43ff84e65d0f36e1bf2c36",
+      "bytes": 27450,
+      "source": "V36 原绘制代码、原始地形素材离屏场景导出；不是浏览器截图",
+      "width": 260,
+      "height": 264
+    },
+    {
+      "file": "assets/scenes/level_13_reference.png",
+      "sha256": "fc162eea870176853e47c7cf7a5a9595d2477c5ff91d3b33266fcf3e03a8b183",
+      "bytes": 28392,
+      "source": "V36 原绘制代码、原始地形素材离屏场景导出；不是浏览器截图",
+      "width": 260,
+      "height": 264
+    },
+    {
+      "file": "assets/scenes/level_14_reference.png",
+      "sha256": "c1a9daf6c8f80d83849a05c3ed7cef2565ab7f5c4be0af0385114721f4c505ad",
+      "bytes": 27942,
+      "source": "V36 原绘制代码、原始地形素材离屏场景导出；不是浏览器截图",
+      "width": 260,
+      "height": 300
+    },
+    {
+      "file": "assets/scenes/level_15_reference.png",
+      "sha256": "6983132d05fe41eef7f6d4a305951c1ef79000c315bb3fcf741a1f4fdf29d556",
+      "bytes": 33798,
+      "source": "V36 原绘制代码、原始地形素材离屏场景导出；不是浏览器截图",
+      "width": 260,
+      "height": 264
+    },
+    {
+      "file": "assets/scenes/level_16_reference.png",
+      "sha256": "c9244e66ad9bd15a12a4b1b7b1b34f3ffbe80e661d20a3cc267c38b8fb9d5624",
+      "bytes": 29371,
+      "source": "V36 原绘制代码、原始地形素材离屏场景导出；不是浏览器截图",
+      "width": 260,
+      "height": 264
+    },
+    {
+      "file": "assets/scenes/level_17_reference.png",
+      "sha256": "7afdb3418d80579ae15899cdbdef952eefa4cf9d481402eb4563a385215c08ec",
+      "bytes": 34760,
+      "source": "V36 原绘制代码、原始地形素材离屏场景导出；不是浏览器截图",
+      "width": 260,
+      "height": 264
+    },
+    {
+      "file": "assets/scenes/level_18_reference.png",
+      "sha256": "92f52260b5a46432f2a6a637915b1e561d1b1cd1ba7b1f190075ef572b9b42c6",
+      "bytes": 67101,
+      "source": "V36 原绘制代码、原始地形素材离屏场景导出；不是浏览器截图",
+      "width": 260,
+      "height": 302
+    },
+    {
+      "file": "assets/scenes/level_19_reference.png",
+      "sha256": "4b6be5d6af38b2f4922ebd89da5c54e8dbb8840c4771a497fe15b0e4717c42eb",
+      "bytes": 32277,
+      "source": "V36 原绘制代码、原始地形素材离屏场景导出；不是浏览器截图",
+      "width": 260,
+      "height": 264
+    },
+    {
+      "file": "assets/scenes/level_20_reference.png",
+      "sha256": "66d3233906c47a239c4a8a7b80231bc4626aed5f014d0dacdceb36e54059886d",
+      "bytes": 42678,
+      "source": "V36 原绘制代码、原始地形素材离屏场景导出；不是浏览器截图",
+      "width": 260,
+      "height": 264
+    },
+    {
+      "file": "assets/scenes/village_first_visit.png",
+      "sha256": "8b72317cb7faa06398a94ec3ce40a47f32f69a3eb6dba942c67e4d8d22ec7d6c",
+      "bytes": 187157,
+      "source": "V34 Canvas地图/村庄绘制代码离屏导出（静态参考，不含完整UI）",
+      "width": 320,
+      "height": 500
+    },
+    {
+      "file": "assets/scenes/village_irrigated.png",
+      "sha256": "6f92b172ea495a82dd2148db5c45a06c61de887d7605f6abd4132ba26041087c",
+      "bytes": 187387,
+      "source": "V34 Canvas地图/村庄绘制代码离屏导出（静态参考，不含完整UI）",
+      "width": 320,
+      "height": 500
+    },
+    {
+      "file": "assets/terrain/dry.png",
+      "sha256": "746eea299f5cd1a1cd88f992cd14c8ee1641609b1e19aed47de3c3b5a56690d9",
+      "bytes": 38193,
+      "key": "dry",
+      "source": "V34 ASSET_DATA 原始字节",
+      "width": 120,
+      "height": 120
+    },
+    {
+      "file": "assets/terrain/high.png",
+      "sha256": "fed709abc310a073ce2868750515c9c0c0d6f5c06f3762517f6b030aa09ecb72",
+      "bytes": 28067,
+      "key": "high",
+      "source": "V34 ASSET_DATA 原始字节",
+      "width": 120,
+      "height": 120
+    },
+    {
+      "file": "assets/terrain/house.png",
+      "sha256": "313558c8168086314b39bc18dfb6a41607699f71e95eafa998d96261d56dd387",
+      "bytes": 38286,
+      "key": "house",
+      "source": "V34 ASSET_DATA 原始字节",
+      "width": 160,
+      "height": 143
+    },
+    {
+      "file": "assets/terrain/pool.png",
+      "sha256": "c5b2b46a422f3a2f2a959609c37919a77d950d41492736c359c1e0a883f5b6f9",
+      "bytes": 42330,
+      "key": "pool",
+      "source": "V34 ASSET_DATA 原始字节",
+      "width": 160,
+      "height": 156
+    },
+    {
+      "file": "assets/terrain/rock.png",
+      "sha256": "1a46e43410a011a94b747c0313a29ef010476fce7169a95eaff6e7240f9d6f22",
+      "bytes": 2135,
+      "source": "V34程序地形绘制导出",
+      "width": 64,
+      "height": 64,
+      "kind": "terrain",
+      "usage": "石块地形",
+      "transparent": true,
+      "alphaBounds": [
+        7,
+        8,
+        59,
+        58
+      ]
+    },
+    {
+      "file": "assets/terrain/spring.png",
+      "sha256": "a5347a252e5b320e5b2db0aacbe733fea90bfacf708cb56956b5caae62e5d366",
+      "bytes": 43759,
+      "key": "spring",
+      "source": "V34 ASSET_DATA 原始字节",
+      "width": 160,
+      "height": 160
+    },
+    {
+      "file": "assets/terrain/tree.png",
+      "sha256": "d3bdf4719843eae4f5a47406afedd658ea19bd636cf502cb4cd757e2ba0b29f8",
+      "bytes": 40452,
+      "key": "tree",
+      "source": "V34 ASSET_DATA 原始字节",
+      "width": 160,
+      "height": 157
+    },
+    {
+      "file": "assets/ui/buttons/green_disabled.png",
+      "sha256": "4fcc87c3e8e50bc93d6e24aed9dc6b8547ad71ae2056c7bdf74cdad7ed448254",
+      "bytes": 350,
+      "source": "V34 CSS色彩/状态参考，派生按钮底纹，不是原网页像素级截图",
+      "width": 88,
+      "height": 34,
+      "kind": "button",
+      "usage": "绿色主操作 · 禁用",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        88,
+        32
+      ]
+    },
+    {
+      "file": "assets/ui/buttons/green_normal.png",
+      "sha256": "41f2f795a3fcffa194a033e5302b4769ca1b59feb36f7ab394d7e0a635d4e36b",
+      "bytes": 336,
+      "source": "V34 CSS色彩/状态参考，派生按钮底纹，不是原网页像素级截图",
+      "width": 88,
+      "height": 34,
+      "kind": "button",
+      "usage": "绿色主操作 · 默认",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        88,
+        32
+      ]
+    },
+    {
+      "file": "assets/ui/buttons/green_pressed.png",
+      "sha256": "9bfc3c478b209a8084dc604fb4e3fb2313fc3fe38386d13fd887460bb30c8e38",
+      "bytes": 338,
+      "source": "V34 CSS色彩/状态参考，派生按钮底纹，不是原网页像素级截图",
+      "width": 88,
+      "height": 34,
+      "kind": "button",
+      "usage": "绿色主操作 · 按下",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        2,
+        88,
+        32
+      ]
+    },
+    {
+      "file": "assets/ui/buttons/water_disabled.png",
+      "sha256": "3a0ad1291f5066e169ffc2948f026a4681cac94b0b733aff5ec9ae9778dd734a",
+      "bytes": 353,
+      "source": "V34 CSS色彩/状态参考，派生按钮底纹，不是原网页像素级截图",
+      "width": 88,
+      "height": 34,
+      "kind": "button",
+      "usage": "蓝色水系操作 · 禁用",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        88,
+        32
+      ]
+    },
+    {
+      "file": "assets/ui/buttons/water_normal.png",
+      "sha256": "ac8465c19d2611dd2d29027fce518973e27795a1e6d48312d7a9b90a5ab1fa95",
+      "bytes": 343,
+      "source": "V34 CSS色彩/状态参考，派生按钮底纹，不是原网页像素级截图",
+      "width": 88,
+      "height": 34,
+      "kind": "button",
+      "usage": "蓝色水系操作 · 默认",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        88,
+        32
+      ]
+    },
+    {
+      "file": "assets/ui/buttons/water_pressed.png",
+      "sha256": "1ab886f23f39b692e06b2989a16c15edac5109beb0ccf1428a375778e201d6ba",
+      "bytes": 342,
+      "source": "V34 CSS色彩/状态参考，派生按钮底纹，不是原网页像素级截图",
+      "width": 88,
+      "height": 34,
+      "kind": "button",
+      "usage": "蓝色水系操作 · 按下",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        2,
+        88,
+        32
+      ]
+    },
+    {
+      "file": "assets/ui/buttons/wood_disabled.png",
+      "sha256": "5f879a889aa874b5379eb0a8090f63865ad641245197fac0a0885eb382631c2c",
+      "bytes": 345,
+      "source": "V34 CSS色彩/状态参考，派生按钮底纹，不是原网页像素级截图",
+      "width": 88,
+      "height": 34,
+      "kind": "button",
+      "usage": "木质通用操作 · 禁用",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        88,
+        32
+      ]
+    },
+    {
+      "file": "assets/ui/buttons/wood_normal.png",
+      "sha256": "0849484c1e3285b8301042e3f601d39b094d63ee3784f84cae0c49b78b24b147",
+      "bytes": 338,
+      "source": "V34 CSS色彩/状态参考，派生按钮底纹，不是原网页像素级截图",
+      "width": 88,
+      "height": 34,
+      "kind": "button",
+      "usage": "木质通用操作 · 默认",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        88,
+        32
+      ]
+    },
+    {
+      "file": "assets/ui/buttons/wood_pressed.png",
+      "sha256": "8f905fa68cf8b129589796d9dbf27465e2c922eea1230d0b678b11ad87c9a86a",
+      "bytes": 337,
+      "source": "V34 CSS色彩/状态参考，派生按钮底纹，不是原网页像素级截图",
+      "width": 88,
+      "height": 34,
+      "kind": "button",
+      "usage": "木质通用操作 · 按下",
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        2,
+        88,
+        32
+      ]
+    },
+    {
+      "file": "assets/ui/icons/coin.png",
+      "sha256": "1fd0f81d17f4727b7447007040b6271a169756e291371f3cf53f5b5eea49dd10",
+      "bytes": 285,
+      "key": "coin",
+      "selector": ":root",
+      "css_variable": "--px-coin",
+      "source": "V34 CSS 原始字节",
+      "usage": "coin",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_03.png",
+      "sha256": "f6b623fa49ac13522dc9944229e90d76d647b30a461d2bca616ca54e74380186",
+      "bytes": 216,
+      "key": "icon_03",
+      "selector": ":root",
+      "css_variable": "--px-lock",
+      "source": "V34 CSS 原始字节",
+      "usage": "lock",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_04.png",
+      "sha256": "b249e703c108c2f2b1676b6c7b0d12d21d7463c987863b26fb4ebfec4ed33132",
+      "bytes": 260,
+      "key": "icon_04",
+      "selector": "#shopHome,#levelHome,#done,#bagHome,#supplyHome,#settingsHome,#closeModal.go-home",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "home",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_05.png",
+      "sha256": "e1bd92d51efce59134b351acc6e808c62b9a18e376fef98fe6f4d73d8546f50d",
+      "bytes": 243,
+      "key": "icon_05",
+      "selector": "#homeShop,#prepCancel,#bagShop,#failedSupply",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "shop",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_06.png",
+      "sha256": "5d0a9cda4fe658a8258b0dd38dccb0662613f6cc3a5dbfc634416234fa874684",
+      "bytes": 248,
+      "key": "icon_06",
+      "selector": "#homeBag",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "bag",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_07.png",
+      "sha256": "3b821f73cd0d3229a24849d8a7146c7a1f026fa88363e86478a96eedaaa2b185",
+      "bytes": 265,
+      "key": "icon_07",
+      "selector": "#homeRank,#shopRank,#levelRank,#rankProgress",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "rank",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_08.png",
+      "sha256": "e5c39de727eb935471191119d692a127b721544fcf6c279f4a4b01ddd3ab98f7",
+      "bytes": 302,
+      "key": "icon_08",
+      "selector": "#homeLevels",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "fields",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_09.png",
+      "sha256": "737e9845d4abd9c5fd2165926faa2e1d69fc91febfa3146f6e566edb788bd737",
+      "bytes": 208,
+      "key": "icon_09",
+      "selector": "#homeContinue,#storyStart,#prepStart,#helpOK",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "start",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_10.png",
+      "sha256": "1573daa632ad123bd02638655b30c7a7578846a73628b53560db12ef75d9958d",
+      "bytes": 221,
+      "key": "icon_10",
+      "selector": "#next,#shopContinue",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "next",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_11.png",
+      "sha256": "885461cbc559a510be71a225991ab12d735d5fae6f2137c9645d373299cb8757",
+      "bytes": 211,
+      "key": "icon_11",
+      "selector": "#shopCancel,#adCancel,#abandonRevive,#supplyBack,#replacementCancel,#rankBack",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "back",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_12.png",
+      "sha256": "d5b2ba02f4b421c1c4c7710584aa8420c31aeb8690eb1c1f4fdc06acc8a3b077",
+      "bytes": 262,
+      "key": "icon_12",
+      "selector": "#retry",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "retry",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_13.png",
+      "sha256": "2f90c9817b9734b4b540e947f38f805cfaff9ae8feb73ab03fc06946e799b0e6",
+      "bytes": 255,
+      "key": "icon_13",
+      "selector": "#flowButton",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "flow",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_14.png",
+      "sha256": "9eec64e15b55549b20935cdcadce9e01c4aee7d93e0a021068f8cfb66a379d96",
+      "bytes": 211,
+      "key": "icon_14",
+      "selector": "#discardButton",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "discard",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_15.png",
+      "sha256": "730abe3b8949cc1142857cd51eb4b866a9d6f1c4602816c55216619d39a6e92f",
+      "bytes": 274,
+      "key": "icon_15",
+      "selector": "#homeSupply,[data-gift],#rewardSupply",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "supply",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_16.png",
+      "sha256": "5b2d7ca59d7feac0f83eace7a42f235ff518d4cd93e9004ec0877fdeccaca05d",
+      "bytes": 264,
+      "key": "icon_16",
+      "selector": "#reviveAd",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "revive",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_17.png",
+      "sha256": "9b2afa0e77c2a0a0144ad83c80e75425027d0d5461ae20542d5d43cac9b4b086",
+      "bytes": 248,
+      "key": "icon_17",
+      "selector": "#supplyConfirm,[data-free],#replacementConfirm",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "confirm",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_18.png",
+      "sha256": "14262d2e1ad938aee9242f6dbbeffbf00a4525e35cd02ecf3ffcf72c7c77b419",
+      "bytes": 224,
+      "key": "icon_18",
+      "selector": "#closeModal:not(.go-home),#adError",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "close",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_19.png",
+      "sha256": "a31300216d9172844ac7b08e01106848998ed29117fcbe29bdb9ca26bbb1367b",
+      "bytes": 305,
+      "key": "icon_19",
+      "selector": "#homeSettings",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "settings",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_20.png",
+      "sha256": "1fd0f81d17f4727b7447007040b6271a169756e291371f3cf53f5b5eea49dd10",
+      "bytes": 285,
+      "key": "icon_20",
+      "selector": "#testCoins",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "testcoins",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_21.png",
+      "sha256": "d0b5023b5fe53c11904761fe17b0049f555ea5aeba9e043d99c48fb00e7bcd30",
+      "bytes": 220,
+      "key": "icon_21",
+      "selector": "#helpButton,#settingHelp",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "help",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_22.png",
+      "sha256": "63f2d817351c1bfe7af4812908163cb1764a5fc656e7d304855a595cab9d3de3",
+      "bytes": 233,
+      "key": "icon_22",
+      "selector": "#homeLastResult,#flowButton.result-act",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "result",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_23.png",
+      "sha256": "80244eb7b8f8dc4eb806d041b415f4a2f51c23e0ab1703597095ac3077f690d6",
+      "bytes": 202,
+      "key": "icon_23",
+      "selector": "#expandBag",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "expand",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_24.png",
+      "sha256": "f6b623fa49ac13522dc9944229e90d76d647b30a461d2bca616ca54e74380186",
+      "bytes": 216,
+      "key": "icon_24",
+      "selector": "[data-buy].lock-buy,[data-free].reward-locked",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "locked",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_25.png",
+      "sha256": "1e1241c6ea66e421d0e92168ef0dd5dc6ddad9999ca6c51b2c7bc37967236b4a",
+      "bytes": 212,
+      "key": "icon_25",
+      "selector": "#adComplete,[data-free].reward-claimed",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "claimed",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_26.png",
+      "sha256": "25c6bf45fcca1718aebda0dd1f55cebf2d42c95d3e6d283ef313b4c283ba71c6",
+      "bytes": 235,
+      "key": "icon_26",
+      "selector": "[data-free].reward-replace",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "replace",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_27.png",
+      "sha256": "3bb19bba312ffad3a441e343ee8100cb4de5d1507238ef0ca89496de8f25cb96",
+      "bytes": 215,
+      "key": "icon_27",
+      "selector": "#settingMotion",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "motion",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_28.png",
+      "sha256": "3f914389894b68a10bce53705b5a22d11938fe1969d3a0f655dc45e8421536ec",
+      "bytes": 219,
+      "key": "icon_28",
+      "selector": "#stageButton,#rankSingle",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "stage",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_29.png",
+      "sha256": "e44be5e63de4538bf748ecbfdb7642e38c643bd24f949b91085aa3fec827897c",
+      "bytes": 140,
+      "key": "icon_29",
+      "selector": "#settingSound",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "sound_on",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/icon_30.png",
+      "sha256": "bc1145cbf9009f5ec889a94cd750ed14bcbc0f4c54f8c3bd0397e7e7957a59d4",
+      "bytes": 154,
+      "key": "icon_30",
+      "selector": "#settingSound[aria-pressed=\"false\"]",
+      "css_variable": "--px-icon",
+      "source": "V34 CSS 原始字节",
+      "usage": "sound_off",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/icons/next.png",
+      "sha256": "1573daa632ad123bd02638655b30c7a7578846a73628b53560db12ef75d9958d",
+      "bytes": 221,
+      "key": "next",
+      "selector": ":root",
+      "css_variable": "--px-next",
+      "source": "V34 CSS 原始字节",
+      "usage": "next",
+      "width": 18,
+      "height": 18
+    },
+    {
+      "file": "assets/ui/v36/guide_arrow.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 305,
+      "sha256": "4495582a9d147bfd7ef84d259458a1ef49589f7dc2cac414a27e6f1fbb732e7e",
+      "width": 14,
+      "height": 14,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准"
+    },
+    {
+      "file": "assets/ui/v36/help_discard.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 238,
+      "sha256": "4a50a1003b5649879adab460d84851fecbfd3546bccf81fce7a7c9da58abdaf2",
+      "width": 32,
+      "height": 32,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准"
+    },
+    {
+      "file": "assets/ui/v36/help_flow.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 238,
+      "sha256": "4a50a1003b5649879adab460d84851fecbfd3546bccf81fce7a7c9da58abdaf2",
+      "width": 32,
+      "height": 32,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准"
+    },
+    {
+      "file": "assets/ui/v36/help_pipe.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 304,
+      "sha256": "0a5a49828900559dca7bb5cee9bcba4471e956c9caa37e1b4963f8bb54abbaee",
+      "width": 32,
+      "height": 32,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准"
+    },
+    {
+      "file": "assets/ui/v36/help_star_panel_reference.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 326,
+      "sha256": "2339a2259cb4b5d92f3cb0bfdcc983bfab40ce1e51d06527df783e358a4f5b84",
+      "width": 180,
+      "height": 62,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准"
+    },
+    {
+      "file": "assets/ui/v36/help_undo.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 238,
+      "sha256": "4a50a1003b5649879adab460d84851fecbfd3546bccf81fce7a7c9da58abdaf2",
+      "width": 32,
+      "height": 32,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准"
+    },
+    {
+      "file": "assets/ui/v36/help_water.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 2415,
+      "sha256": "dd694d7b4bde4bbb28e5f36625a77e0edc1366be4e8aa718c293227108f5bc55",
+      "width": 32,
+      "height": 32,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准"
+    },
+    {
+      "file": "assets/ui/v36/result_statline_reference.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 300,
+      "sha256": "ab10b3223f67e15a9266bd1332bc72914dcd25102f67b86b48aa7042a682250c",
+      "width": 180,
+      "height": 56,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准"
+    },
+    {
+      "file": "assets/ui/v36/reward_spark_3.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 247,
+      "sha256": "5416bf3b792c6b2d8ea3ca417a4d27268cc01e14929b8f487633624e971e0292",
+      "width": 7,
+      "height": 7,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准"
+    },
+    {
+      "file": "assets/ui/v36/reward_spark_5.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 252,
+      "sha256": "5c6ab889437d1e93c4ceaf88ade85cb4250839a0dbb714011ead8d288527b558",
+      "width": 9,
+      "height": 9,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准"
+    },
+    {
+      "file": "assets/ui/v36/star_empty_58.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 2174,
+      "sha256": "78545b6cd4ecf01d639b7c7f9606f136e73496c5aabf6b51ab1f86fd33f48e9a",
+      "width": 58,
+      "height": 58,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准"
+    },
+    {
+      "file": "assets/ui/v36/star_empty_73.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 2769,
+      "sha256": "05fb93db339baafba10deaebcc9be7362b982eec33b89a6c1a8242623862b33b",
+      "width": 73,
+      "height": 73,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准"
+    },
+    {
+      "file": "assets/ui/v36/star_lit_58.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 2783,
+      "sha256": "7057bdc09295e7f5b8861d17800f4059b7d109a9c5d13b5dce048602c48eabbd",
+      "width": 58,
+      "height": 58,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准"
+    },
+    {
+      "file": "assets/ui/v36/star_lit_73.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 3505,
+      "sha256": "fdc3fd26435f4df47af72d9a03c0710fca4187c2e21fa252a5e714ec760c9c64",
+      "width": 73,
+      "height": 73,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准"
+    },
+    {
+      "file": "assets/ui/v36/tutorial_bubble_reference.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 719,
+      "sha256": "b095e8802bf3ef0ec827bd4531f252bbdb716fe3058d399a684f004ed1f7b42a",
+      "width": 180,
+      "height": 76,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准"
+    }
+  ],
+  "release": "V36-codex-first-build",
+  "audioManifest": "audio_manifest.json",
+  "uiTextureManifest": "ui_texture_manifest.json"
+}

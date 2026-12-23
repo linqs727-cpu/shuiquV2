@@ -1,0 +1,772 @@
+{
+  "note": "动效索引为源码规则，最终层叠以原版为准。",
+  "rules": [
+    {
+      "selector": ".cellbtn.target",
+      "context": [],
+      "htmlLineStart": 4,
+      "htmlLineEnd": 4,
+      "declarations": "box-shadow:inset 0 0 0 2px #ffe081;animation:blink 1s infinite alternate"
+    },
+    {
+      "selector": "to",
+      "context": [
+        "@keyframes blink"
+      ],
+      "htmlLineStart": 5,
+      "htmlLineEnd": 5,
+      "declarations": "box-shadow:inset 0 0 0 2px #fff6ca66"
+    },
+    {
+      "selector": ".cellbtn.guide",
+      "context": [],
+      "htmlLineStart": 9,
+      "htmlLineEnd": 9,
+      "declarations": "box-shadow:inset 0 0 0 3px #ffe6a0;animation:blink 1s infinite alternate"
+    },
+    {
+      "selector": ".cellbtn.undoable.teach-undo:before",
+      "context": [],
+      "htmlLineStart": 50,
+      "htmlLineEnd": 50,
+      "declarations": "animation:undo-corner-pulse 1s ease-in-out infinite alternate"
+    },
+    {
+      "selector": "to",
+      "context": [
+        "@keyframes undo-corner-pulse"
+      ],
+      "htmlLineStart": 51,
+      "htmlLineEnd": 51,
+      "declarations": "opacity:.45"
+    },
+    {
+      "selector": ".slot.current.returned",
+      "context": [],
+      "htmlLineStart": 52,
+      "htmlLineEnd": 52,
+      "declarations": "animation:returned-flash .32s ease-out"
+    },
+    {
+      "selector": "0%",
+      "context": [
+        "@keyframes returned-flash"
+      ],
+      "htmlLineStart": 53,
+      "htmlLineEnd": 53,
+      "declarations": "outline-color:#fff7be;filter:brightness(1.4)"
+    },
+    {
+      "selector": "100%",
+      "context": [
+        "@keyframes returned-flash"
+      ],
+      "htmlLineStart": 53,
+      "htmlLineEnd": 53,
+      "declarations": "outline-color:#78502b;filter:none"
+    },
+    {
+      "selector": ".cellbtn.undoable.teach-undo:before,.slot.current.returned",
+      "context": [
+        "@media(prefers-reduced-motion:reduce)"
+      ],
+      "htmlLineStart": 55,
+      "htmlLineEnd": 55,
+      "declarations": "animation:none"
+    },
+    {
+      "selector": ".cellbtn.compass-hint",
+      "context": [],
+      "htmlLineStart": 58,
+      "htmlLineEnd": 58,
+      "declarations": "box-shadow:inset 0 0 0 3px #8debe0;animation:compass-pulse .85s infinite alternate;z-index:1"
+    },
+    {
+      "selector": "to",
+      "context": [
+        "@keyframes compass-pulse"
+      ],
+      "htmlLineStart": 58,
+      "htmlLineEnd": 58,
+      "declarations": "box-shadow:inset 0 0 0 2px #8debe080"
+    },
+    {
+      "selector": ".home-sunlight",
+      "context": [],
+      "htmlLineStart": 114,
+      "htmlLineEnd": 114,
+      "declarations": "position:absolute;right:-15%;top:-40%;width:85%;height:90%;background:radial-gradient(ellipse,#fff6b335,transparent 70%);pointer-events:none;animation:home-light 8s ease-in-out infinite alternate;z-index:-1"
+    },
+    {
+      "selector": "to",
+      "context": [
+        "@keyframes home-light"
+      ],
+      "htmlLineStart": 114,
+      "htmlLineEnd": 114,
+      "declarations": "transform:translate(-8%,8%);opacity:.5"
+    },
+    {
+      "selector": ".home-progress-track b",
+      "context": [],
+      "htmlLineStart": 117,
+      "htmlLineEnd": 117,
+      "declarations": "height:100%;display:block;background:#6b8d50;box-shadow:inset 0 1px #a6b96e;transition:width .2s"
+    },
+    {
+      "selector": ".reduce-motion *",
+      "context": [],
+      "htmlLineStart": 122,
+      "htmlLineEnd": 122,
+      "declarations": "animation:none!important;transition:none!important"
+    },
+    {
+      "selector": ".home-sunlight",
+      "context": [
+        "@media(prefers-reduced-motion:reduce)"
+      ],
+      "htmlLineStart": 123,
+      "htmlLineEnd": 123,
+      "declarations": "animation:none"
+    },
+    {
+      "selector": ".village-sunbeam",
+      "context": [],
+      "htmlLineStart": 151,
+      "htmlLineEnd": 151,
+      "declarations": "position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 72% 13%,#fff2ad21 0%,transparent 46%);animation:village-light 8s ease-in-out infinite alternate"
+    },
+    {
+      "selector": ".village-water-shimmer",
+      "context": [],
+      "htmlLineStart": 152,
+      "htmlLineEnd": 152,
+      "declarations": "position:absolute;left:6%;top:43%;width:9%;height:2%;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#ddf7dc66 3px 4px,transparent 4px 6px);animation:village-ripple 2.3s ease-in-out infinite alternate"
+    },
+    {
+      "selector": "from",
+      "context": [
+        "@keyframes village-light"
+      ],
+      "htmlLineStart": 153,
+      "htmlLineEnd": 153,
+      "declarations": "opacity:.45"
+    },
+    {
+      "selector": "to",
+      "context": [
+        "@keyframes village-light"
+      ],
+      "htmlLineStart": 153,
+      "htmlLineEnd": 153,
+      "declarations": "opacity:1"
+    },
+    {
+      "selector": "from",
+      "context": [
+        "@keyframes village-ripple"
+      ],
+      "htmlLineStart": 153,
+      "htmlLineEnd": 153,
+      "declarations": "opacity:.18;transform:translateX(-1px)"
+    },
+    {
+      "selector": "to",
+      "context": [
+        "@keyframes village-ripple"
+      ],
+      "htmlLineStart": 153,
+      "htmlLineEnd": 153,
+      "declarations": "opacity:.65;transform:translateX(1px)"
+    },
+    {
+      "selector": ".village-sunbeam,.village-water-shimmer",
+      "context": [
+        "@media(prefers-reduced-motion:reduce)"
+      ],
+      "htmlLineStart": 154,
+      "htmlLineEnd": 154,
+      "declarations": "animation:none"
+    },
+    {
+      "selector": ":is(.subbtn,.shop-buy,.supply-cta,.help-btn,.modal-close,.home-settings,.village-start,.act,.leveloption,#homeLastResult):not(:disabled)",
+      "context": [],
+      "htmlLineStart": 245,
+      "htmlLineEnd": 245,
+      "declarations": "transition:filter .12s,transform .08s,box-shadow .08s"
+    },
+    {
+      "selector": "button",
+      "context": [
+        "@media(prefers-reduced-motion:reduce)"
+      ],
+      "htmlLineStart": 269,
+      "htmlLineEnd": 269,
+      "declarations": "transition:none!important"
+    },
+    {
+      "selector": ".cellbtn.repair-hint",
+      "context": [],
+      "htmlLineStart": 332,
+      "htmlLineEnd": 332,
+      "declarations": "z-index:2;box-shadow:inset 0 0 0 3px #ffe28a;animation:repair-glow .9s ease-in-out infinite alternate"
+    },
+    {
+      "selector": ".cellbtn.repair-selected",
+      "context": [],
+      "htmlLineStart": 333,
+      "htmlLineEnd": 333,
+      "declarations": "z-index:3;animation:none!important;box-shadow:inset 0 0 0 3px #9fe9ed,0 0 0 1px #235c62"
+    },
+    {
+      "selector": "to",
+      "context": [
+        "@keyframes repair-glow"
+      ],
+      "htmlLineStart": 334,
+      "htmlLineEnd": 334,
+      "declarations": "box-shadow:inset 0 0 0 2px #fff5a6,0 0 4px #fff6b1"
+    },
+    {
+      "selector": ".cellbtn.repair-hint",
+      "context": [
+        "@media(prefers-reduced-motion:reduce)"
+      ],
+      "htmlLineStart": 335,
+      "htmlLineEnd": 335,
+      "declarations": "animation:none"
+    },
+    {
+      "selector": ".resulttop.fresh-result .stars .lit",
+      "context": [],
+      "htmlLineStart": 349,
+      "htmlLineEnd": 349,
+      "declarations": "display:inline-block;animation:result-star-pop .38s cubic-bezier(.2,.8,.35,1.3) both"
+    },
+    {
+      "selector": ".resulttop.fresh-result .stars .lit:nth-child(2)",
+      "context": [],
+      "htmlLineStart": 350,
+      "htmlLineEnd": 350,
+      "declarations": "animation-delay:.09s"
+    },
+    {
+      "selector": ".resulttop.fresh-result .stars .lit:nth-child(3)",
+      "context": [],
+      "htmlLineStart": 351,
+      "htmlLineEnd": 351,
+      "declarations": "animation-delay:.18s"
+    },
+    {
+      "selector": ".resulttop.fresh-result .meter b",
+      "context": [],
+      "htmlLineStart": 352,
+      "htmlLineEnd": 352,
+      "declarations": "transform-origin:left;animation:result-meter-fill .5s ease-out both"
+    },
+    {
+      "selector": "0%",
+      "context": [
+        "@keyframes result-star-pop"
+      ],
+      "htmlLineStart": 353,
+      "htmlLineEnd": 353,
+      "declarations": "transform:scale(.6);opacity:.25"
+    },
+    {
+      "selector": "70%",
+      "context": [
+        "@keyframes result-star-pop"
+      ],
+      "htmlLineStart": 353,
+      "htmlLineEnd": 353,
+      "declarations": "transform:scale(1.13);opacity:1"
+    },
+    {
+      "selector": "100%",
+      "context": [
+        "@keyframes result-star-pop"
+      ],
+      "htmlLineStart": 353,
+      "htmlLineEnd": 353,
+      "declarations": "transform:scale(1);opacity:1"
+    },
+    {
+      "selector": "from",
+      "context": [
+        "@keyframes result-meter-fill"
+      ],
+      "htmlLineStart": 354,
+      "htmlLineEnd": 354,
+      "declarations": "transform:scaleX(0)"
+    },
+    {
+      "selector": "to",
+      "context": [
+        "@keyframes result-meter-fill"
+      ],
+      "htmlLineStart": 354,
+      "htmlLineEnd": 354,
+      "declarations": "transform:scaleX(1)"
+    },
+    {
+      "selector": ".resulttop.fresh-result .stars .lit,.resulttop.fresh-result .meter b",
+      "context": [
+        "@media(prefers-reduced-motion:reduce)"
+      ],
+      "htmlLineStart": 355,
+      "htmlLineEnd": 355,
+      "declarations": "animation:none"
+    },
+    {
+      "selector": ".speech-bubble.talk-pop #speech",
+      "context": [],
+      "htmlLineStart": 405,
+      "htmlLineEnd": 405,
+      "declarations": "animation:speech-pop .17s ease-out both"
+    },
+    {
+      "selector": "from",
+      "context": [
+        "@keyframes speech-pop"
+      ],
+      "htmlLineStart": 406,
+      "htmlLineEnd": 406,
+      "declarations": "opacity:.78;transform:translateY(2px)"
+    },
+    {
+      "selector": "to",
+      "context": [
+        "@keyframes speech-pop"
+      ],
+      "htmlLineStart": 406,
+      "htmlLineEnd": 406,
+      "declarations": "opacity:1;transform:translateY(0)"
+    },
+    {
+      "selector": ".game.reduce-motion .speech-bubble.talk-pop #speech",
+      "context": [],
+      "htmlLineStart": 407,
+      "htmlLineEnd": 407,
+      "declarations": "animation:none"
+    },
+    {
+      "selector": ".speech-bubble.talk-pop #speech",
+      "context": [
+        "@media(prefers-reduced-motion:reduce)"
+      ],
+      "htmlLineStart": 452,
+      "htmlLineEnd": 452,
+      "declarations": "animation:none"
+    },
+    {
+      "selector": ".fresh-result .npc-figure img",
+      "context": [],
+      "htmlLineStart": 767,
+      "htmlLineEnd": 767,
+      "declarations": "animation:npc-arrive .50s cubic-bezier(.18,.7,.4,1.1) both;animation-delay:.17s"
+    },
+    {
+      "selector": ".fresh-result .npc-spark",
+      "context": [],
+      "htmlLineStart": 768,
+      "htmlLineEnd": 768,
+      "declarations": "animation:npc-cheer .72s ease-out both;animation-delay:.24s"
+    },
+    {
+      "selector": "0%",
+      "context": [
+        "@keyframes npc-arrive"
+      ],
+      "htmlLineStart": 769,
+      "htmlLineEnd": 769,
+      "declarations": "transform:translateY(7px) scale(.92);opacity:.2"
+    },
+    {
+      "selector": "58%",
+      "context": [
+        "@keyframes npc-arrive"
+      ],
+      "htmlLineStart": 769,
+      "htmlLineEnd": 769,
+      "declarations": "transform:translateY(-5px) scale(1.035);opacity:1"
+    },
+    {
+      "selector": "100%",
+      "context": [
+        "@keyframes npc-arrive"
+      ],
+      "htmlLineStart": 769,
+      "htmlLineEnd": 769,
+      "declarations": "transform:none;opacity:1"
+    },
+    {
+      "selector": "0%",
+      "context": [
+        "@keyframes npc-cheer"
+      ],
+      "htmlLineStart": 770,
+      "htmlLineEnd": 770,
+      "declarations": "transform:scale(.25);opacity:0"
+    },
+    {
+      "selector": "38%",
+      "context": [
+        "@keyframes npc-cheer"
+      ],
+      "htmlLineStart": 770,
+      "htmlLineEnd": 770,
+      "declarations": "transform:scale(1.3);opacity:1"
+    },
+    {
+      "selector": "100%",
+      "context": [
+        "@keyframes npc-cheer"
+      ],
+      "htmlLineStart": 770,
+      "htmlLineEnd": 770,
+      "declarations": "transform:none;opacity:.86"
+    },
+    {
+      "selector": ".fresh-result .npc-figure img,.fresh-result .npc-spark",
+      "context": [
+        "@media(prefers-reduced-motion:reduce)"
+      ],
+      "htmlLineStart": 777,
+      "htmlLineEnd": 777,
+      "declarations": "animation:none"
+    },
+    {
+      "selector": ".cellbtn.wrench-lesson-cell",
+      "context": [],
+      "htmlLineStart": 780,
+      "htmlLineEnd": 780,
+      "declarations": "z-index:1;box-shadow:inset 0 0 0 3px #ffe4a1,inset 0 0 0 5px #a2712b;animation:wrench-guide-pulse .95s ease-in-out infinite alternate"
+    },
+    {
+      "selector": ".cellbtn.wrench-lesson-mismatch",
+      "context": [],
+      "htmlLineStart": 782,
+      "htmlLineEnd": 782,
+      "declarations": "z-index:2;box-shadow:inset 0 0 0 3px #ffb96b,inset 0 0 0 5px #9a502e;animation:wrench-guide-pulse .95s ease-in-out infinite alternate"
+    },
+    {
+      "selector": ".cellbtn.wrench-lesson-preview",
+      "context": [],
+      "htmlLineStart": 783,
+      "htmlLineEnd": 783,
+      "declarations": "z-index:2;box-shadow:inset 0 0 0 3px #c4f0a1,inset 0 0 0 5px #56875a;animation:none"
+    },
+    {
+      "selector": ".item.wrench-lesson-item",
+      "context": [],
+      "htmlLineStart": 784,
+      "htmlLineEnd": 784,
+      "declarations": "outline:2px solid #ffdf83;outline-offset:1px;box-shadow:0 0 0 2px #ad753a,0 0 11px #ffe29a77;filter:brightness(1.16);animation:wrench-tool-pulse .9s ease-in-out infinite alternate"
+    },
+    {
+      "selector": ".slot.current.wrench-lesson-card",
+      "context": [],
+      "htmlLineStart": 785,
+      "htmlLineEnd": 785,
+      "declarations": "outline:2px solid #ffd899;outline-offset:-2px;animation:wrench-tool-pulse .9s ease-in-out infinite alternate"
+    },
+    {
+      "selector": "from",
+      "context": [
+        "@keyframes wrench-guide-pulse"
+      ],
+      "htmlLineStart": 786,
+      "htmlLineEnd": 786,
+      "declarations": "filter:brightness(.95)"
+    },
+    {
+      "selector": "to",
+      "context": [
+        "@keyframes wrench-guide-pulse"
+      ],
+      "htmlLineStart": 786,
+      "htmlLineEnd": 786,
+      "declarations": "filter:brightness(1.35)"
+    },
+    {
+      "selector": "from",
+      "context": [
+        "@keyframes wrench-tool-pulse"
+      ],
+      "htmlLineStart": 787,
+      "htmlLineEnd": 787,
+      "declarations": "filter:brightness(1)"
+    },
+    {
+      "selector": "to",
+      "context": [
+        "@keyframes wrench-tool-pulse"
+      ],
+      "htmlLineStart": 787,
+      "htmlLineEnd": 787,
+      "declarations": "filter:brightness(1.3)"
+    },
+    {
+      "selector": ".reduce-motion .cellbtn.wrench-lesson-cell,.reduce-motion .cellbtn.wrench-lesson-mismatch,.reduce-motion .item.wrench-lesson-item,.reduce-motion .slot.current.wrench-lesson-card",
+      "context": [],
+      "htmlLineStart": 788,
+      "htmlLineEnd": 788,
+      "declarations": "animation:none"
+    },
+    {
+      "selector": ".cellbtn.wrench-lesson-cell,.cellbtn.wrench-lesson-mismatch,.item.wrench-lesson-item,.slot.current.wrench-lesson-card",
+      "context": [
+        "@media(prefers-reduced-motion:reduce)"
+      ],
+      "htmlLineStart": 789,
+      "htmlLineEnd": 789,
+      "declarations": "animation:none"
+    },
+    {
+      "selector": ".village-highlight",
+      "context": [],
+      "htmlLineStart": 791,
+      "htmlLineEnd": 791,
+      "declarations": "position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;z-index:-1;pointer-events:none;opacity:0;filter:brightness(1.13) saturate(1.06) drop-shadow(0 0 1.5px #ffdf8d95);transition:opacity .13s ease-out"
+    },
+    {
+      "selector": ".village-hotspot>span",
+      "context": [],
+      "htmlLineStart": 794,
+      "htmlLineEnd": 794,
+      "declarations": "transition:transform .16s cubic-bezier(.2,.8,.3,1),background-color .16s,color .16s"
+    },
+    {
+      "selector": ".reduce-motion .village-highlight,.reduce-motion .village-hotspot>span",
+      "context": [],
+      "htmlLineStart": 801,
+      "htmlLineEnd": 801,
+      "declarations": "transition:none"
+    },
+    {
+      "selector": ".village-highlight,.village-hotspot>span",
+      "context": [
+        "@media(prefers-reduced-motion:reduce)"
+      ],
+      "htmlLineStart": 804,
+      "htmlLineEnd": 804,
+      "declarations": "transition:none"
+    },
+    {
+      "selector": ".restart-btn",
+      "context": [],
+      "htmlLineStart": 812,
+      "htmlLineEnd": 817,
+      "declarations": "position:absolute;top:8px;right:43px;z-index:3;display:inline-flex;align-items:center;justify-content:center;gap:3px;\n height:28px;min-width:65px;padding:3px 6px;font-size:12px;line-height:1;font-weight:900;color:#523920;text-shadow:0 1px #fff2cf;\n background:linear-gradient(#f5dca5,#d6b177);border:2px solid #805c36;box-shadow:inset 0 -3px #b28850;\n clip-path:var(--craft-cut);transition:filter .12s,transform .1s;"
+    },
+    {
+      "selector": "#skillButton.role-lesson-skill",
+      "context": [],
+      "htmlLineStart": 848,
+      "htmlLineEnd": 848,
+      "declarations": "outline:2px solid #ffdf83;outline-offset:1px;box-shadow:0 0 0 2px #ad753a,0 0 11px #ffe29a77;filter:brightness(1.14);animation:wrench-tool-pulse .9s ease-in-out infinite alternate"
+    },
+    {
+      "selector": ".slot.current.role-lesson-card",
+      "context": [],
+      "htmlLineStart": 849,
+      "htmlLineEnd": 849,
+      "declarations": "outline:2px solid #ffd899;outline-offset:-2px;animation:wrench-tool-pulse .9s ease-in-out infinite alternate"
+    },
+    {
+      "selector": ".cellbtn.role-lesson-cell",
+      "context": [],
+      "htmlLineStart": 850,
+      "htmlLineEnd": 850,
+      "declarations": "z-index:2;box-shadow:inset 0 0 0 3px #ffe4a1,inset 0 0 0 5px #a2712b;animation:wrench-guide-pulse .95s ease-in-out infinite alternate"
+    },
+    {
+      "selector": ".cellbtn.role-lesson-source",
+      "context": [],
+      "htmlLineStart": 852,
+      "htmlLineEnd": 852,
+      "declarations": "z-index:2;box-shadow:inset 0 0 0 3px #ffb96b,inset 0 0 0 5px #9a502e;animation:wrench-guide-pulse .95s ease-in-out infinite alternate"
+    },
+    {
+      "selector": ".cellbtn.role-lesson-destination",
+      "context": [],
+      "htmlLineStart": 853,
+      "htmlLineEnd": 853,
+      "declarations": "z-index:2;box-shadow:inset 0 0 0 3px #c4f0a1,inset 0 0 0 5px #56875a;animation:none"
+    },
+    {
+      "selector": ".reduce-motion #skillButton.role-lesson-skill,.reduce-motion .slot.current.role-lesson-card,.reduce-motion .cellbtn.role-lesson-cell,.reduce-motion .cellbtn.role-lesson-source",
+      "context": [],
+      "htmlLineStart": 854,
+      "htmlLineEnd": 854,
+      "declarations": "animation:none"
+    },
+    {
+      "selector": "#skillButton.role-lesson-skill,.slot.current.role-lesson-card,.cellbtn.role-lesson-cell,.cellbtn.role-lesson-source",
+      "context": [
+        "@media(prefers-reduced-motion:reduce)"
+      ],
+      "htmlLineStart": 855,
+      "htmlLineEnd": 855,
+      "declarations": "animation:none"
+    },
+    {
+      "selector": ".v35-stars.fresh-result .v35-star.is-lit",
+      "context": [],
+      "htmlLineStart": 881,
+      "htmlLineEnd": 881,
+      "declarations": "animation:v35-star-award .46s cubic-bezier(.21,.75,.25,1.3) both"
+    },
+    {
+      "selector": ".v35-stars.fresh-result .v35-star.is-lit:nth-child(2)",
+      "context": [],
+      "htmlLineStart": 882,
+      "htmlLineEnd": 882,
+      "declarations": "animation-delay:.19s"
+    },
+    {
+      "selector": ".v35-stars.fresh-result .v35-star.is-lit:nth-child(3)",
+      "context": [],
+      "htmlLineStart": 883,
+      "htmlLineEnd": 883,
+      "declarations": "animation-delay:.38s"
+    },
+    {
+      "selector": "0%",
+      "context": [
+        "@keyframes v35-star-award"
+      ],
+      "htmlLineStart": 884,
+      "htmlLineEnd": 884,
+      "declarations": "transform:scale(.52) translateY(9px);opacity:.22;filter:brightness(.55)"
+    },
+    {
+      "selector": "65%",
+      "context": [
+        "@keyframes v35-star-award"
+      ],
+      "htmlLineStart": 884,
+      "htmlLineEnd": 884,
+      "declarations": "transform:scale(1.14) translateY(-3px);opacity:1;filter:brightness(1.27)"
+    },
+    {
+      "selector": "100%",
+      "context": [
+        "@keyframes v35-star-award"
+      ],
+      "htmlLineStart": 884,
+      "htmlLineEnd": 884,
+      "declarations": "transform:none;opacity:1;filter:none"
+    },
+    {
+      "selector": ".fresh-result .v35-celebrate i",
+      "context": [],
+      "htmlLineStart": 894,
+      "htmlLineEnd": 894,
+      "declarations": "animation:v35-confetti .85s .13s ease-out both"
+    },
+    {
+      "selector": "0%",
+      "context": [
+        "@keyframes v35-confetti"
+      ],
+      "htmlLineStart": 895,
+      "htmlLineEnd": 895,
+      "declarations": "opacity:0;transform:translateY(14px) rotate(45deg) scale(.2)"
+    },
+    {
+      "selector": "60%",
+      "context": [
+        "@keyframes v35-confetti"
+      ],
+      "htmlLineStart": 895,
+      "htmlLineEnd": 895,
+      "declarations": "opacity:1;transform:translateY(-4px) rotate(135deg) scale(1.3)"
+    },
+    {
+      "selector": "100%",
+      "context": [
+        "@keyframes v35-confetti"
+      ],
+      "htmlLineStart": 895,
+      "htmlLineEnd": 895,
+      "declarations": "opacity:.8;transform:rotate(45deg)"
+    },
+    {
+      "selector": ".result-mode .v35-reward-pop",
+      "context": [],
+      "htmlLineStart": 912,
+      "htmlLineEnd": 912,
+      "declarations": "animation:v35-reward-pop .55s .55s ease-out both"
+    },
+    {
+      "selector": "0%",
+      "context": [
+        "@keyframes v35-reward-pop"
+      ],
+      "htmlLineStart": 913,
+      "htmlLineEnd": 913,
+      "declarations": "transform:translateY(5px) scale(.9);opacity:.35"
+    },
+    {
+      "selector": "65%",
+      "context": [
+        "@keyframes v35-reward-pop"
+      ],
+      "htmlLineStart": 913,
+      "htmlLineEnd": 913,
+      "declarations": "transform:translateY(-1px) scale(1.07);opacity:1"
+    },
+    {
+      "selector": "100%",
+      "context": [
+        "@keyframes v35-reward-pop"
+      ],
+      "htmlLineStart": 913,
+      "htmlLineEnd": 913,
+      "declarations": "transform:none;opacity:1"
+    },
+    {
+      "selector": "#v35Guide::before",
+      "context": [],
+      "htmlLineStart": 931,
+      "htmlLineEnd": 931,
+      "declarations": "content:\"\";position:absolute;top:-16px;left:calc(50% - 7px);width:14px;height:14px;background:#ffe2a1;filter:drop-shadow(0 1px #855a31);clip-path:polygon(25% 0,75% 0,75% 45%,100% 45%,50% 100%,0 45%,25% 45%);animation:v35-arrow .75s ease-in-out infinite alternate"
+    },
+    {
+      "selector": "from",
+      "context": [
+        "@keyframes v35-arrow"
+      ],
+      "htmlLineStart": 932,
+      "htmlLineEnd": 932,
+      "declarations": "transform:translateY(-2px)"
+    },
+    {
+      "selector": "to",
+      "context": [
+        "@keyframes v35-arrow"
+      ],
+      "htmlLineStart": 932,
+      "htmlLineEnd": 932,
+      "declarations": "transform:translateY(2px)"
+    },
+    {
+      "selector": "#v35Guide.v35-no-motion::before",
+      "context": [],
+      "htmlLineStart": 933,
+      "htmlLineEnd": 933,
+      "declarations": "animation:none"
+    },
+    {
+      "selector": "#v35Guide::before,.v35-stars.fresh-result .v35-star.is-lit,.fresh-result .v35-celebrate i,.result-mode .v35-reward-pop",
+      "context": [
+        "@media(prefers-reduced-motion:reduce)"
+      ],
+      "htmlLineStart": 935,
+      "htmlLineEnd": 935,
+      "declarations": "animation:none"
+    }
+  ]
+}

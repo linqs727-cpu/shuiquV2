@@ -1,0 +1,1205 @@
+{
+  "scope": "原型事件方法调用监测（非录音、含测试夹具）。t为从初始监测起毫秒。",
+  "events": [
+    {
+      "t": 729,
+      "event": "play",
+      "args": [
+        "click"
+      ]
+    },
+    {
+      "t": 731,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 1380,
+      "event": "play",
+      "args": [
+        "click"
+      ]
+    },
+    {
+      "t": 1380,
+      "event": "stopWater",
+      "args": []
+    },
+    {
+      "t": 1380,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 1380,
+      "event": "stopChannel",
+      "args": [
+        "ambience"
+      ]
+    },
+    {
+      "t": 1380,
+      "event": "play",
+      "args": [
+        "start"
+      ]
+    },
+    {
+      "t": 1395,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 1729,
+      "event": "play",
+      "args": [
+        "click"
+      ]
+    },
+    {
+      "t": 1962,
+      "event": "play",
+      "args": [
+        "click"
+      ]
+    },
+    {
+      "t": 1963,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 2351,
+      "event": "play",
+      "args": [
+        "click"
+      ]
+    },
+    {
+      "t": 2364,
+      "event": "marker",
+      "name": "level1 tutorial start"
+    },
+    {
+      "t": 2929,
+      "event": "play",
+      "args": [
+        "connect",
+        {
+          "count": 1,
+          "streak": 1,
+          "milestone": false
+        }
+      ]
+    },
+    {
+      "t": 2967,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 3314,
+      "event": "play",
+      "args": [
+        "click"
+      ]
+    },
+    {
+      "t": 4016,
+      "event": "play",
+      "args": [
+        "undo"
+      ]
+    },
+    {
+      "t": 4749,
+      "event": "play",
+      "args": [
+        "connect",
+        {
+          "count": 1,
+          "streak": 1,
+          "milestone": false
+        }
+      ]
+    },
+    {
+      "t": 4967,
+      "event": "play",
+      "args": [
+        "connect",
+        {
+          "count": 1,
+          "streak": 2,
+          "milestone": false
+        }
+      ]
+    },
+    {
+      "t": 5169,
+      "event": "play",
+      "args": [
+        "connect",
+        {
+          "count": 1,
+          "streak": 3,
+          "milestone": false
+        }
+      ]
+    },
+    {
+      "t": 5387,
+      "event": "play",
+      "args": [
+        "connect",
+        {
+          "count": 1,
+          "streak": 4,
+          "milestone": false
+        }
+      ]
+    },
+    {
+      "t": 5601,
+      "event": "play",
+      "args": [
+        "connect",
+        {
+          "count": 1,
+          "streak": 5,
+          "milestone": true
+        }
+      ]
+    },
+    {
+      "t": 5821,
+      "event": "play",
+      "args": [
+        "connect",
+        {
+          "count": 1,
+          "streak": 6,
+          "milestone": false
+        }
+      ]
+    },
+    {
+      "t": 6036,
+      "event": "play",
+      "args": [
+        "connect",
+        {
+          "count": 1,
+          "streak": 7,
+          "milestone": false
+        }
+      ]
+    },
+    {
+      "t": 6250,
+      "event": "play",
+      "args": [
+        "connect",
+        {
+          "count": 1,
+          "streak": 8,
+          "milestone": false
+        }
+      ]
+    },
+    {
+      "t": 6253,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 6567,
+      "event": "play",
+      "args": [
+        "click"
+      ]
+    },
+    {
+      "t": 6714,
+      "event": "play",
+      "args": [
+        "connect",
+        {
+          "count": 1,
+          "streak": 9,
+          "milestone": false
+        }
+      ]
+    },
+    {
+      "t": 6914,
+      "event": "play",
+      "args": [
+        "connect",
+        {
+          "count": 1,
+          "streak": 10,
+          "milestone": false
+        }
+      ]
+    },
+    {
+      "t": 7113,
+      "event": "play",
+      "args": [
+        "connect",
+        {
+          "count": 1,
+          "streak": 11,
+          "milestone": false
+        }
+      ]
+    },
+    {
+      "t": 7313,
+      "event": "play",
+      "args": [
+        "connect",
+        {
+          "count": 1,
+          "streak": 12,
+          "milestone": false
+        }
+      ]
+    },
+    {
+      "t": 7892,
+      "event": "marker",
+      "name": "flow start"
+    },
+    {
+      "t": 7931,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 7931,
+      "event": "stopChannel",
+      "args": [
+        "ambience"
+      ]
+    },
+    {
+      "t": 7937,
+      "event": "play",
+      "args": [
+        "flowStart"
+      ]
+    },
+    {
+      "t": 7937,
+      "event": "startWater",
+      "args": [
+        2.98
+      ]
+    },
+    {
+      "t": 10924,
+      "event": "stopWater",
+      "args": []
+    },
+    {
+      "t": 10924,
+      "event": "play",
+      "args": [
+        "harvest",
+        true
+      ]
+    },
+    {
+      "t": 10925,
+      "event": "sprout",
+      "args": [
+        true
+      ]
+    },
+    {
+      "t": 11741,
+      "event": "stopWater",
+      "args": []
+    },
+    {
+      "t": 11741,
+      "event": "play",
+      "args": [
+        "win",
+        3
+      ]
+    },
+    {
+      "t": 11751,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 11753,
+      "event": "villagers",
+      "args": [
+        1,
+        3
+      ]
+    },
+    {
+      "t": 13078,
+      "event": "marker",
+      "name": "level1 end"
+    },
+    {
+      "t": 13799,
+      "event": "stopWater",
+      "args": []
+    },
+    {
+      "t": 13799,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 13799,
+      "event": "stopChannel",
+      "args": [
+        "ambience"
+      ]
+    },
+    {
+      "t": 13799,
+      "event": "play",
+      "args": [
+        "start"
+      ]
+    },
+    {
+      "t": 13816,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 14062,
+      "event": "play",
+      "args": [
+        "click"
+      ]
+    },
+    {
+      "t": 14297,
+      "event": "play",
+      "args": [
+        "select"
+      ]
+    },
+    {
+      "t": 14353,
+      "event": "play",
+      "args": [
+        "bomb",
+        {
+          "k": "2,2",
+          "slot": null,
+          "terrain": "rock"
+        }
+      ]
+    },
+    {
+      "t": 15256,
+      "event": "stopWater",
+      "args": []
+    },
+    {
+      "t": 15256,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 15256,
+      "event": "stopChannel",
+      "args": [
+        "ambience"
+      ]
+    },
+    {
+      "t": 15256,
+      "event": "play",
+      "args": [
+        "start"
+      ]
+    },
+    {
+      "t": 15272,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 15600,
+      "event": "play",
+      "args": [
+        "click"
+      ]
+    },
+    {
+      "t": 15902,
+      "event": "play",
+      "args": [
+        "connect",
+        {
+          "count": 1,
+          "streak": 1,
+          "milestone": false
+        }
+      ]
+    },
+    {
+      "t": 16151,
+      "event": "play",
+      "args": [
+        "place"
+      ]
+    },
+    {
+      "t": 16157,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 16512,
+      "event": "play",
+      "args": [
+        "click"
+      ]
+    },
+    {
+      "t": 16669,
+      "event": "play",
+      "args": [
+        "select"
+      ]
+    },
+    {
+      "t": 16732,
+      "event": "play",
+      "args": [
+        "select"
+      ]
+    },
+    {
+      "t": 16921,
+      "event": "stopWater",
+      "args": []
+    },
+    {
+      "t": 16921,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 16921,
+      "event": "stopChannel",
+      "args": [
+        "ambience"
+      ]
+    },
+    {
+      "t": 16921,
+      "event": "play",
+      "args": [
+        "start"
+      ]
+    },
+    {
+      "t": 16935,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 17180,
+      "event": "play",
+      "args": [
+        "click"
+      ]
+    },
+    {
+      "t": 17288,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 17606,
+      "event": "play",
+      "args": [
+        "villageHover"
+      ]
+    },
+    {
+      "t": 17962,
+      "event": "play",
+      "args": [
+        "click"
+      ]
+    },
+    {
+      "t": 17963,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 18136,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 18163,
+      "event": "play",
+      "args": [
+        "villageHover"
+      ]
+    },
+    {
+      "t": 18329,
+      "event": "play",
+      "args": [
+        "villageHover"
+      ]
+    },
+    {
+      "t": 18331,
+      "event": "play",
+      "args": [
+        "click"
+      ]
+    },
+    {
+      "t": 18331,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 18453,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 18480,
+      "event": "play",
+      "args": [
+        "villageHover"
+      ]
+    },
+    {
+      "t": 18609,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 18752,
+      "event": "stopWater",
+      "args": []
+    },
+    {
+      "t": 18752,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 18752,
+      "event": "stopChannel",
+      "args": [
+        "ambience"
+      ]
+    },
+    {
+      "t": 18752,
+      "event": "play",
+      "args": [
+        "start"
+      ]
+    },
+    {
+      "t": 18763,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 19045,
+      "event": "play",
+      "args": [
+        "click"
+      ]
+    },
+    {
+      "t": 19256,
+      "event": "stopWater",
+      "args": []
+    },
+    {
+      "t": 19256,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 19256,
+      "event": "stopChannel",
+      "args": [
+        "ambience"
+      ]
+    },
+    {
+      "t": 19256,
+      "event": "play",
+      "args": [
+        "start"
+      ]
+    },
+    {
+      "t": 19268,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 19531,
+      "event": "play",
+      "args": [
+        "click"
+      ]
+    },
+    {
+      "t": 19817,
+      "event": "play",
+      "args": [
+        "place"
+      ]
+    },
+    {
+      "t": 19902,
+      "event": "play",
+      "args": [
+        "select"
+      ]
+    },
+    {
+      "t": 19952,
+      "event": "play",
+      "args": [
+        "select"
+      ]
+    },
+    {
+      "t": 20011,
+      "event": "play",
+      "args": [
+        "move",
+        {
+          "k": "0,1",
+          "from": "0,2",
+          "mask": 14
+        }
+      ]
+    },
+    {
+      "t": 20232,
+      "event": "stopWater",
+      "args": []
+    },
+    {
+      "t": 20232,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 20232,
+      "event": "stopChannel",
+      "args": [
+        "ambience"
+      ]
+    },
+    {
+      "t": 20232,
+      "event": "play",
+      "args": [
+        "start"
+      ]
+    },
+    {
+      "t": 20245,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 20515,
+      "event": "play",
+      "args": [
+        "click"
+      ]
+    },
+    {
+      "t": 20766,
+      "event": "play",
+      "args": [
+        "stashIn",
+        {
+          "mask": 5
+        }
+      ]
+    },
+    {
+      "t": 20986,
+      "event": "stopWater",
+      "args": []
+    },
+    {
+      "t": 20986,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 20986,
+      "event": "stopChannel",
+      "args": [
+        "ambience"
+      ]
+    },
+    {
+      "t": 20986,
+      "event": "play",
+      "args": [
+        "start"
+      ]
+    },
+    {
+      "t": 20997,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 21245,
+      "event": "play",
+      "args": [
+        "click"
+      ]
+    },
+    {
+      "t": 21431,
+      "event": "stopWater",
+      "args": []
+    },
+    {
+      "t": 21431,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 21431,
+      "event": "stopChannel",
+      "args": [
+        "ambience"
+      ]
+    },
+    {
+      "t": 21431,
+      "event": "play",
+      "args": [
+        "start"
+      ]
+    },
+    {
+      "t": 21610,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 21795,
+      "event": "play",
+      "args": [
+        "villageHover"
+      ]
+    },
+    {
+      "t": 21797,
+      "event": "play",
+      "args": [
+        "click"
+      ]
+    },
+    {
+      "t": 21797,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 22069,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 22092,
+      "event": "play",
+      "args": [
+        "villageHover"
+      ]
+    },
+    {
+      "t": 22247,
+      "event": "play",
+      "args": [
+        "click"
+      ]
+    },
+    {
+      "t": 22247,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 22413,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 22562,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 22729,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 22917,
+      "event": "stopWater",
+      "args": []
+    },
+    {
+      "t": 22917,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 22917,
+      "event": "stopChannel",
+      "args": [
+        "ambience"
+      ]
+    },
+    {
+      "t": 22917,
+      "event": "play",
+      "args": [
+        "start"
+      ]
+    },
+    {
+      "t": 23081,
+      "event": "play",
+      "args": [
+        "connect",
+        {
+          "count": 1,
+          "streak": 1,
+          "milestone": false
+        }
+      ]
+    },
+    {
+      "t": 23231,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 23231,
+      "event": "stopChannel",
+      "args": [
+        "ambience"
+      ]
+    },
+    {
+      "t": 23233,
+      "event": "play",
+      "args": [
+        "flowStart"
+      ]
+    },
+    {
+      "t": 23234,
+      "event": "startWater",
+      "args": [
+        1.18
+      ]
+    },
+    {
+      "t": 23498,
+      "event": "stopWater",
+      "args": []
+    },
+    {
+      "t": 23498,
+      "event": "play",
+      "args": [
+        "fail",
+        0
+      ]
+    },
+    {
+      "t": 23503,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 23710,
+      "event": "play",
+      "args": [
+        "click"
+      ]
+    },
+    {
+      "t": 23710,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 23710,
+      "event": "stopChannel",
+      "args": [
+        "ambience"
+      ]
+    },
+    {
+      "t": 23848,
+      "event": "play",
+      "args": [
+        "click"
+      ]
+    },
+    {
+      "t": 23866,
+      "event": "play",
+      "args": [
+        "revive"
+      ]
+    },
+    {
+      "t": 23871,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 24180,
+      "event": "play",
+      "args": [
+        "click"
+      ]
+    },
+    {
+      "t": 24341,
+      "event": "play",
+      "args": [
+        "select"
+      ]
+    },
+    {
+      "t": 24616,
+      "event": "play",
+      "args": [
+        "click"
+      ]
+    },
+    {
+      "t": 24616,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 24805,
+      "event": "stopWater",
+      "args": []
+    },
+    {
+      "t": 24805,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 24805,
+      "event": "stopChannel",
+      "args": [
+        "ambience"
+      ]
+    },
+    {
+      "t": 24805,
+      "event": "play",
+      "args": [
+        "start"
+      ]
+    },
+    {
+      "t": 25359,
+      "event": "stopWater",
+      "args": []
+    },
+    {
+      "t": 25359,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 25359,
+      "event": "stopChannel",
+      "args": [
+        "ambience"
+      ]
+    },
+    {
+      "t": 25359,
+      "event": "play",
+      "args": [
+        "start"
+      ]
+    },
+    {
+      "t": 25764,
+      "event": "stopWater",
+      "args": []
+    },
+    {
+      "t": 25764,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 25764,
+      "event": "stopChannel",
+      "args": [
+        "ambience"
+      ]
+    },
+    {
+      "t": 25764,
+      "event": "play",
+      "args": [
+        "start"
+      ]
+    },
+    {
+      "t": 26209,
+      "event": "stopWater",
+      "args": []
+    },
+    {
+      "t": 26209,
+      "event": "stopChannel",
+      "args": [
+        "villager"
+      ]
+    },
+    {
+      "t": 26209,
+      "event": "stopChannel",
+      "args": [
+        "ambience"
+      ]
+    },
+    {
+      "t": 26209,
+      "event": "play",
+      "args": [
+        "start"
+      ]
+    }
+  ]
+}

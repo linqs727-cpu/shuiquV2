@@ -1,0 +1,87 @@
+{
+  "version": "V36",
+  "description": "从原版绘制和CSS整理的坐标参考；新关及手机布局以原画布计算及实测为准。百分比相对村庄背景图，不是屏幕。",
+  "village": {
+    "canvasWidth": 320,
+    "canvasHeight": 500,
+    "hotspotsPercent": {
+      "homeShop": {
+        "left": 10,
+        "top": 18.6,
+        "width": 31.5,
+        "height": 17.7
+      },
+      "homeBag": {
+        "left": 63.3,
+        "top": 18.3,
+        "width": 31,
+        "height": 18.3
+      },
+      "homeLevels": {
+        "left": 10.5,
+        "top": 39.6,
+        "width": 41,
+        "height": 25.4
+      },
+      "homeRank": {
+        "left": 65.3,
+        "top": 42.7,
+        "width": 26.3,
+        "height": 15.4
+      },
+      "homeSupply": {
+        "left": 65.7,
+        "top": 63,
+        "width": 25.5,
+        "height": 13.4
+      }
+    }
+  },
+  "board": {
+    "referenceCanvasWidth": 260,
+    "referenceCanvasHeight": 264,
+    "verticalSourceMinHeight": 302,
+    "zonesHeight": 300,
+    "boardMaxSize": 180,
+    "boardMaxSizeWithBonus": 168,
+    "tileRule": "floor(maxBoardSize / n); coordinate derived from map bounds, source and zones; legacy exact in JS",
+    "maskBits": {
+      "N": 1,
+      "E": 2,
+      "S": 4,
+      "W": 8
+    },
+    "labels": "独立高清文字层；相对地图坐标；不拦截触摸；不在低分辨率纹理烘焙中文"
+  },
+  "settlement": {
+    "preview": "none",
+    "starPx": [
+      58,
+      73,
+      58
+    ],
+    "starRowHeight": 85,
+    "compactMaxHeight": 640,
+    "compactStarPx": [
+      45,
+      57,
+      45
+    ],
+    "rateFont": "clamp(44px,14vw,61px)",
+    "npcColumn": 47,
+    "npcHeight": 58,
+    "compactNpcHeight": 43
+  },
+  "lesson": {
+    "width": "min(94%,370px)",
+    "overlay": "#182b20a8",
+    "guide": "fixed, pointer-events:none, z-index:19",
+    "timer": "paused by overlayType"
+  },
+  "help": {
+    "title": "修渠小诀窍",
+    "rowIcon": 32,
+    "compactIcon": 29,
+    "compactMaxHeight": 670
+  }
+}

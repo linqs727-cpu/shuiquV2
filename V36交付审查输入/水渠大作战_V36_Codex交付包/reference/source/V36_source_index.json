@@ -1,0 +1,1654 @@
+{
+  "source": "reference/V36_Demo.html",
+  "sha256": "fe317374f24fef805d5e17b3c1f1a3d64446b2c2f83cabc7792698062be7b644",
+  "lines": 3393,
+  "readableCSS": "reference/source/V36_styles_readable.css（内容始于原HTML第2行）",
+  "readableJS": "reference/source/V36_logic_readonly.js.txt（内容始于原HTML第1003行）",
+  "sections": [
+    {
+      "id": "CSS",
+      "description": "界面样式全部层叠、响应式、关键帧、异形轮廓、V36高清字",
+      "htmlLineStart": 2,
+      "htmlLineEnd": 961
+    },
+    {
+      "id": "UI",
+      "description": "游戏HUD、地图、对话、底栏、维修、弹窗HTML骨架",
+      "htmlLineStart": 962,
+      "htmlLineEnd": 1002
+    },
+    {
+      "id": "asset",
+      "description": "原嵌入角色/地形/道具PNG、指南针、加载",
+      "htmlLineStart": 1004,
+      "htmlLineEnd": 1007
+    },
+    {
+      "id": "rules",
+      "description": "角色/道具/地图、解锁、常量、价格及存档",
+      "htmlLineStart": 1008,
+      "htmlLineEnd": 1042
+    },
+    {
+      "id": "embeddedAudio",
+      "description": "原BGM、NPC及PCM数据",
+      "htmlLineStart": 1043,
+      "htmlLineEnd": 1047
+    },
+    {
+      "id": "audio",
+      "description": "原WebAudio音效引擎、事件和音频生命周期",
+      "htmlLineStart": 1048,
+      "htmlLineEnd": 1363
+    },
+    {
+      "id": "geometry",
+      "description": "端口、地图、地块、布局、地形配置",
+      "htmlLineStart": 1365,
+      "htmlLineEnd": 1405
+    },
+    {
+      "id": "legacyLevels",
+      "description": "原解法/队列、存档、礼物、技能教学、关卡初始化",
+      "htmlLineStart": 1406,
+      "htmlLineEnd": 1541
+    },
+    {
+      "id": "render",
+      "description": "原田地/石块、主题颜色、村庄以外场景、标签、管件",
+      "htmlLineStart": 1542,
+      "htmlLineEnd": 1808
+    },
+    {
+      "id": "placementFx",
+      "description": "局部连接反馈、连铺、手牌补入/弃件",
+      "htmlLineStart": 1809,
+      "htmlLineEnd": 1905
+    },
+    {
+      "id": "toolFx",
+      "description": "道具动画、飞行、爆炸/旋转/粒子",
+      "htmlLineStart": 1906,
+      "htmlLineEnd": 2070
+    },
+    {
+      "id": "flowRender",
+      "description": "湿润/复苏/丰收、水流局部绘制和场景合成",
+      "htmlLineStart": 2071,
+      "htmlLineEnd": 2180
+    },
+    {
+      "id": "HUD",
+      "description": "手牌、倒计时、技能、格子显示和可用态",
+      "htmlLineStart": 2181,
+      "htmlLineEnd": 2223
+    },
+    {
+      "id": "operation",
+      "description": "真实操作模式、角色/道具、撤回弃件",
+      "htmlLineStart": 2224,
+      "htmlLineEnd": 2387
+    },
+    {
+      "id": "score",
+      "description": "真实BFS、挑战、结算、放水时间公式",
+      "htmlLineStart": 2388,
+      "htmlLineEnd": 2457
+    },
+    {
+      "id": "modal",
+      "description": "弹窗、存档结算、仓库商店筹备、重玩、预览、帮助",
+      "htmlLineStart": 2458,
+      "htmlLineEnd": 2682
+    },
+    {
+      "id": "results",
+      "description": "村民反馈、结算界面与评价",
+      "htmlLineStart": 2683,
+      "htmlLineEnd": 2718
+    },
+    {
+      "id": "adsRepair",
+      "description": "广告、复活、应急维修、道具补给及替换、插屏",
+      "htmlLineStart": 2719,
+      "htmlLineEnd": 2968
+    },
+    {
+      "id": "home",
+      "description": "村庄进度、入口、画布绘制、悬停与声效",
+      "htmlLineStart": 2969,
+      "htmlLineEnd": 3140
+    },
+    {
+      "id": "lobby",
+      "description": "剧情、仓库、免费补给、设置和排行榜",
+      "htmlLineStart": 3142,
+      "htmlLineEnd": 3197
+    },
+    {
+      "id": "events",
+      "description": "输入、触摸拖放、时间、启动",
+      "htmlLineStart": 3198,
+      "htmlLineEnd": 3392
+    },
+    {
+      "id": "V35_UI",
+      "description": "V35结算、教学、箭头和场景动画CSS",
+      "htmlLineStart": 871,
+      "htmlLineEnd": 936
+    },
+    {
+      "id": "V36_HELP",
+      "description": "V36帮助布局和正文函数",
+      "htmlLineStart": 2617,
+      "htmlLineEnd": 2642
+    },
+    {
+      "id": "V35_LOGIC",
+      "description": "居中教学、引导、结算计数、外围场景与动态层",
+      "htmlLineStart": 3222,
+      "htmlLineEnd": 3380
+    }
+  ],
+  "functions": [
+    {
+      "name": "unlock",
+      "htmlLine": 1056
+    },
+    {
+      "name": "ready",
+      "htmlLine": 1077
+    },
+    {
+      "name": "source",
+      "htmlLine": 1078
+    },
+    {
+      "name": "output",
+      "htmlLine": 1079
+    },
+    {
+      "name": "inChannel",
+      "htmlLine": 1080
+    },
+    {
+      "name": "stopChannel",
+      "htmlLine": 1081
+    },
+    {
+      "name": "dispatch",
+      "htmlLine": 1089
+    },
+    {
+      "name": "cleanup",
+      "htmlLine": 1094
+    },
+    {
+      "name": "tone",
+      "htmlLine": 1095
+    },
+    {
+      "name": "noise",
+      "htmlLine": 1102
+    },
+    {
+      "name": "bell",
+      "htmlLine": 1109
+    },
+    {
+      "name": "play",
+      "htmlLine": 1153
+    },
+    {
+      "name": "startWater",
+      "htmlLine": 1167
+    },
+    {
+      "name": "stopWater",
+      "htmlLine": 1185
+    },
+    {
+      "name": "halt",
+      "htmlLine": 1189
+    },
+    {
+      "name": "applySetting",
+      "htmlLine": 1192
+    },
+    {
+      "name": "syllable",
+      "htmlLine": 1213
+    },
+    {
+      "name": "phrase",
+      "htmlLine": 1227
+    },
+    {
+      "name": "villagers",
+      "htmlLine": 1233
+    },
+    {
+      "name": "bird",
+      "htmlLine": 1247
+    },
+    {
+      "name": "chicken",
+      "htmlLine": 1250
+    },
+    {
+      "name": "insect",
+      "htmlLine": 1253
+    },
+    {
+      "name": "wind",
+      "htmlLine": 1256
+    },
+    {
+      "name": "ambienceScene",
+      "htmlLine": 1263
+    },
+    {
+      "name": "syncAmbience",
+      "htmlLine": 1268
+    },
+    {
+      "name": "sprout",
+      "htmlLine": 1290
+    },
+    {
+      "name": "musicTarget",
+      "htmlLine": 1295
+    },
+    {
+      "name": "releaseMusic",
+      "htmlLine": 1299
+    },
+    {
+      "name": "stopMusic",
+      "htmlLine": 1300
+    },
+    {
+      "name": "loadMusic",
+      "htmlLine": 1315
+    },
+    {
+      "name": "syncMusic",
+      "htmlLine": 1325
+    },
+    {
+      "name": "uiSound",
+      "htmlLine": 1353
+    },
+    {
+      "name": "key",
+      "htmlLine": 1367
+    },
+    {
+      "name": "pos",
+      "htmlLine": 1367
+    },
+    {
+      "name": "blockedTerrain",
+      "htmlLine": 1370
+    },
+    {
+      "name": "countsAsLand",
+      "htmlLine": 1371
+    },
+    {
+      "name": "landCount",
+      "htmlLine": 1372
+    },
+    {
+      "name": "levelTerrain",
+      "htmlLine": 1373
+    },
+    {
+      "name": "terrainSummary",
+      "htmlLine": 1374
+    },
+    {
+      "name": "terrainLegend",
+      "htmlLine": 1375
+    },
+    {
+      "name": "sourceEntries",
+      "htmlLine": 1376
+    },
+    {
+      "name": "sourceBit",
+      "htmlLine": 1377
+    },
+    {
+      "name": "difficultyLabel",
+      "htmlLine": 1378
+    },
+    {
+      "name": "actualFarmLabel",
+      "htmlLine": 1379
+    },
+    {
+      "name": "layoutGeometry",
+      "htmlLine": 1380
+    },
+    {
+      "name": "inside",
+      "htmlLine": 1387
+    },
+    {
+      "name": "role",
+      "htmlLine": 1388
+    },
+    {
+      "name": "say",
+      "htmlLine": 1389
+    },
+    {
+      "name": "rng",
+      "htmlLine": 1399
+    },
+    {
+      "name": "getLayout",
+      "htmlLine": 1400
+    },
+    {
+      "name": "solution",
+      "htmlLine": 1406
+    },
+    {
+      "name": "valid",
+      "htmlLine": 1408
+    },
+    {
+      "name": "visit",
+      "htmlLine": 1409
+    },
+    {
+      "name": "add",
+      "htmlLine": 1413
+    },
+    {
+      "name": "loadEconomy",
+      "htmlLine": 1426
+    },
+    {
+      "name": "saveEconomy",
+      "htmlLine": 1435
+    },
+    {
+      "name": "bagCount",
+      "htmlLine": 1436
+    },
+    {
+      "name": "freeSlot",
+      "htmlLine": 1437
+    },
+    {
+      "name": "isUnlocked",
+      "htmlLine": 1438
+    },
+    {
+      "name": "pendingGifts",
+      "htmlLine": 1439
+    },
+    {
+      "name": "claimGifts",
+      "htmlLine": 1440
+    },
+    {
+      "name": "prepareWrenchLesson",
+      "htmlLine": 1447
+    },
+    {
+      "name": "wrenchLessonActive",
+      "htmlLine": 1456
+    },
+    {
+      "name": "wrenchLessonTarget",
+      "htmlLine": 1457
+    },
+    {
+      "name": "wrenchLessonPrompt",
+      "htmlLine": 1458
+    },
+    {
+      "name": "rejectWrenchLesson",
+      "htmlLine": 1467
+    },
+    {
+      "name": "prepareRoleLesson",
+      "htmlLine": 1470
+    },
+    {
+      "name": "roleLessonActive",
+      "htmlLine": 1491
+    },
+    {
+      "name": "roleLessonPlacing",
+      "htmlLine": 1492
+    },
+    {
+      "name": "roleLessonSkillAllowed",
+      "htmlLine": 1493
+    },
+    {
+      "name": "roleLessonTarget",
+      "htmlLine": 1497
+    },
+    {
+      "name": "roleLessonPrompt",
+      "htmlLine": 1503
+    },
+    {
+      "name": "rejectRoleLesson",
+      "htmlLine": 1517
+    },
+    {
+      "name": "startLevel",
+      "htmlLine": 1518
+    },
+    {
+      "name": "restoreProgress",
+      "htmlLine": 1533
+    },
+    {
+      "name": "imgFit",
+      "htmlLine": 1542
+    },
+    {
+      "name": "fill",
+      "htmlLine": 1543
+    },
+    {
+      "name": "pixelPlant",
+      "htmlLine": 1544
+    },
+    {
+      "name": "rock",
+      "htmlLine": 1545
+    },
+    {
+      "name": "poly",
+      "htmlLine": 1545
+    },
+    {
+      "name": "buildBase",
+      "htmlLine": 1546
+    },
+    {
+      "name": "spatialPalette",
+      "htmlLine": 1597
+    },
+    {
+      "name": "pixelWater",
+      "htmlLine": 1598
+    },
+    {
+      "name": "pixelLine",
+      "htmlLine": 1603
+    },
+    {
+      "name": "sourceGeometry",
+      "htmlLine": 1607
+    },
+    {
+      "name": "mapLabelSpecs",
+      "htmlLine": 1617
+    },
+    {
+      "name": "add",
+      "htmlLine": 1619
+    },
+    {
+      "name": "pool",
+      "htmlLine": 1620
+    },
+    {
+      "name": "renderMapLabels",
+      "htmlLine": 1640
+    },
+    {
+      "name": "paintOutsidePool",
+      "htmlLine": 1644
+    },
+    {
+      "name": "drawFieldContours",
+      "htmlLine": 1653
+    },
+    {
+      "name": "actual",
+      "htmlLine": 1655
+    },
+    {
+      "name": "groveTree",
+      "htmlLine": 1667
+    },
+    {
+      "name": "fenceRail",
+      "htmlLine": 1675
+    },
+    {
+      "name": "gardenPatch",
+      "htmlLine": 1679
+    },
+    {
+      "name": "cliffFace",
+      "htmlLine": 1683
+    },
+    {
+      "name": "sceneDecor",
+      "htmlLine": 1690
+    },
+    {
+      "name": "buildSpatialBase",
+      "htmlLine": 1743
+    },
+    {
+      "name": "drawPipe",
+      "htmlLine": 1801
+    },
+    {
+      "name": "piece",
+      "htmlLine": 1803
+    },
+    {
+      "name": "reducedFX",
+      "htmlLine": 1811
+    },
+    {
+      "name": "stopHandMotion",
+      "htmlLine": 1812
+    },
+    {
+      "name": "clearFeedback",
+      "htmlLine": 1816
+    },
+    {
+      "name": "resetStreak",
+      "htmlLine": 1820
+    },
+    {
+      "name": "matchedPorts",
+      "htmlLine": 1821
+    },
+    {
+      "name": "placementFeedback",
+      "htmlLine": 1833
+    },
+    {
+      "name": "scheduleFeedbackFrame",
+      "htmlLine": 1844
+    },
+    {
+      "name": "frame",
+      "htmlLine": 1846
+    },
+    {
+      "name": "sparkle",
+      "htmlLine": 1856
+    },
+    {
+      "name": "drawPlacementFeedback",
+      "htmlLine": 1861
+    },
+    {
+      "name": "animateQueue",
+      "htmlLine": 1885
+    },
+    {
+      "name": "trackToolAnimation",
+      "htmlLine": 1907
+    },
+    {
+      "name": "stopToolMotion",
+      "htmlLine": 1912
+    },
+    {
+      "name": "cellElement",
+      "htmlLine": 1916
+    },
+    {
+      "name": "effectBox",
+      "htmlLine": 1917
+    },
+    {
+      "name": "flyToolGraphic",
+      "htmlLine": 1921
+    },
+    {
+      "name": "haloTool",
+      "htmlLine": 1939
+    },
+    {
+      "name": "floatToolTime",
+      "htmlLine": 1947
+    },
+    {
+      "name": "scatterOldMaterials",
+      "htmlLine": 1954
+    },
+    {
+      "name": "toolFeedback",
+      "htmlLine": 1965
+    },
+    {
+      "name": "cellCenter",
+      "htmlLine": 1982
+    },
+    {
+      "name": "pixelDot",
+      "htmlLine": 1983
+    },
+    {
+      "name": "pixelRing",
+      "htmlLine": 1984
+    },
+    {
+      "name": "blastEffect",
+      "htmlLine": 1989
+    },
+    {
+      "name": "activeRotation",
+      "htmlLine": 2017
+    },
+    {
+      "name": "drawRotatingPipe",
+      "htmlLine": 2021
+    },
+    {
+      "name": "drawToolEffects",
+      "htmlLine": 2025
+    },
+    {
+      "name": "wetAge",
+      "htmlLine": 2071
+    },
+    {
+      "name": "mixHex",
+      "htmlLine": 2075
+    },
+    {
+      "name": "drawCrop",
+      "htmlLine": 2080
+    },
+    {
+      "name": "drawWaterPipe",
+      "htmlLine": 2088
+    },
+    {
+      "name": "harvestTier",
+      "htmlLine": 2106
+    },
+    {
+      "name": "drawFlowEffects",
+      "htmlLine": 2109
+    },
+    {
+      "name": "draw",
+      "htmlLine": 2128
+    },
+    {
+      "name": "buildGrid",
+      "htmlLine": 2176
+    },
+    {
+      "name": "thumb",
+      "htmlLine": 2181
+    },
+    {
+      "name": "displayTime",
+      "htmlLine": 2182
+    },
+    {
+      "name": "modeButton",
+      "htmlLine": 2183
+    },
+    {
+      "name": "update",
+      "htmlLine": 2184
+    },
+    {
+      "name": "touchStart",
+      "htmlLine": 2222
+    },
+    {
+      "name": "canPlace",
+      "htmlLine": 2223
+    },
+    {
+      "name": "rotateMask",
+      "htmlLine": 2224
+    },
+    {
+      "name": "selfPipe",
+      "htmlLine": 2225
+    },
+    {
+      "name": "eligibleMode",
+      "htmlLine": 2226
+    },
+    {
+      "name": "clearMode",
+      "htmlLine": 2235
+    },
+    {
+      "name": "finishTutorial",
+      "htmlLine": 2236
+    },
+    {
+      "name": "settleAction",
+      "htmlLine": 2237
+    },
+    {
+      "name": "operate",
+      "htmlLine": 2238
+    },
+    {
+      "name": "canUseItem",
+      "htmlLine": 2274
+    },
+    {
+      "name": "consumeItem",
+      "htmlLine": 2275
+    },
+    {
+      "name": "consumeMode",
+      "htmlLine": 2282
+    },
+    {
+      "name": "doMode",
+      "htmlLine": 2287
+    },
+    {
+      "name": "selectMode",
+      "htmlLine": 2317
+    },
+    {
+      "name": "skill",
+      "htmlLine": 2326
+    },
+    {
+      "name": "suggestPlacement",
+      "htmlLine": 2333
+    },
+    {
+      "name": "item",
+      "htmlLine": 2346
+    },
+    {
+      "name": "canUndo",
+      "htmlLine": 2367
+    },
+    {
+      "name": "animateUndo",
+      "htmlLine": 2368
+    },
+    {
+      "name": "undo",
+      "htmlLine": 2381
+    },
+    {
+      "name": "discard",
+      "htmlLine": 2387
+    },
+    {
+      "name": "simulate",
+      "htmlLine": 2388
+    },
+    {
+      "name": "seed",
+      "htmlLine": 2390
+    },
+    {
+      "name": "zoneCoverage",
+      "htmlLine": 2399
+    },
+    {
+      "name": "hasRealBranch",
+      "htmlLine": 2400
+    },
+    {
+      "name": "challengeMet",
+      "htmlLine": 2401
+    },
+    {
+      "name": "beginFlow",
+      "htmlLine": 2402
+    },
+    {
+      "name": "anim",
+      "htmlLine": 2432
+    },
+    {
+      "name": "finishFlow",
+      "htmlLine": 2446
+    },
+    {
+      "name": "mountModal",
+      "htmlLine": 2459
+    },
+    {
+      "name": "openModal",
+      "htmlLine": 2463
+    },
+    {
+      "name": "closeModal",
+      "htmlLine": 2464
+    },
+    {
+      "name": "commitSettlement",
+      "htmlLine": 2465
+    },
+    {
+      "name": "bagMarkup",
+      "htmlLine": 2480
+    },
+    {
+      "name": "coinText",
+      "htmlLine": 2486
+    },
+    {
+      "name": "dismissModal",
+      "htmlLine": 2487
+    },
+    {
+      "name": "openShop",
+      "htmlLine": 2508
+    },
+    {
+      "name": "buyItem",
+      "htmlLine": 2513
+    },
+    {
+      "name": "expandBag",
+      "htmlLine": 2520
+    },
+    {
+      "name": "grantTestCoins",
+      "htmlLine": 2527
+    },
+    {
+      "name": "renderShop",
+      "htmlLine": 2531
+    },
+    {
+      "name": "beginPreparation",
+      "htmlLine": 2551
+    },
+    {
+      "name": "choosePrepRole",
+      "htmlLine": 2555
+    },
+    {
+      "name": "renderPreparation",
+      "htmlLine": 2559
+    },
+    {
+      "name": "retryLevel",
+      "htmlLine": 2577
+    },
+    {
+      "name": "requestRestart",
+      "htmlLine": 2580
+    },
+    {
+      "name": "cancelRestart",
+      "htmlLine": 2589
+    },
+    {
+      "name": "renderPreviewBoard",
+      "htmlLine": 2594
+    },
+    {
+      "name": "closePreview",
+      "htmlLine": 2605
+    },
+    {
+      "name": "showLevelPreview",
+      "htmlLine": 2606
+    },
+    {
+      "name": "levelsModal",
+      "htmlLine": 2612
+    },
+    {
+      "name": "help",
+      "htmlLine": 2617
+    },
+    {
+      "name": "selectVillageFeedback",
+      "htmlLine": 2683
+    },
+    {
+      "name": "villageFeedbackMarkup",
+      "htmlLine": 2694
+    },
+    {
+      "name": "resultBoardPicture",
+      "htmlLine": 2700
+    },
+    {
+      "name": "settlementSummary",
+      "htmlLine": 2700
+    },
+    {
+      "name": "resultHarvestMarkup",
+      "htmlLine": 2706
+    },
+    {
+      "name": "showResult",
+      "htmlLine": 2711
+    },
+    {
+      "name": "chinaDay",
+      "htmlLine": 2723
+    },
+    {
+      "name": "freshDaily",
+      "htmlLine": 2724
+    },
+    {
+      "name": "ensureDaily",
+      "htmlLine": 2725
+    },
+    {
+      "name": "adsAvailable",
+      "htmlLine": 2726
+    },
+    {
+      "name": "reviveEligible",
+      "htmlLine": 2727
+    },
+    {
+      "name": "reviveSeconds",
+      "htmlLine": 2728
+    },
+    {
+      "name": "supplyEligible",
+      "htmlLine": 2729
+    },
+    {
+      "name": "rewardSpace",
+      "htmlLine": 2730
+    },
+    {
+      "name": "grantItems",
+      "htmlLine": 2731
+    },
+    {
+      "name": "adQuotaText",
+      "htmlLine": 2732
+    },
+    {
+      "name": "openMockAd",
+      "htmlLine": 2733
+    },
+    {
+      "name": "finishMockAd",
+      "htmlLine": 2739
+    },
+    {
+      "name": "repairFrontier",
+      "htmlLine": 2750
+    },
+    {
+      "name": "compareRepair",
+      "htmlLine": 2760
+    },
+    {
+      "name": "findRepairHints",
+      "htmlLine": 2769
+    },
+    {
+      "name": "beginEmergencyRepair",
+      "htmlLine": 2781
+    },
+    {
+      "name": "refreshRepairView",
+      "htmlLine": 2787
+    },
+    {
+      "name": "selectRepairCell",
+      "htmlLine": 2792
+    },
+    {
+      "name": "chooseRepairMask",
+      "htmlLine": 2799
+    },
+    {
+      "name": "confirmRepair",
+      "htmlLine": 2803
+    },
+    {
+      "name": "finishEmergencyRepair",
+      "htmlLine": 2811
+    },
+    {
+      "name": "renderRepairDock",
+      "htmlLine": 2816
+    },
+    {
+      "name": "showReviveOffer",
+      "htmlLine": 2840
+    },
+    {
+      "name": "finalizeFailure",
+      "htmlLine": 2850
+    },
+    {
+      "name": "replacementNeed",
+      "htmlLine": 2856
+    },
+    {
+      "name": "validReplacementSlots",
+      "htmlLine": 2857
+    },
+    {
+      "name": "createRewardPlan",
+      "htmlLine": 2860
+    },
+    {
+      "name": "rewardPlanValid",
+      "htmlLine": 2864
+    },
+    {
+      "name": "grantPlannedReward",
+      "htmlLine": 2867
+    },
+    {
+      "name": "rewardPlanNotice",
+      "htmlLine": 2873
+    },
+    {
+      "name": "replacementMarkup",
+      "htmlLine": 2877
+    },
+    {
+      "name": "bindReplacement",
+      "htmlLine": 2884
+    },
+    {
+      "name": "showSupply",
+      "htmlLine": 2891
+    },
+    {
+      "name": "freeKey",
+      "htmlLine": 2905
+    },
+    {
+      "name": "freeEligible",
+      "htmlLine": 2906
+    },
+    {
+      "name": "dailyAdMarkup",
+      "htmlLine": 2907
+    },
+    {
+      "name": "giftMarkup",
+      "htmlLine": 2911
+    },
+    {
+      "name": "bindDailyAds",
+      "htmlLine": 2915
+    },
+    {
+      "name": "rewardReplaceEligible",
+      "htmlLine": 2926
+    },
+    {
+      "name": "beginRewardReplace",
+      "htmlLine": 2927
+    },
+    {
+      "name": "cancelRewardReplace",
+      "htmlLine": 2931
+    },
+    {
+      "name": "renderRewardReplace",
+      "htmlLine": 2934
+    },
+    {
+      "name": "confirmRewardReplace",
+      "htmlLine": 2942
+    },
+    {
+      "name": "canInterstitial",
+      "htmlLine": 2957
+    },
+    {
+      "name": "enterLevel",
+      "htmlLine": 2960
+    },
+    {
+      "name": "nextFromResult",
+      "htmlLine": 2961
+    },
+    {
+      "name": "adPlaceholder",
+      "htmlLine": 2967
+    },
+    {
+      "name": "tutorialDone",
+      "htmlLine": 2969
+    },
+    {
+      "name": "lobbyAllowed",
+      "htmlLine": 2970
+    },
+    {
+      "name": "nextHomeIndex",
+      "htmlLine": 2971
+    },
+    {
+      "name": "homeStars",
+      "htmlLine": 2974
+    },
+    {
+      "name": "setHomeScreen",
+      "htmlLine": 2975
+    },
+    {
+      "name": "showHome",
+      "htmlLine": 2979
+    },
+    {
+      "name": "paintVillage",
+      "htmlLine": 2995
+    },
+    {
+      "name": "landmark",
+      "htmlLine": 2998
+    },
+    {
+      "name": "streamX",
+      "htmlLine": 3016
+    },
+    {
+      "name": "pathLine",
+      "htmlLine": 3021
+    },
+    {
+      "name": "windowAt",
+      "htmlLine": 3038
+    },
+    {
+      "name": "crate",
+      "htmlLine": 3039
+    },
+    {
+      "name": "fence",
+      "htmlLine": 3040
+    },
+    {
+      "name": "renderVillage",
+      "htmlLine": 3082
+    },
+    {
+      "name": "clearVillageHighlight",
+      "htmlLine": 3088
+    },
+    {
+      "name": "refreshVillageHighlight",
+      "htmlLine": 3094
+    },
+    {
+      "name": "bindVillageHotspots",
+      "htmlLine": 3112
+    },
+    {
+      "name": "beginFirstVisit",
+      "htmlLine": 3142
+    },
+    {
+      "name": "backHome",
+      "htmlLine": 3148
+    },
+    {
+      "name": "showHomeBag",
+      "htmlLine": 3149
+    },
+    {
+      "name": "showHomeSupply",
+      "htmlLine": 3155
+    },
+    {
+      "name": "audioSettingRow",
+      "htmlLine": 3160
+    },
+    {
+      "name": "showSettings",
+      "htmlLine": 3161
+    },
+    {
+      "name": "recordBest",
+      "htmlLine": 3174
+    },
+    {
+      "name": "showRank",
+      "htmlLine": 3182
+    },
+    {
+      "name": "backRank",
+      "htmlLine": 3196
+    },
+    {
+      "name": "initItems",
+      "htmlLine": 3198
+    },
+    {
+      "name": "updateBagSlots",
+      "htmlLine": 3202
+    },
+    {
+      "name": "tickClock",
+      "htmlLine": 3382
+    },
+    {
+      "name": "v35Cell",
+      "htmlLine": 3227,
+      "kind": "function"
+    },
+    {
+      "name": "v35HideGuide",
+      "htmlLine": 3228,
+      "kind": "function"
+    },
+    {
+      "name": "v35CurrentPrompt",
+      "htmlLine": 3229,
+      "kind": "function"
+    },
+    {
+      "name": "v35PresentLesson",
+      "htmlLine": 3254,
+      "kind": "function"
+    },
+    {
+      "name": "v35AcceptLesson",
+      "htmlLine": 3261,
+      "kind": "function"
+    },
+    {
+      "name": "v35GuideTarget",
+      "htmlLine": 3267,
+      "kind": "function"
+    },
+    {
+      "name": "v35PositionGuide",
+      "htmlLine": 3298,
+      "kind": "function"
+    },
+    {
+      "name": "v35RefreshGuide",
+      "htmlLine": 3305,
+      "kind": "function"
+    },
+    {
+      "name": "v35AnimateResult",
+      "htmlLine": 3313,
+      "kind": "function"
+    },
+    {
+      "name": "tick",
+      "htmlLine": 3317,
+      "kind": "function"
+    },
+    {
+      "name": "v35SceneDecoration",
+      "htmlLine": 3323,
+      "kind": "function"
+    },
+    {
+      "name": "f",
+      "htmlLine": 3333,
+      "kind": "function"
+    },
+    {
+      "name": "v35AmbientLoop",
+      "htmlLine": 3366,
+      "kind": "function"
+    }
+  ],
+  "audioCallSites": [
+    {
+      "htmlLine": 1357,
+      "method": "play",
+      "snippet": "SFX.play('click')"
+    },
+    {
+      "htmlLine": 1362,
+      "method": "halt",
+      "snippet": "SFX.halt()"
+    },
+    {
+      "htmlLine": 1362,
+      "method": "syncAmbience",
+      "snippet": "SFX.syncAmbience()})"
+    },
+    {
+      "htmlLine": 1363,
+      "method": "syncAmbience",
+      "snippet": "SFX.syncAmbience(),1100)"
+    },
+    {
+      "htmlLine": 1443,
+      "method": "play",
+      "snippet": "SFX.play('gift')}return got"
+    },
+    {
+      "htmlLine": 1467,
+      "method": "play",
+      "snippet": "SFX.play('invalid')"
+    },
+    {
+      "htmlLine": 1517,
+      "method": "play",
+      "snippet": "SFX.play('invalid')"
+    },
+    {
+      "htmlLine": 1519,
+      "method": "stopWater",
+      "snippet": "SFX.stopWater()"
+    },
+    {
+      "htmlLine": 1519,
+      "method": "stopChannel",
+      "snippet": "SFX.stopChannel('villager')"
+    },
+    {
+      "htmlLine": 1519,
+      "method": "stopChannel",
+      "snippet": "SFX.stopChannel('ambience')"
+    },
+    {
+      "htmlLine": 1519,
+      "method": "play",
+      "snippet": "SFX.play('start')"
+    },
+    {
+      "htmlLine": 1531,
+      "method": "syncAmbience",
+      "snippet": "SFX.syncAmbience()"
+    },
+    {
+      "htmlLine": 1837,
+      "method": "play",
+      "snippet": "SFX.play('connect',{count:hits.length,streak:S.streak,milestone})"
+    },
+    {
+      "htmlLine": 1838,
+      "method": "play",
+      "snippet": "SFX.play('place')"
+    },
+    {
+      "htmlLine": 1967,
+      "method": "play",
+      "snippet": "SFX.play(ITEM_CUE[id]||'select',detail)"
+    },
+    {
+      "htmlLine": 2251,
+      "method": "play",
+      "snippet": "SFX.play('invalid')"
+    },
+    {
+      "htmlLine": 2252,
+      "method": "play",
+      "snippet": "SFX.play('invalid')"
+    },
+    {
+      "htmlLine": 2255,
+      "method": "play",
+      "snippet": "SFX.play('invalid')"
+    },
+    {
+      "htmlLine": 2257,
+      "method": "play",
+      "snippet": "SFX.play('invalid')"
+    },
+    {
+      "htmlLine": 2291,
+      "method": "play",
+      "snippet": "SFX.play('invalid')"
+    },
+    {
+      "htmlLine": 2294,
+      "method": "play",
+      "snippet": "SFX.play('select')"
+    },
+    {
+      "htmlLine": 2300,
+      "method": "play",
+      "snippet": "SFX.play('select')"
+    },
+    {
+      "htmlLine": 2321,
+      "method": "play",
+      "snippet": "SFX.play('click')"
+    },
+    {
+      "htmlLine": 2322,
+      "method": "play",
+      "snippet": "SFX.play('select')"
+    },
+    {
+      "htmlLine": 2362,
+      "method": "play",
+      "snippet": "SFX.play('invalid')"
+    },
+    {
+      "htmlLine": 2384,
+      "method": "play",
+      "snippet": "SFX.play('undo')"
+    },
+    {
+      "htmlLine": 2387,
+      "method": "play",
+      "snippet": "SFX.play('discard')"
+    },
+    {
+      "htmlLine": 2403,
+      "method": "play",
+      "snippet": "SFX.play('click')"
+    },
+    {
+      "htmlLine": 2406,
+      "method": "stopChannel",
+      "snippet": "SFX.stopChannel('villager')"
+    },
+    {
+      "htmlLine": 2406,
+      "method": "stopChannel",
+      "snippet": "SFX.stopChannel('ambience')"
+    },
+    {
+      "htmlLine": 2428,
+      "method": "syncAmbience",
+      "snippet": "SFX.syncAmbience()"
+    },
+    {
+      "htmlLine": 2428,
+      "method": "play",
+      "snippet": "SFX.play('flowStart')"
+    },
+    {
+      "htmlLine": 2430,
+      "method": "startWater",
+      "snippet": "SFX.startWater(harvestAt/1000)"
+    },
+    {
+      "htmlLine": 2437,
+      "method": "stopWater",
+      "snippet": "SFX.stopWater()"
+    },
+    {
+      "htmlLine": 2438,
+      "method": "play",
+      "snippet": "SFX.play('harvest',harvestTier()===2)"
+    },
+    {
+      "htmlLine": 2438,
+      "method": "sprout",
+      "snippet": "SFX.sprout(harvestTier()===2)"
+    },
+    {
+      "htmlLine": 2451,
+      "method": "stopWater",
+      "snippet": "SFX.stopWater()"
+    },
+    {
+      "htmlLine": 2451,
+      "method": "play",
+      "snippet": "SFX.play(a.passed?'win':'fail',a.stars)"
+    },
+    {
+      "htmlLine": 2456,
+      "method": "villagers",
+      "snippet": "SFX.villagers(a.rate,a.stars)"
+    },
+    {
+      "htmlLine": 2456,
+      "method": "sprout",
+      "snippet": "SFX.sprout(a.cnt===a.total)"
+    },
+    {
+      "htmlLine": 2456,
+      "method": "play",
+      "snippet": "SFX.play('fullHarvest')}}"
+    },
+    {
+      "htmlLine": 2463,
+      "method": "stopChannel",
+      "snippet": "SFX.stopChannel('villager')"
+    },
+    {
+      "htmlLine": 2463,
+      "method": "stopChannel",
+      "snippet": "SFX.stopChannel('ambience')}mountModal(type)"
+    },
+    {
+      "htmlLine": 2463,
+      "method": "syncAmbience",
+      "snippet": "SFX.syncAmbience()"
+    },
+    {
+      "htmlLine": 2464,
+      "method": "syncAmbience",
+      "snippet": "SFX.syncAmbience()"
+    },
+    {
+      "htmlLine": 2518,
+      "method": "play",
+      "snippet": "SFX.play('coin')"
+    },
+    {
+      "htmlLine": 2524,
+      "method": "play",
+      "snippet": "SFX.play('coin')"
+    },
+    {
+      "htmlLine": 2529,
+      "method": "play",
+      "snippet": "SFX.play('coin')"
+    },
+    {
+      "htmlLine": 2741,
+      "method": "play",
+      "snippet": "SFX.play('invalid')"
+    },
+    {
+      "htmlLine": 2785,
+      "method": "play",
+      "snippet": "SFX.play('revive')"
+    },
+    {
+      "htmlLine": 2795,
+      "method": "play",
+      "snippet": "SFX.play('invalid')"
+    },
+    {
+      "htmlLine": 2796,
+      "method": "play",
+      "snippet": "SFX.play('select')"
+    },
+    {
+      "htmlLine": 2801,
+      "method": "play",
+      "snippet": "SFX.play('select')"
+    },
+    {
+      "htmlLine": 2814,
+      "method": "play",
+      "snippet": "SFX.play('select')"
+    },
+    {
+      "htmlLine": 2871,
+      "method": "play",
+      "snippet": "SFX.play('gift')"
+    },
+    {
+      "htmlLine": 2981,
+      "method": "stopChannel",
+      "snippet": "SFX.stopChannel('villager')"
+    },
+    {
+      "htmlLine": 2981,
+      "method": "syncAmbience",
+      "snippet": "SFX.syncAmbience()"
+    },
+    {
+      "htmlLine": 3110,
+      "method": "play",
+      "snippet": "SFX.play('villageHover')"
+    },
+    {
+      "htmlLine": 3164,
+      "method": "applySetting",
+      "snippet": "SFX.applySetting()"
+    },
+    {
+      "htmlLine": 3164,
+      "method": "play",
+      "snippet": "SFX.play('select')"
+    },
+    {
+      "htmlLine": 3165,
+      "method": "applySetting",
+      "snippet": "SFX.applySetting()"
+    },
+    {
+      "htmlLine": 3165,
+      "method": "play",
+      "snippet": "SFX.play('select')"
+    },
+    {
+      "htmlLine": 3166,
+      "method": "applySetting",
+      "snippet": "SFX.applySetting()"
+    },
+    {
+      "htmlLine": 3166,
+      "method": "play",
+      "snippet": "SFX.play('select')}"
+    },
+    {
+      "htmlLine": 3167,
+      "method": "applySetting",
+      "snippet": "SFX.applySetting()"
+    },
+    {
+      "htmlLine": 3168,
+      "method": "applySetting",
+      "snippet": "SFX.applySetting()"
+    },
+    {
+      "htmlLine": 3168,
+      "method": "sprout",
+      "snippet": "SFX.sprout(false)}"
+    },
+    {
+      "htmlLine": 3387,
+      "method": "play",
+      "snippet": "SFX.play('clock')"
+    }
+  ]
+}

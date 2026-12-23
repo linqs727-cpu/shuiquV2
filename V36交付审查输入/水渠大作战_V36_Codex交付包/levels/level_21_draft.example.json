@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "generatorVersion": "design-example-1",
+  "levelRevision": 1,
+  "status": "draft",
+  "seed": 210034,
+  "id": 21,
+  "name": "折岸菜畦",
+  "n": 6,
+  "rows": 6,
+  "cols": 6,
+  "shape": [
+    "fff...",
+    "ffff..",
+    ".ffff.",
+    ".fffff",
+    "...fff",
+    "...fff"
+  ],
+  "source": {
+    "side": "W",
+    "row": 0,
+    "col": 0
+  },
+  "sourceRow": 0,
+  "blocks": [
+    [
+      3,
+      5,
+      "dry"
+    ]
+  ],
+  "pre": 1,
+  "initialPipes": [
+    {
+      "row": 0,
+      "col": 0,
+      "mask": 10,
+      "source": "pre"
+    }
+  ],
+  "challenge": "浇透全部干裂田",
+  "challengeType": "dryAll",
+  "theme": "错落长田 · 轻松规划",
+  "biome": "garden",
+  "tip": "顺着错落的田畦铺渠，照顾右侧的干裂地。",
+  "walkOrder": "ESWN",
+  "difficulty": 2,
+  "timeLimitSeconds": 99,
+  "discardLimit": 2,
+  "passRate": 0.6,
+  "threeStarRate": 0.9,
+  "threeStarTimeRatio": 0.7,
+  "materialQueue": [
+    10,
+    12,
+    3,
+    12,
+    3,
+    12,
+    3,
+    12,
+    5,
+    9,
+    10,
+    3,
+    7,
+    9,
+    12,
+    10,
+    3,
+    7,
+    9,
+    12,
+    10,
+    10,
+    6,
+    12,
+    9,
+    5,
+    12,
+    13,
+    6
+  ],
+  "allowedRoles": [
+    "shi",
+    "ten",
+    "real",
+    "market"
+  ],
+  "recommendedRoles": []
+}

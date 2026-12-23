@@ -1,0 +1,30 @@
+# Machine-specific project settings and credentials
+**/project.private.config.json
+**/.env
+**/.env.*
+**/*.local.json
+**/*.local.js
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+
+# Installed dependencies and temporary files
+node_modules/
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+Thumbs.db
+
+# Generated/test release packages and acceptance captures
+*.zip
+*.bundle
+/换机备份/
+/阶段一验收/
+/阶段二验收/*
+!/阶段二验收/资源清单.json
+/阶段二界面对照/
+/关卡声音验收/
+/滚动与复活验收/*
+!/滚动与复活验收/微信预览说明.md

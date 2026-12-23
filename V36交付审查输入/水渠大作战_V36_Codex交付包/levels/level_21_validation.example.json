@@ -1,0 +1,14 @@
+{
+  "levelId": 21,
+  "scope": "sample only; assumed time; not human playtest",
+  "total": 22,
+  "wet": 22,
+  "rate": 1,
+  "placements": 21,
+  "remainingQueue": 8,
+  "challenge": true,
+  "estimatedElapsedSeconds": 45,
+  "stars": 3,
+  "points": 709,
+  "firstClearGold": 4
+}

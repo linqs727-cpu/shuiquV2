@@ -1,0 +1,122 @@
+const {rect,inset,centerX,craft,octagon}=require('./paint');
+const {LEVELS,sourceEntries,levelTerrain,landCount}=require('../shared/rules');
+const {ROLES,unlockedItem,itemArt,getItem}=require('../shared/catalog');
+const {replacementNeed}=require('../shared/progress');
+const {reviveSeconds,todayKey}=require('../scenes/campaign');
+
+const TITLES={preview:'青禾村 · 地形预览',revive:'灌溉未完成',supply:'续建补给','free-supply':'每日免费补给',reward:'补给入包',ad:'正在加载广告'};
+const LEVEL_NAME=l=>'第 '+String(l.id).padStart(2,'0')+' 关  '+l.name;
+
+function drawCampaign(p,art,state,view,ui,{panel,heading,button,scroll}){
+  const type=state.overlay,title=TITLES[type];
+  if(!title)return;
+  const {ctx,fill,shape,text,image,gradient,paragraph,plate}=p;
+  const profile=state.profile,r=state.round,notice=state.notice;
+  const h={preview:660,revive:474,
+    supply:420,'free-supply':390,reward:430,ad:190}[type];
+  const b=panel(h), y=heading(b,title,{close:type==='ad'?null:'close'});
+  const x=b.x+16,w=b.w-32,bottom=b.y+b.h-16;
+  const available=kind=>view.adAvailable(kind);
+  const counter=view.dailyStatus();
+  const row=(y,h=39)=>rect(x,y,w,h);
+  const split=(y,i,n,h=39,gap=7)=>rect(x+i*((w-gap*(n-1))/n+gap),y,(w-gap*(n-1))/n,h);
+  const footer=(label,action,disabled=false)=>button(row(bottom-41,41),action,label,'green',null,disabled);
+  const copy=(str,y,options={})=>paragraph(str,rect(x,y,w,0),options.size||13,options.color||'#6c5134',options.line||19,options.weight||650,options.align||'left');
+  const tile=(box,selected=false)=>{shape(box,craft,selected?'#7b9154':'#b69359');shape(inset(box,1),craft,gradient(box,selected?['#e2ebbc','#bdce93']:['#faebc5','#e6c890']));};
+  const scrolling=(start,natural,draw,end=bottom-48)=>{
+    const box=rect(x,start,w,Math.max(0,end-start));
+    const top=scroll(box,natural);
+    ui.hitClip=box;draw(top);ui.hitClip=null;ctx.restore();
+  };
+  function bagRow(y,chosen){
+    const n=6;
+    for(let i=0;i<n;i++){
+      const box=split(y,i,n,50,5),item=getItem(profile.bag[i]),locked=i>=profile.capacity;
+      plate(box,'',{kind:chosen.includes(i)?'green':'wood',disabled:locked});
+      if(item){
+        image(itemArt(item),rect(centerX(box)-14,box.y+2,28,29));
+        text(item.name,centerX(box),box.y+40,9,'#62462a',{align:'center',weight:850});
+        ui.hit('reward-slot',box,i);
+      }else text(locked?'锁':'空',centerX(box),box.y+24,12,'#886b47',{align:'center'});
+    }
+  }
+  function itemCard(box,item,action,detail,desc,disabled){
+    tile(box);
+    const stock=rect(box.x+7,box.y+9,34,35);
+    image(itemArt(item),stock);
+    text(item.name,box.x+47,box.y+18,13,'#5c4228',{weight:900});
+    paragraph(desc,rect(box.x+47,box.y+29,box.w-51,0),10,'#74583b',13,650);
+    button(rect(box.x+7,box.y+box.h-33,box.w-14,27),action,detail,'green',null,disabled,item.id);
+  }
+
+  if(type==='preview'){
+    const i=state.previewIndex||0,l=LEVELS[i],view=art.preview(i),preview=view.canvas;
+    const size=Math.min(270,w-14),mapH=size*preview.height/preview.width;
+    scrolling(y+3,249+mapH,top=>{
+      copy('查看已解锁地形与预置水渠。',top,{size:12});
+      for(const [j,level] of LEVELS.entries()){
+        button(split(top+25+Math.floor(j/5)*31,j%5,5,26,6),
+          'preview-level',String(level.id).padStart(2,'0'),i===j?'green':'wood',null,j>profile.unlocked,j);
+      }
+      const yName=top+164;
+      text(LEVEL_NAME(l),x,yName,16,'#664726',{weight:900});
+      text(l.rows+'×'+l.cols+' · 目标田格 '+landCount(l,levelTerrain(l))+' 格 · '+sourceEntries(l).length+' 处水池入口',x,yName+19,11,'#795b3b');
+      const at=centerX(b)-size/2,mapTop=yName+34,f=size/preview.width;
+      ctx.imageSmoothingEnabled=false;
+      fill(rect(at-1,mapTop-1,size+2,mapH+2),'#705333');ctx.drawImage(preview,at,mapTop,size,mapH);
+      for(const label of view.labels){
+        const tw=p.width(label.text,10,900)+6;
+        fill(rect(at+label.x*f-tw/2,mapTop+label.y*f-7,tw,14),'#efd499');
+        text(label.text,at+label.x*f,mapTop+label.y*f,10,'#51391f',{align:'center',weight:900});
+      }
+      copy(l.tip,mapTop+mapH+7,{size:11,line:16});
+      copy('三星挑战 · '+l.challenge,mapTop+mapH+39,{size:11,weight:850});
+    });
+    button(split(bottom-41,0,2),'close','返回','wood');
+    button(split(bottom-41,1,2),'preview-level','下一张地图','green',null,i>=profile.unlocked,i+1);return;
+  }
+  if(type==='revive'){
+    const can=available('rewarded')&&view.reviveEligible();
+    scrolling(y+3,214,top=>{
+      image(ROLES[r.role].id,rect(x+4,top+2,46,58));
+      text(Math.round(r.result.rate*100)+'% 已灌溉',x+59,top+20,23,'#507046',{weight:900});
+      text('目标 60% · 还有机会修复水渠',x+59,top+45,11,'#8c704c',{weight:750});
+      fill(row(top+66,9),'#a88651');fill(rect(x+1,top+67,(w-2)*r.result.rate,7),'#7c9b57');
+      const benefit=row(top+83,83);tile(benefit,true);
+      text('应急救援',x+9,top+96,14,'#587041',{weight:900});
+      paragraph('免费替换水渠 ×2 · 补充时间 +'+reviveSeconds(r)+' 秒\n保留现有布局、手牌和道具。复活后最高两星。',
+        rect(x+9,top+111,w-18,0),12,'#5b4a31',18,750);
+      copy('本局已复活 '+r.revives+' / 2 次 · 今日 '+(counter.revive||0)+' / 4 次',top+173,{size:11});
+      if(!can||notice)copy(notice||'激励视频广告位尚未配置。',top+192,{size:11});
+    },bottom-90);
+    button(row(bottom-82,37),'revive-ad','看广告 · 应急救援','green',null,!can);
+    button(row(bottom-39,37),'revive-skip','不复活，查看结算','wood');return;
+  }
+  if(type==='free-supply'||type==='supply'){
+    const free=type==='free-supply',can=available('rewarded'),ids=free?['time','cross']:['cross','bomb'];
+    copy(free?'每天可分别领取沙漏或十字水渠各一次。':'续建失败后，可选择一种补给，每次获得两个。',y+8);
+    if(!can||notice)copy(notice||'激励视频广告位尚未配置。',y+45,{size:12});
+    scrolling(y+78,132,top=>{
+      for(const [i,id] of ids.entries()){
+        const item=getItem(id),open=!free||unlockedItem(profile,id),used=free&&counter[todayKey(id)]>=1;
+        itemCard(split(top,i,2,120),item,free?'free-reward':'supply-choice',!open?'尚未解锁':used?'今日已领':'领取 ×'+(free?1:2),
+          item.desc,!can||!open||used||(counter.exposures||0)>=12);
+      }
+    });
+    footer('返回','close');return;
+  }
+  if(type==='reward'){
+    const op=state.reward;if(!op)return;
+    const need=replacementNeed(profile,op.n),gift=op.kind==='gift',can=gift||available('rewarded');
+    copy(getItem(op.id).name+' ×'+op.n,y+8,{size:17,weight:900,color:'#57713f'});
+    scrolling(y+42,165,top=>{
+      copy(need?'背包空位不足，请选择 '+need+' 个旧道具替换。':'背包有足够空位，可以直接领取。',top);
+      bagRow(top+47,op.slots);
+      if(notice)copy(notice,top+118,{size:12});
+    });
+    footer(gift?'确认领取':'看完视频领取','reward-confirm',!can||op.slots.length!==need);return;
+  }
+  copy('正在连接微信广告，完成后会自动返回。',y+13,{align:'center'});
+}
+
+module.exports={drawCampaign};

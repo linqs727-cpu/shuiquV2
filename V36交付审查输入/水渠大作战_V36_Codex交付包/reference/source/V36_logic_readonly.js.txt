@@ -1,0 +1,2390 @@
+
+const ASSET_DATA={"role_shi": "../../assets/characters/role_shi.png", "role_ten": "../../assets/characters/role_ten.png", "role_real": "../../assets/characters/role_real.png", "role_market": "../../assets/characters/role_market.png", "tree": "../../assets/terrain/tree.png", "house": "../../assets/terrain/house.png", "spring": "../../assets/terrain/spring.png", "pool": "../../assets/terrain/pool.png", "dry": "../../assets/terrain/dry.png", "high": "../../assets/terrain/high.png", "bomb": "../../assets/items/bomb.png", "time": "../../assets/items/time.png", "hammer": "../../assets/items/hammer.png", "cart": "../../assets/items/cart.png", "wrench": "../../assets/items/wrench.png", "cross": "../../assets/items/cross.png", "stash": "../../assets/items/stash.png"};
+ASSET_DATA.compass='../../assets/items/compass.png';
+const $=s=>document.getElementById(s);
+const img={}; const imagesReady=Promise.all(Object.entries(ASSET_DATA).map(([k,v])=>new Promise(res=>{const i=new Image();img[k]=i;i.onload=res;i.onerror=res;i.src=v})));
+const ROLES=[
+{id:'shi',name:'阿石',job:'爆破手',skill:'爆破',icon:'bomb',desc:'清除石块或任意一段水渠（包含预置件），每局 1 次。',enter:'这石头碍事，看我的！',use:'砰——清喽！',success:'水来喽，这田活啦！',fail:'哎呀，还有些田没浇到呢……'},
+{id:'ten',name:'阿十',job:'水管匠',skill:'十字',icon:'cross',desc:'赠送 1 个技能十字件，可随时放置，不计道具扣分。',enter:'管接头我最在行！',use:'四岔口，给您接上嘞！',success:'四通八达，水到渠成！',fail:'差一个口，水拐不过弯……'},
+{id:'real',name:'阿实',job:'搬运工',skill:'改道',icon:'cart',desc:'移动 1 个自铺组件到可铺设空格，不能搬预置件。',enter:'管子搁哪儿，您说个地儿。',use:'挪过去嘞，稳当！',success:'这水走得顺！',fail:'这块儿不该堵呀……'},
+{id:'market',name:'阿市',job:'仓管员',skill:'囤积',icon:'stash',desc:'新增 1 个暂存位，本局可存入并取回 1 次。',enter:'先收起来，留着后头准能用上！',use:'这根我先替你收着。',success:'瞧，囤的这根用上啦！',fail:'啧，剩的这根白囤了。'}];
+const ITEMS=[
+{id:'time',name:'沙漏',desc:'本关增加 15 秒',price:12,cost:0},
+{id:'bomb',name:'炸药',desc:'清除石块或水渠（不扣分）',price:18,cost:0},
+{id:'cross',name:'十字水渠',desc:'当前材料位插入十字（−50 分）',price:24,cost:50},
+{id:'hammer',name:'回收锤',desc:'回收任意自铺件到当前位',price:30,cost:0,once:true},
+{id:'rotate',name:'扳手',desc:'自铺件顺时针旋转 90°',price:42,cost:0,once:true,icon:'wrench'},
+{id:'compass',name:'指南针',desc:'高亮当前材料可接通的位置',price:36,cost:0,once:true},
+{id:'cart',name:'推车',desc:'随机替换当前及后续 3 件',price:60,cost:0,once:true}
+];
+// The three-map demo compresses the commercial unlock schedule.
+const ITEM_UNLOCK={rotate:5,time:6,bomb:7,cross:9,hammer:11,compass:13,cart:15};
+const ECON_KEY='canal-battle-progressive-v21'; const EXPAND_PRICES={4:40,5:60};
+const getItem=id=>ITEMS.find(x=>x.id===id);
+const itemArt=it=>ASSET_DATA[it.icon||it.id];
+ const LEVELS=[{"id":1,"name":"初到田埂","n":6,"rows":2,"cols":6,"shape":["......","......","ffffff","ffffff","......","......"],"source":{"side":"W","row":2,"col":0},"sourceRow":2,"blocks":[],"pre":0,"challenge":"不用弃件","challengeType":"noDiscard","theme":"2×6 长田 · 基础操作","biome":"garden","tip":"阿石：点击高亮田格铺渠，再点击最后一件可撤回。只使用直管和弯管。","walkOrder":"ESWN","difficulty":1},{"id":2,"name":"村口菜园","n":6,"rows":3,"cols":6,"shape":["......","ffffff","ffffff","ffffff","......","......"],"source":{"side":"W","row":2,"col":0},"sourceRow":2,"blocks":[],"pre":1,"challenge":"形成有效分流","challengeType":"branch","theme":"3×6 菜园 · 学习分流","biome":"garden","tip":"三通能岔出新路线，十字管能向四个方向供水。管件仍然不可自由旋转。","walkOrder":"NESW","difficulty":1,"breadth":true},{"id":3,"name":"石头挡道","n":6,"rows":3,"cols":6,"shape":["......","ffffff","ffrfff","ffffff","......","......"],"source":{"side":"W","row":2,"col":0},"sourceRow":2,"blocks":[[2,2,"rock"]],"pre":1,"challenge":"清除并灌溉全部石块格","challengeType":"allRocks","theme":"3×6 田地 · 可爆破石块","biome":"courtyard","tip":"阿石：石块也算待灌溉田格！点我的爆破技能，再点石头，清出新的田格。","walkOrder":"NESW","difficulty":1},{"id":4,"name":"屋后新田","n":6,"rows":4,"cols":6,"shape":["......","fff...","fff...","ffffff","ffffff","......"],"source":{"side":"W","row":1,"col":0},"sourceRow":1,"blocks":[],"pre":1,"challenge":"不用弃件","challengeType":"noDiscard","theme":"L形 · 转向练习","biome":"courtyard","tip":"从屋后绕过转角，引水去另一边的农田。","walkOrder":"SENW","difficulty":2},{"id":5,"name":"修渠小帮手","n":6,"rows":4,"cols":6,"shape":["......","ffffff","ffffff","ff..ff","ff..ff","......"],"source":{"side":"W","row":1,"col":0},"sourceRow":1,"blocks":[],"pre":1,"challenge":"不用弃件","challengeType":"noDiscard","theme":"U形 · 扳手教学","biome":"garden","tip":"首通教学：先铺横渠，再将错向竖渠放入指定田格；用赠送的扳手顺时针转成横渠，确认后继续。通关后杂货铺开张。","walkOrder":"ESWN","difficulty":2},{"id":6,"name":"久旱逢甘霖","n":6,"rows":5,"cols":6,"shape":["ffff..","ffffff",".ffddd",".ffddd","..fddd","......"],"source":{"side":"W","row":1,"col":0},"sourceRow":1,"blocks":[[2,3,"dry"],[2,4,"dry"],[2,5,"dry"],[3,3,"dry"],[3,4,"dry"],[3,5,"dry"],[4,3,"dry"],[4,4,"dry"],[4,5,"dry"]],"pre":1,"challenge":"浇透全部干裂田","challengeType":"dryAll","theme":"不规则旱地 · 远端干裂田","biome":"drought","tip":"把水引向远端旱地，干裂田通水后恢复绿意。","walkOrder":"ESWN","difficulty":3},{"id":7,"name":"林间良田","n":6,"rows":6,"cols":6,"shape":["ffffff","fftfff","fftfff","fffhff","ffffff","ffffff"],"source":{"side":"E","row":2,"col":5},"sourceRow":2,"blocks":[[1,2,"tree"],[2,2,"tree"],[3,3,"house"]],"pre":1,"challenge":"不用弃件","challengeType":"noDiscard","theme":"树木房屋 · 保护性障碍","biome":"forest","tip":"树木、房屋不可爆破，也不计入灌溉面积，需要绕过它们。","walkOrder":"WNSE","difficulty":3},{"id":8,"name":"三岔农田","n":6,"rows":6,"cols":6,"shape":["..ff..","..ff..","ffffff","ffffff","..ff..","..ff.."],"source":{"side":"N","row":0,"col":2},"sourceRow":0,"blocks":[],"pre":1,"challenge":"形成有效分流","challengeType":"branch","theme":"分叉农田 · 阿十登场","biome":"forest","tip":"阿十：点击十字技能，再点空田格，可以额外铺一个技能十字渠。","walkOrder":"SENW","difficulty":3},{"id":9,"name":"山间小径","n":6,"rows":6,"cols":6,"shape":["ff..ff","ff..ff","ffffff","ff..ff","ff..ff","ff..ff"],"source":{"side":"W","row":2,"col":0},"sourceRow":2,"blocks":[],"pre":1,"challenge":"两片农田各灌溉≥80%","challengeType":"zones","theme":"双田单通道 · 关键路口","biome":"gorge","tip":"两片田地仅靠中间一行相通，不能提前封死通道。","walkOrder":"ESWN","difficulty":4,"zones":[{"name":"西田","rect":[0,0,5,1]},{"name":"东田","rect":[0,4,5,5]}]},{"id":10,"name":"石墙之间","n":6,"rows":6,"cols":6,"shape":["ffffff","rfr###","ffffff","####f#","ffffff","ffffff"],"source":{"side":"W","row":0,"col":0},"sourceRow":0,"blocks":[[1,0,"rock"],[1,2,"rock"],[1,3,"high"],[1,4,"high"],[1,5,"high"],[3,0,"high"],[3,1,"high"],[3,2,"high"],[3,3,"high"],[3,5,"high"]],"pre":1,"challenge":"不用弃件","challengeType":"noDiscard","theme":"双屏障 · 阿实登场","biome":"terrace","tip":"阿实：点改道技能，选一个自铺水渠，再点空田格，即可搬到新位置。","walkOrder":"ESWN","difficulty":4},{"id":11,"name":"曲径通田","n":6,"rows":6,"cols":6,"shape":["ffffff","f###ff","fffffr","ff###f","ffffff","fff..."],"source":{"side":"W","row":0,"col":0},"sourceRow":0,"blocks":[[1,1,"high"],[1,2,"high"],[1,3,"high"],[2,5,"rock"],[3,2,"high"],[3,3,"high"],[3,4,"high"]],"pre":1,"challenge":"不用弃件","challengeType":"noDiscard","theme":"错位通道 · 规划转向","biome":"terrace","tip":"穿过错位缺口，留意后续三件材料。","walkOrder":"ESWN","difficulty":5},{"id":12,"name":"回字农田","n":6,"rows":6,"cols":6,"shape":["ffffff","ffffff","ff..ff","ff..ff","ffffff","ffffff"],"source":{"side":"W","row":2,"col":0},"sourceRow":2,"blocks":[],"pre":1,"challenge":"不用弃件","challengeType":"noDiscard","theme":"环形农田 · 阿市登场","biome":"lake","tip":"阿市：点击囤积暂存当前材料，再点技能取回。","walkOrder":"ESWN","difficulty":4},{"id":13,"name":"水边菜园","n":7,"rows":6,"cols":7,"shape":["fffffff","fffffff","ff...ff","ff...ff","fffffff","fffffff","......."],"source":{"side":"E","row":1,"col":6},"sourceRow":1,"blocks":[],"pre":1,"challenge":"不用弃件","challengeType":"noDiscard","theme":"环湖田地 · 两条路线","biome":"lake","tip":"湖心不能铺渠，沿湖选择路线。指南针可推荐当前材料的连接位置。","walkOrder":"WNSE","difficulty":5},{"id":14,"name":"双泉沃野","n":7,"rows":6,"cols":7,"shape":["fffffff","fffffff",".......",".......","fsfffff","fffffff","......."],"source":{"side":"W","row":0,"col":0},"sourceRow":0,"blocks":[[4,1,"spring"]],"pre":1,"challenge":"上下田各灌溉≥80%","challengeType":"zones","theme":"上下分区 · 独立泉眼","biome":"creek","tip":"上田靠主水池，下田靠泉眼，两套水路不用连接。","walkOrder":"ESWN","difficulty":5,"zones":[{"name":"上田","rect":[0,0,1,6]},{"name":"下田","rect":[4,0,5,6]}],"horizontalRiver":true},{"id":15,"name":"湖畔丰收","n":7,"rows":7,"cols":7,"shape":["fffffff","fffffff","ff...ff","ff...ff","ff...ff","fffffff","fffffff"],"source":{"side":"W","row":1,"col":0},"sourceRow":1,"blocks":[],"pre":1,"challenge":"连通奖励蓄水池","challengeType":"bonus","theme":"环湖 · 奖励池","biome":"lake","tip":"接通田外奖励池可额外得80分；不接也能通关。推车可重抽四件材料。","walkOrder":"ESWN","difficulty":5,"bonusRow":5},{"id":16,"name":"河谷三亩地","n":7,"rows":7,"cols":7,"shape":["fff.fff","fff.fff","fffffff","...f...","..fff..","..fff..","..fff.."],"source":{"side":"W","row":1,"col":0},"sourceRow":1,"blocks":[],"pre":1,"challenge":"形成有效分流","challengeType":"branch","theme":"三片田 · 多级分流","biome":"gorge","tip":"保留中间通向下方的路线。","walkOrder":"ESWN","difficulty":5},{"id":17,"name":"山石梯田","n":7,"rows":7,"cols":7,"shape":["ff#ffff","ff#ffrf","fffffff","ff#f#ff","ff#f#ff","fffffff","fffffff"],"source":{"side":"W","row":0,"col":0},"sourceRow":0,"blocks":[[0,2,"high"],[1,2,"high"],[1,5,"rock"],[3,2,"high"],[3,4,"high"],[4,2,"high"],[4,4,"high"]],"pre":1,"challenge":"不用十字道具","challengeType":"noCross","theme":"错位石墙 · 多路径绕行","biome":"terrace","tip":"土坎需绕行，石块可爆破并灌溉。","walkOrder":"ESWN","difficulty":5},{"id":18,"name":"林泉小筑","n":7,"rows":7,"cols":7,"shape":["fff.fff","ftf.fsf","fff.fff",".......","..fffff","..fhfff","..fffff"],"source":{"side":"W","row":1,"col":0},"sourceRow":1,"blocks":[[1,1,"tree"],[1,5,"spring"],[5,3,"house"]],"pre":1,"challenge":"不用弃件","challengeType":"noDiscard","theme":"林泉 · 多源并行","biome":"forest","tip":"多处水源独立供水，以较宽裕的时间完成灌溉。","walkOrder":"ESWN","difficulty":4,"sources":[{"side":"W","row":1,"col":0},{"side":"S","row":6,"col":3}]},{"id":19,"name":"九曲水乡","n":8,"rows":7,"cols":8,"shape":["ffffffff","f###ffff","ffffffff","fff###ff","ffffffff","ff###fff","ffffffff","........"],"source":{"side":"W","row":0,"col":0},"sourceRow":0,"blocks":[[1,1,"high"],[1,2,"high"],[1,3,"high"],[3,3,"high"],[3,4,"high"],[3,5,"high"],[5,2,"high"],[5,3,"high"],[5,4,"high"]],"pre":1,"challenge":"不用弃件","challengeType":"noDiscard","theme":"曲折田地 · 错位缺口","biome":"terrace","tip":"从多个缺口穿行，利用后续手牌预览。","walkOrder":"ESWN","difficulty":5},{"id":20,"name":"青禾丰年","n":8,"rows":8,"cols":8,"shape":["fffftfff","ff#ffrff","ffffffsf","fff#ffff","ffffffff","ffff#fff","fsff#fdf","fffffddd"],"source":{"side":"W","row":4,"col":0},"sourceRow":4,"blocks":[[0,4,"tree"],[1,2,"high"],[1,5,"rock"],[2,6,"spring"],[3,3,"high"],[5,4,"high"],[6,1,"spring"],[6,4,"high"],[6,6,"dry"],[7,5,"dry"],[7,6,"dry"],[7,7,"dry"]],"pre":1,"challenge":"连通奖励蓄水池","challengeType":"bonus","theme":"综合田地 · 多水源","biome":"harvest","tip":"综合利用泉眼、石块、土坎与旱地，争取接通奖励池。","walkOrder":"ESWN","difficulty":5,"bonusRow":5}];
+const MAP_REVISION=3;
+const DIRS=[{name:'N',dr:-1,dc:0,bit:1,opp:4},{name:'E',dr:0,dc:1,bit:2,opp:8},{name:'S',dr:1,dc:0,bit:4,opp:1},{name:'W',dr:0,dc:-1,bit:8,opp:2}];
+const MASKS=[10,5,15,14,11,7,13,9,12,3,6];
+ const BASIC_MASKS=[10,5,9,12,3,6];
+ const levelMasks=l=>l.id===1?BASIC_MASKS:MASKS;
+ const SHOP_AFTER=5,RANK_AFTER=12;
+ const shopOpen=()=>P.rewards.includes(SHOP_AFTER),rankOpen=()=>P.rewards.includes(RANK_AFTER);
+ const skillOpen=l=>l.id>=3,bagOpen=l=>l.id>=5;
+ const itemPlayable=(l,id)=>!!id&&(ITEM_UNLOCK[id]<=l.id||(l.id>=6&&['bomb','cross'].includes(id)));
+ const roleLevel=[1,8,10,12],fixedRole=l=>l.id<=7?0:l.id===8?1:l.id===10?2:l.id===12?3:null;
+ const allowedRoles=l=>ROLES.map((r,i)=>i).filter(i=>roleLevel[i]<=l.id);
+ const validRole=(l,i)=>fixedRole(l)??(allowedRoles(l).includes(i)?i:0);
+const NAMES={10:'横渠',5:'竖渠',15:'十字渠',14:'T 型渠（缺北）',11:'T 型渠（缺南）',7:'T 型渠（缺西）',13:'T 型渠（缺东）',9:'左上弯渠',12:'左下弯渠',3:'右上弯渠',6:'右下弯渠'};
+let S={};let baseCanvas=document.createElement('canvas');baseCanvas.width=260;baseCanvas.height=264;let ctx=$('map').getContext('2d');ctx.imageSmoothingEnabled=false;
+let P=loadEconomy();for(let i=0;i<LEVELS.length-1;i++){if(P.rewards.includes(LEVELS[i].id)&&P.unlocked>=i)P.unlocked=Math.max(P.unlocked,i+1)}let overlayType='',flowToken=0,animationID=0,prep=null,shopCtx=null,unlockedLevel=P.unlocked;
+ // Offline original effects and music. The original 16-bar instrumental is embedded; no network calls.
+// AudioContext is created/resumed only following a user gesture. No autoplay.
+const BGM_DATA='BASE64_PCM_OR_AUDIO_4dc019a325a5c44e';
+const NPC_PORTRAITS={"farmer":"../../assets/npc/farmer.png","aunt":"../../assets/npc/aunt.png","grandma":"../../assets/npc/grandma.png","boy":"../../assets/npc/boy.png"};
+const CELEBRATION_PCM={"1":"BASE64_PCM_OR_AUDIO_36a5d41167186aab","2":"BASE64_PCM_OR_AUDIO_4b3234a7d77a2ac8","3":"BASE64_PCM_OR_AUDIO_507fb40348e4a21b"};
+const SFX=(()=>{
+ let audio=null,master=null,noiseBuffer=null,water=null,muted=false,resuming=null,generation=0;
+ const active=new Set(),recent=new Map(),channels=new Map(),epochs={effects:0,villager:0,ambience:0,music:0};
+ const buses={};let route='effects',ambientMode='',ambientNext=0,ambientWind=null,villageNext=0,crowdUntil=0;
+ let musicBuffer=null,musicLoading=null,musicFailed=false,music=null,musicOffset=0;const musicTails=new Set();
+ const channelOn=ch=>ch==='effects'?P.effectsEnabled!==false:ch==='villager'?P.villagersEnabled!==false:ch==='music'?P.musicEnabled!==false:P.ambienceEnabled!==false;
+ const available=()=>typeof P!=='undefined'&&P.soundEnabled!==false&&!document.hidden;
+ const PLAY_VOLUME=.45;
+ function unlock(){
+  if(!available())return;
+  try{
+   if(!audio){
+    const AC=typeof window!=='undefined'&&(window.AudioContext||window.webkitAudioContext);
+    if(!AC)return;
+    audio=new AC();master=audio.createGain();master.gain.value=PLAY_VOLUME;
+    const limiter=audio.createDynamicsCompressor();
+    limiter.threshold.value=-16;limiter.knee.value=12;limiter.ratio.value=4;limiter.attack.value=.004;limiter.release.value=.15;
+    master.connect(limiter);limiter.connect(audio.destination);
+    for(const ch of ['effects','villager','ambience','music']){const bus=audio.createGain();bus.gain.value=channelOn(ch)?1:0;bus.connect(master);buses[ch]=bus}
+    noiseBuffer=audio.createBuffer(1,Math.ceil(audio.sampleRate*2),audio.sampleRate);
+    const data=noiseBuffer.getChannelData(0);let seed=9137;
+    for(let i=0;i<data.length;i++){seed=(seed*1664525+1013904223)>>>0;data[i]=(seed/4294967296)*2-1}
+   }
+   if((audio.state==='suspended'||audio.state==='interrupted')&&!resuming){
+    resuming=audio.resume().catch(()=>{}).finally(()=>{resuming=null;syncAmbience()});
+   }
+   else if(audio.state==='running')syncAmbience();
+  }catch(e){/* Audio never blocks gameplay. */}
+ }
+ function ready(){return !!audio&&!!master&&!muted&&available()&&audio.state==='running'}
+ function source(node){active.add(node);channels.set(node,route);node.onended=()=>{active.delete(node);channels.delete(node);try{node.disconnect()}catch(e){}};return node}
+ function output(){return buses[route]||master}
+ function inChannel(ch,fn){const old=route;route=ch;try{return fn()}finally{route=old}}
+ function stopChannel(ch){
+  epochs[ch]++;
+  if(ch==='villager')crowdUntil=0;
+  if(ch==='music')stopMusic(true);
+  if(ch==='ambience'){ambientWind=null;ambientMode='';ambientNext=0;villageNext=0}
+  if(ch==='effects'){water=null;recent.clear()}
+  for(const node of [...active])if(channels.get(node)===ch){try{node.stop()}catch(e){}active.delete(node);channels.delete(node)}
+ }
+ function dispatch(ch,fn){
+  if(!available()||!channelOn(ch))return;
+  if(ready()){try{inChannel(ch,fn)}catch(e){};return}
+  if(resuming){const stamp=performance.now(),epoch=generation,local=epochs[ch];resuming.then(()=>{if(epoch===generation&&local===epochs[ch]&&performance.now()-stamp<400&&ready()&&channelOn(ch)){try{inChannel(ch,fn)}catch(e){}}})}
+ }
+ function cleanup(node,...links){const ended=node.onended;node.onended=()=>{ended?.();for(const link of links){try{link.disconnect()}catch(e){}}}}
+ function tone(t,from,to,dur,amp=.1,type='triangle',attack=.006){
+  const o=source(audio.createOscillator()),g=audio.createGain();o.type=type;
+  o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,to),t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(amp,t+attack);
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(output());cleanup(o,g);o.start(t);o.stop(t+dur+.015);
+ }
+ function noise(t,dur,amp,fc=1000,type='bandpass',q=.8,fade=.006){
+  const n=source(audio.createBufferSource()),f=audio.createBiquadFilter(),g=audio.createGain();
+  n.buffer=noiseBuffer;f.type=type;f.frequency.value=fc;f.Q.value=q;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(amp,t+fade);
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  n.connect(f);f.connect(g);g.connect(output());cleanup(n,f,g);n.start(t,Math.random()*.8);n.stop(t+dur+.015);
+ }
+ function bell(t,hz,d=.23,a=.13){
+  tone(t,hz,hz*.994,d,a,'sine');
+  tone(t,hz*2.01,hz*2,d*.65,a*.28,'sine');
+ }
+ // Each cue is short, tactile and deliberately different from the others.
+ const cues={
+  click(t){noise(t,.035,.075,1450,'bandpass',1.2);tone(t,520,310,.055,.065)},
+  villageHover(t){noise(t,.028,.026,980,'bandpass',1.1);bell(t+.008,587.33,.10,.047);tone(t+.035,783.99,783.99,.085,.026,'sine')},
+  select(t){tone(t,440,540,.075,.067);tone(t+.035,660,660,.075,.04,'sine')},
+  place(t){noise(t,.075,.13,680,'lowpass',.7);tone(t,198,108,.09,.18);tone(t+.035,470,360,.055,.067,'triangle')},
+  connect(t,detail={}){
+   // A compact rising pentatonic pattern; no time-pressure bonus or score.
+   noise(t,.05,.1,1000,'bandpass',.9);tone(t,228,122,.065,.12);
+   const notes=[523.25,587.33,659.25,783.99,880],hz=notes[Math.min(4,Math.max(0,(detail.streak||1)-1))];
+   bell(t+.025,hz,.16,.12);
+   if(detail.count>1)bell(t+.075,hz*1.25,.17,.085);
+   if(detail.milestone)bell(t+.12,hz*1.5,.25,.10);
+  },
+  harvest(t,full){[523.25,659.25,783.99,1046.5].forEach((hz,i)=>bell(t+i*.075,hz,.27,.095));if(full)bell(t+.29,1318.51,.32,.08)},
+   fullHarvest(t){bell(t+.78,1046.5,.22,.075);bell(t+.91,1318.51,.30,.085)},
+  undo(t){tone(t,300,490,.09,.1);tone(t+.045,620,820,.095,.09);noise(t,.045,.035,1600)},
+  discard(t){noise(t,.15,.11,1300,'bandpass',.8);tone(t+.065,280,115,.10,.11);},
+  invalid(t){tone(t,183,140,.10,.09,'triangle');noise(t,.035,.055,530,'lowpass')},
+  start(t){bell(t,392,.15,.10);bell(t+.09,523.25,.2,.13);bell(t+.18,659.25,.22,.11)},
+  flowStart(t){noise(t,.15,.09,800,'bandpass',.65);tone(t,180,120,.13,.11);bell(t+.06,587.33,.17,.08)},
+  // Warm, brief marimba-like success and a gentler, lower-pitched failure cue.
+  win(t,stars=1){[523.25,659.25,783.99].forEach((hz,i)=>bell(t+i*.095,hz,.29,.14));bell(t+.32,1046.5,.36,.12);if(stars>=2)bell(t+.43,1318.51,.32,.08);if(stars===3){bell(t+.52,1567.98,.35,.085);tone(t+.50,523.25,523.25,.35,.05,'triangle')}},
+  fail(t){bell(t,392,.19,.105);bell(t+.15,329.63,.22,.09);bell(t+.31,261.63,.36,.085)},
+  coin(t){bell(t,1046.5,.13,.13);bell(t+.085,1567.98,.23,.12);bell(t+.15,2093,.22,.065)},
+  gift(t){[587.33,739.99,880,1174.66].forEach((hz,i)=>bell(t+i*.075,hz,.24,.095))},
+  clock(t){tone(t,660,640,.07,.075,'sine');noise(t,.04,.04,1300,'bandpass')},
+  time(t){for(let i=0;i<3;i++){noise(t+i*.055,.045,.045,1700,'bandpass',1.2);tone(t+i*.055,680,530,.042,.035,'sine')}bell(t+.12,523.25,.17,.075);bell(t+.19,783.99,.21,.10);bell(t+.28,1046.5,.22,.09)},
+  bomb(t,detail={}){noise(t,.34,.26,470,'lowpass',.8,.003);tone(t,128,43,.25,.19,'triangle');noise(t+.018,.13,.105,1750,'bandpass',.75);for(let i=0;i<5;i++){const n=t+.085+i*.043;noise(n,.035+i*.005,.055-i*.006,detail.terrain==='rock'?1450+i*120:950+i*100,'bandpass',1.5);tone(n,180+i*55,95+i*23,.064,.038,'triangle')}},
+  turn(t){noise(t,.045,.078,2100,'bandpass',2);bell(t+.013,440,.085,.085);noise(t+.082,.05,.06,2900,'bandpass',1.4);tone(t+.09,480,655,.10,.07,'triangle');bell(t+.16,880,.15,.055)},
+  hammer(t){tone(t,390,185,.075,.14,'triangle');noise(t,.065,.11,1700,'bandpass',1.25);bell(t+.035,698.46,.15,.09);tone(t+.09,510,880,.16,.073,'sine');bell(t+.22,1046.5,.15,.055)},
+  shuffle(t){for(let i=0;i<4;i++){noise(t+i*.05,.09,.086,550+i*160,'bandpass',.85);tone(t+i*.05,210+i*65,150+i*40,.065,.055,'triangle')}bell(t+.23,659.25,.14,.085);bell(t+.3,880,.18,.08)},
+  hint(t){tone(t,450,900,.09,.057,'sine');bell(t+.09,880,.23,.083);bell(t+.22,1174.66,.23,.095)},
+  cross(t){cues.place(t);bell(t+.065,523.25,.16,.085);bell(t+.12,659.25,.18,.085);bell(t+.2,987.77,.21,.08)},
+  move(t){noise(t,.1,.055,1100,'bandpass',.65);tone(t+.015,270,550,.13,.074,'sine');tone(t+.18,220,118,.08,.10);bell(t+.23,660,.16,.085)},
+  stashIn(t){noise(t,.13,.085,850,'bandpass',.7);tone(t+.07,440,240,.11,.07);tone(t+.17,205,145,.065,.09)},
+  stashOut(t){noise(t,.08,.07,1300,'bandpass',.8);tone(t+.06,290,550,.13,.07);bell(t+.16,880,.18,.08)},
+  repair(t){noise(t,.05,.05,1550,'bandpass');tone(t,340,570,.075,.07);bell(t+.12,783.99,.2,.075)},
+  revive(t){[329.63,440,523.25,659.25,880].forEach((hz,i)=>bell(t+i*.085,hz,.24,.11));},
+ };
+ function play(name,detail){
+  if(!cues[name]||!available()||!channelOn('effects'))return;
+  if(!ready()){
+   // A browser may finish resuming sound just after the first click handler.
+   if(resuming){const stamp=performance.now(),epoch=generation,local=epochs.effects;resuming.then(()=>{if(epoch===generation&&local===epochs.effects&&performance.now()-stamp<350&&ready())play(name,detail)})}
+   return;
+  }
+  try{
+   const now=audio.currentTime,interval=name==='villageHover'?.13:name==='invalid'?.16:name==='click'?.055:name==='place'?.045:.06;
+   if(now-(recent.get(name)??-100)<interval)return;
+   recent.set(name,now);inChannel('effects',()=>cues[name](now+.008,detail));
+  }catch(e){/* Ignore unavailable/busy audio hardware. */}
+ }
+ // A sustained, quietly bubbling flow accompanies (and ends with) the actual water animation.
+ function startWater(seconds){
+  stopWater();if(!ready()||!channelOn('effects'))return;
+  try{
+   const t=audio.currentTime+.008,end=t+Math.max(.3,Math.min(4.5,seconds));
+   const n=source(audio.createBufferSource()),f=audio.createBiquadFilter(),g=audio.createGain();
+   const lfo=source(audio.createOscillator()),lfoDepth=audio.createGain();
+   n.buffer=noiseBuffer;n.loop=true;f.type='bandpass';f.Q.value=.65;f.frequency.value=1075;
+   lfo.type='sine';lfo.frequency.value=2.8;lfoDepth.gain.value=265;lfo.connect(lfoDepth);lfoDepth.connect(f.frequency);
+   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.105,t+.12);
+   g.gain.setValueAtTime(.105,Math.max(t+.13,end-.17));g.gain.linearRampToValueAtTime(.0001,end);
+   n.connect(f);f.connect(g);g.connect(buses.effects);cleanup(n,f,g);cleanup(lfo,lfoDepth);n.start(t);lfo.start(t);n.stop(end+.025);lfo.stop(end+.025);
+   water={n,lfo,g};
+   for(let i=0;i<Math.ceil(seconds/.25);i++){
+    const when=t+.09+i*.24;if(when+.13>end)break;
+    tone(when,340+(i%4)*120,620+(i%4)*95,.12,.035,'sine');
+   }
+  }catch(e){}
+ }
+ function stopWater(){
+  if(!water||!audio)return;const w=water;water=null;
+  try{const t=audio.currentTime;w.g.gain.cancelScheduledValues(t);w.g.gain.setTargetAtTime(.0001,t,.018);w.n.stop(t+.065);w.lfo.stop(t+.065)}catch(e){}
+ }
+ function halt(){
+  generation++;stopWater();for(const ch of Object.keys(epochs))stopChannel(ch);active.clear();channels.clear();recent.clear();
+ }
+ function applySetting(){
+  muted=P.soundEnabled===false;
+  if(muted){halt();if(master)master.gain.value=0}
+  else{unlock();if(master)master.gain.value=PLAY_VOLUME}
+   for(const ch of Object.keys(epochs)){if(!channelOn(ch))stopChannel(ch);if(buses[ch])buses[ch].gain.value=channelOn(ch)?1:0}
+   if(!muted)syncAmbience();
+ }
+
+ // Village lobby ambience only; these sounds are NOT used on settlement.
+ // These timbres are never used for a playable role, story dialogue or skill.
+ const profiles=[
+  {base:112,pace:1.16,form:.82,vowels:[0,2,0],wave:'sawtooth'},
+  {base:236,pace:.81,form:1.10,vowels:[1,2,1],wave:'triangle'},
+  {base:151,pace:1.10,form:.94,vowels:[2,0,2],wave:'triangle'},
+  {base:195,pace:.9,form:1.04,vowels:[1,0,1],wave:'sawtooth'}
+ ];
+ const vowels=[[710,1160,2550],[310,2180,3000],[430,900,2380]];
+ const gestures={
+  hello:[[1,1.18,.12],[1.27,.93,.17]],
+  explain:[[1,.96,.115],[1.12,1.24,.105],[1.03,.83,.15]],
+ };
+ function syllable(t,profile,from,to,d,vowel,amp){
+  // Articulated voiced pulse: harmonics excite three soft resonances; no intelligible words.
+  const o=source(audio.createOscillator()),env=audio.createGain(),m=audio.createGain();
+  o.type=profile.wave;o.frequency.setValueAtTime(profile.base*from,t);o.frequency.exponentialRampToValueAtTime(profile.base*(from+to)/2*1.035,t+d*.42);o.frequency.exponentialRampToValueAtTime(profile.base*to,t+d);
+  env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(amp,t+Math.min(.028,d*.22));env.gain.exponentialRampToValueAtTime(amp*.55,t+d*.65);env.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(env);const links=[env,m];m.connect(output());
+  for(let i=0;i<3;i++){
+   const f=audio.createBiquadFilter(),g=audio.createGain();f.type='bandpass';f.frequency.value=vowels[vowel][i]*profile.form;f.Q.value=[2.8,4,5][i];g.gain.value=[1,.63,.24][i];env.connect(f);f.connect(g);g.connect(m);links.push(f,g);
+  }
+  // Soft fundamental under the resonances, with a slight breath on the attack.
+  tone(t,profile.base*from,profile.base*to,d,amp*.16,'triangle',.009);
+  noise(t,Math.min(.052,d*.3),amp*.055,1650*profile.form,'bandpass',.95);
+  cleanup(o,...links);o.start(t);o.stop(t+d+.02);
+ }
+ function phrase(t,profile,kind,amp=.26,variant=0){
+  let at=t;const notes=gestures[kind]||gestures.explain;
+  for(let i=0;i<notes.length;i++){const [f,e,len]=notes[i],d=len*profile.pace,shift=variant%2?1.045:1;syllable(at,profile,f*shift,e*shift,d,profile.vowels[(i+variant)%3],amp);at+=d+.043*profile.pace}
+  return at;
+ }
+ const celebrationBuffers={};
+ function villagers(rate,stars){
+  if(rate<.6||stars<1)return;
+  dispatch('villager',()=>{
+   const tier=Math.max(1,Math.min(3,Number(stars)||1));
+   if(!celebrationBuffers[tier]){
+    const raw=atob(CELEBRATION_PCM[tier]),len=raw.length>>1,buffer=audio.createBuffer(1,len,24000),data=buffer.getChannelData(0);
+    for(let i=0;i<len;i++){const n=raw.charCodeAt(2*i)|(raw.charCodeAt(2*i+1)<<8);data[i]=(n>=32768?n-65536:n)/32768}
+    celebrationBuffers[tier]=buffer;
+   }
+   const t=audio.currentTime+.28,n=source(audio.createBufferSource()),g=audio.createGain();
+   n.buffer=celebrationBuffers[tier];g.gain.value=.64;n.connect(g);g.connect(output());cleanup(n,g);
+   n.start(t);n.stop(t+n.buffer.duration+.01);crowdUntil=t+n.buffer.duration;
+  })
+ }
+ function bird(t,amp=.04,variant=0){
+  const h=variant%2?2100:1640;for(let i=0;i<2+variant%2;i++){const u=t+i*.115;tone(u,h+i*230,h*1.34+i*100,.082,amp,'sine',.013);tone(u+.053,h*1.33,h*.78,.059,amp*.47,'sine',.008)}
+ }
+ function chicken(t){
+  for(let i=0;i<3;i++){tone(t+i*.15,430+i*65,290+i*60,.09,.026,'triangle',.008);noise(t+i*.15,.075,.025,1250,'bandpass',1.3,.012)}
+ }
+ function insect(t){
+  for(let i=0;i<3;i++)tone(t+i*.125,3010,2870,.038,.008,'sine',.006);
+ }
+ function wind(mode){
+  const n=source(audio.createBufferSource()),f=audio.createBiquadFilter(),g=audio.createGain(),lfo=source(audio.createOscillator()),deep=audio.createGain(),t=audio.currentTime+.01;
+  n.buffer=noiseBuffer;n.loop=true;f.type='lowpass';f.frequency.value=mode==='village'?570:410;f.Q.value=.2;
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(mode==='village'?.074:.036,t+.6);
+  lfo.frequency.value=.17;deep.gain.value=110;lfo.connect(deep);deep.connect(f.frequency);
+  n.connect(f);f.connect(g);g.connect(output());cleanup(n,f,g);cleanup(lfo,deep);n.start(t);lfo.start(t);ambientWind=n;
+ }
+ function ambienceScene(){
+  if(homeActive&&(overlayType==='home'||overlayType==='intro'))return overlayType==='intro'?'story':'village';
+  if(S.level&&!homeActive&&!overlayType&&!S.flowing&&!S.ended&&!S.repair)return 'field';
+  return '';
+ }
+ function syncAmbience(){
+  syncMusic();
+  if(!ready()||!channelOn('ambience')){if(ambientMode)stopChannel('ambience');return}
+  const scene=ambienceScene();
+  if(scene!==ambientMode){stopChannel('ambience');ambientMode=scene;if(scene){inChannel('ambience',()=>wind(scene));ambientNext=audio.currentTime+(scene==='village'?.18:2.2);villageNext=audio.currentTime+13}}
+  if(scene==='village'&&audio.currentTime>=villageNext){
+   villageNext=audio.currentTime+18+Math.random()*12;
+   if(channelOn('villager')&&audio.currentTime>crowdUntil+.3)inChannel('villager',()=>{
+    const t=audio.currentTime+.015,p={...profiles[2],base:126};
+    const end=phrase(t,p,'hello',.095,1);
+    crowdUntil=phrase(end+.22,{...profiles[1],base:183},'explain',.08,0);
+   });
+  }
+  if(!scene||audio.currentTime<ambientNext)return;
+  const t=audio.currentTime+.02;
+  ambientNext=t+(scene==='village'?5.5+Math.random()*4:9+Math.random()*6);
+  inChannel('ambience',()=>{
+   if(scene==='village'){if(Math.random()<.74)bird(t,.045,Math.floor(Math.random()*4));else chicken(t)}
+   else if(scene==='field'){if(Math.random()<.78)insect(t);else bird(t,.016,0)}
+   // No animal calls over the opening dialogue; ambient bed only.
+  });
+ }
+ function sprout(full){
+  dispatch('ambience',()=>{const t=audio.currentTime+.22;bird(t,full?.039:.028,1);if(full)bird(t+.35,.024,0)})
+ }
+ // BGM transport: one original track, played only inside a level. Keep its playhead
+ // across pauses/levels, fade every start/stop, duck under the irrigation sequence.
+ function musicTarget(){
+  if(!ready()||!channelOn('music')||homeActive||!S.level||S.ended||overlayType)return 0;
+  return S.flowing?.16:.37;
+ }
+ function releaseMusic(m){musicTails.delete(m);try{m.n.disconnect();m.g.disconnect()}catch(e){}}
+ function stopMusic(hard=false){
+  if(!audio)return;
+  const t=audio.currentTime;
+  if(music){
+   const m=music;music=null;
+   const length=m.n.loopEnd||musicBuffer?.duration||51.2;
+   musicOffset=(m.offset+Math.max(0,t-m.start))%length;
+   if(hard){try{m.n.stop(t)}catch(e){}releaseMusic(m)}
+   else{
+    musicTails.add(m);
+    try{m.g.gain.cancelScheduledValues(t);m.g.gain.setTargetAtTime(0,t,.055);m.n.stop(t+.30)}catch(e){releaseMusic(m)}
+   }
+  }
+  if(hard)for(const m of [...musicTails]){try{m.n.stop(t)}catch(e){}releaseMusic(m)}
+ }
+ function loadMusic(){
+  if(musicBuffer||musicLoading||musicFailed||!audio)return;
+  try{
+   const raw=atob(BGM_DATA),bytes=new Uint8Array(raw.length);
+   for(let i=0;i<bytes.length;i++)bytes[i]=raw.charCodeAt(i);
+   musicLoading=audio.decodeAudioData(bytes.buffer).then(buffer=>{
+    musicBuffer=buffer;musicLoading=null;syncMusic();
+   }).catch(()=>{musicFailed=true;musicLoading=null});
+  }catch(e){musicFailed=true;musicLoading=null}
+ }
+ function syncMusic(){
+  try{
+   const target=musicTarget();
+   if(!target){stopMusic(!available()||!channelOn('music')||!ready());return}
+   if(!musicBuffer){loadMusic();return}
+   const t=audio.currentTime;
+   if(music){
+    if(music.target!==target){music.target=target;music.g.gain.cancelScheduledValues(t);music.g.gain.setTargetAtTime(target,t,.16)}
+    return;
+   }
+   // A rapid re-entry may occur while the old source is fading. Remove the old
+   // tail before creating the replacement to ensure no doubled background track.
+   for(const old of [...musicTails]){try{old.n.stop(t)}catch(e){}releaseMusic(old)}
+   const n=audio.createBufferSource(),g=audio.createGain();
+   n.buffer=musicBuffer;n.loop=true;n.loopStart=0;n.loopEnd=Math.min(51.2,musicBuffer.duration);
+   n.connect(g);g.connect(buses.music);
+   g.gain.setValueAtTime(0,t);g.gain.setTargetAtTime(target,t,.23);
+   const offset=musicOffset%n.loopEnd,start=t+.012;
+   const m={n,g,start,offset,target};music=m;
+   n.onended=()=>{if(music===m)music=null;releaseMusic(m)};
+   n.start(start,offset);
+  }catch(e){if(music)stopMusic(true)}
+ }
+ return {unlock,play,startWater,stopWater,halt,applySetting,villagers,syncAmbience,sprout,stopChannel};
+})();
+const ITEM_CUE={time:'time',bomb:'bomb',cross:'cross',hammer:'hammer',rotate:'turn',cart:'shuffle',compass:'hint',shi:'bomb',ten:'cross',real:'move',stashIn:'stashIn',stashOut:'stashOut',repair:'repair'};
+// Delegated click feedback keeps newly rendered village/shop/modal buttons covered.
+// Board/actions/items get their own meaningful sound only when the action actually occurs.
+function uiSound(e){
+ SFX.unlock();
+ const b=e.target?.closest?.('button');if(!b||b.disabled)return;
+ if(b.matches('.cellbtn,.act,.item,.repair-piece,#repairConfirm,#repairFinish,#skillButton,#currentSlot,#settingSound,#settingEffects,#settingVillagers,#settingAmbience,#settingMusic,#expandBag,#testCoins,[data-buy]'))return;
+ SFX.play('click');
+}
+document.addEventListener('pointerup',SFX.unlock,true);
+document.addEventListener('keydown',SFX.unlock,true);
+document.addEventListener('click',uiSound,true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)SFX.halt();else SFX.syncAmbience()});
+ setInterval(()=>SFX.syncAmbience(),1100);
+
+const W=260;let bx=59,H=264,by=47;
+let tile=30,boardW=180;
+function key(r,c){return r+','+c}function pos(k){return k.split(',').map(Number)}
+const TILE_LABELS={void:'非农田区域',tree:'树木',house:'房屋',rock:'石块',dry:'干裂田地',spring:'额外泉眼',high:'高地土坎'};
+const TILE_INFO={void:['','非农田','草地、溪流、山地等不可铺渠，不计灌溉率'],tree:['tree','树木','固定障碍，不可爆破'],house:['house','房屋','固定障碍，不可爆破'],rock:['rock','石块','计入灌溉分母；爆破后才可铺渠灌溉'],dry:['dry','干裂田','可铺设，通水恢复绿意'],spring:['spring','泉眼','向相邻四方向供水，泉眼格直接灌溉'],high:['high','高地土坎','固定障碍，绕行，不可爆破'],bonus:['pool','奖励蓄水池','连接右侧出口 +80 分，不影响普通通关']};
+function blockedTerrain(t){return !!t&&t!=='dry'}
+function countsAsLand(t){return !blockedTerrain(t)||t==='spring'||t==='rock'}
+ function landCount(level,terrain){return level.n*level.n-Object.values(terrain).filter(t=>!countsAsLand(t)).length}
+function levelTerrain(level,assisted=false){const terrain={};for(let r=0;r<level.n;r++)for(let c=0;c<level.n;c++)if(level.shape?.[r]?.[c]==='.')terrain[key(r,c)]='void';let rocks=0;for(const [r,c,t] of level.blocks){if(assisted&&t==='rock'&&rocks++%2===0)continue;terrain[key(r,c)]=t}return terrain}
+function terrainSummary(l){return l.theme||({1:'基础水渠',2:'树木·房屋·石块',3:'多障碍·较大田地'}[l.id]||'农田')}
+function terrainLegend(l){const types=[...new Set(l.blocks.map(b=>b[2]))];if(l.shape?.some(row=>row.includes('.')))types.unshift('void');if(l.bonusRow!=null)types.push('bonus');return types.length?'<div class="terrain-legend">'+types.map(t=>{const info=TILE_INFO[t];return '<div class="terrain-key">'+(ASSET_DATA[info[0]]?'<img src="'+ASSET_DATA[info[0]]+'" alt="">':'<span class="terrain-rock">◆</span>')+'<div><strong>'+info[1]+'</strong><small>'+info[2]+'</small></div></div>'}).join('')+'</div>':'<p class="terrain-tip">普通田格 · 从图中田外水池引水。</p>'}
+function sourceEntries(l){return l.sources||[l.source||{side:'W',row:l.sourceRow,col:0}]}
+function sourceBit(side){return DIRS.find(d=>d.name===side).bit}
+function difficultyLabel(l){return '难度 '+('★'.repeat(l.difficulty||1))+('☆'.repeat(5-(l.difficulty||1)))}
+function actualFarmLabel(l){const t=levelTerrain(l);return l.rows+'×'+l.cols+' · 目标田格 '+landCount(l,t)+' 格'}
+function layoutGeometry(level,height){
+ const vertical=sourceEntries(level).some(s=>s.side==='N'||s.side==='S');
+ const max=level.bonusRow!=null?168:180;
+ tile=Math.floor(max/level.n);boardW=tile*level.n;
+ bx=level.id===1?59:Math.floor((W-boardW)/2);
+ H=Math.max(vertical?302:level.zones?300:264,height);by=Math.floor((H-boardW)/2)-(vertical?0:6);
+}
+function inside(r,c){return r>=0&&c>=0&&r<S.level.n&&c<S.level.n}
+function role(){return ROLES[S.role]}
+function say(t){
+ const r=role(),speech=$('speech'),bubble=$('speechBubble');
+ let message=String(t||'');
+ // The portrait nameplate already identifies the speaker; keep tutorial words intact.
+ if(r&&message.startsWith(r.name+'：'))message=message.slice(r.name.length+1);
+ if(speech.textContent===message)return;
+ speech.textContent=message;
+ bubble.classList.remove('talk-pop');
+ if(!reducedFX()){void bubble.offsetWidth;bubble.classList.add('talk-pop')}
+}
+function rng(seed){return ()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}}
+function getLayout(){
+ let desired=264;
+ if(typeof window!=='undefined'&&window.innerWidth<=520){let w=$('scene').clientWidth||window.innerWidth;let other=document.querySelector('.hud').offsetHeight+document.querySelector('.dialogue').offsetHeight+document.querySelector('.dock').offsetHeight;desired=Math.max(264,Math.min(450,Math.floor((window.innerHeight-other)*W/w)))}
+ layoutGeometry(S.level,desired);
+ $('map').height=H;baseCanvas.height=H;ctx.imageSmoothingEnabled=false;
+ }
+function solution(level,terrain){
+ const visited=new Set(),nodes=new Map(),order=[];
+ function valid(r,c){return r>=0&&c>=0&&r<level.n&&c<level.n&&!blockedTerrain(terrain[key(r,c)])}
+ function visit(r,c,fromBit){const k=key(r,c);if(!valid(r,c)||visited.has(k))return;visited.add(k);nodes.set(k,fromBit);order.push(k);
+  for(const d of (level.walkOrder||'ESWN').split('').map(name=>DIRS.find(x=>x.name===name))){let nr=r+d.dr,nc=c+d.dc,nk=key(nr,nc);if(!valid(nr,nc)||visited.has(nk))continue;nodes.set(k,nodes.get(k)|d.bit);visit(nr,nc,d.opp)}
+ }
+ if(level.breadth){
+   const q=[];function add(r,c,bit){const k=key(r,c);if(!valid(r,c)||visited.has(k))return false;visited.add(k);nodes.set(k,bit);order.push(k);q.push([r,c]);return true}
+   for(const src of sourceEntries(level))add(src.row,src.col,sourceBit(src.side));
+   for(let i=0;i<q.length;i++){const [r,c]=q[i],k=key(r,c);for(const d of DIRS)if(add(r+d.dr,c+d.dc,d.opp))nodes.set(k,nodes.get(k)|d.bit)}
+   const branch=order.find(k=>[7,11,13,14].includes(nodes.get(k)));if(branch)nodes.set(branch,15);
+  }else for(const src of sourceEntries(level))visit(src.row,src.col,sourceBit(src.side));
+ for(const [k,t] of Object.entries(terrain))if(t==='spring'){let [r,c]=pos(k);for(const d of DIRS)visit(r+d.dr,c+d.dc,d.opp)}
+ if(level.bonusRow!=null){const k=key(level.bonusRow,level.n-1);if(nodes.has(k))nodes.set(k,nodes.get(k)|2)}
+ for(const k of order){let m=nodes.get(k);if((m&(m-1))===0){let [r,c]=pos(k),choices=DIRS.filter(d=>!(m&d.bit));let d=choices.find(d=>r+d.dr<0||c+d.dc<0||r+d.dr>=level.n||c+d.dc>=level.n)||choices[0];nodes.set(k,m|d.bit)}}
+ const rockExtras=[];for(const [k,t] of Object.entries(terrain)){if(t!=='rock')continue;const [r,c]=pos(k);
+   for(const d of DIRS){const nk=key(r+d.dr,c+d.dc);if(!nodes.has(nk))continue;nodes.set(nk,nodes.get(nk)|d.opp);const second=DIRS.find(x=>x.bit!==d.bit);rockExtras.push({k,mask:d.bit|second.bit});break;}
+  }
+  return {nodes,order,rockExtras}
+ }
+function loadEconomy(){
+ const fresh={mapRevision:MAP_REVISION,legacyBest:null,gold:0,capacity:4,bag:[null,null,null,null],rewards:[],gifted:[],unlocked:0,lastIndex:0,lastRole:0,testFunded:false,checkpoint:null,adDay:'',daily:{exposures:0,revive:0,supply:0,freeTime:0,freeCross:0},lastFullscreen:0,lastInterstitial:0,gamesSinceInterstitial:0,failStreak:0,best:{},reduceMotion:false,soundEnabled:true,effectsEnabled:true,villagersEnabled:true,ambienceEnabled:true,musicEnabled:true,introSeen:false};
+ try{
+  if(typeof localStorage==='undefined')return fresh;
+  const x=JSON.parse(localStorage.getItem(ECON_KEY)||'null');if(!x)return fresh;
+  const cap=[4,5,6].includes(x.capacity)?x.capacity:4,unlocked=Math.max(0,Math.min(LEVELS.length-1,Math.floor(Number(x.unlocked)||0)));
+  return {...fresh,gold:Math.max(0,Math.floor(Number(x.gold)||0)),capacity:cap,bag:Array.from({length:cap},(_,i)=>getItem(x.bag?.[i])?x.bag[i]:null),rewards:Array.isArray(x.rewards)?[...new Set(x.rewards.filter(id=>LEVELS.some(l=>l.id===id)))]:[],gifted:Array.isArray(x.gifted)?x.gifted.filter(g=>['rotate','time','bomb'].includes(g)):[],unlocked,lastIndex:Math.min(unlocked,Math.max(0,Math.floor(Number(x.lastIndex)||0))),lastRole:ROLES[x.lastRole]?x.lastRole:0,testFunded:!!x.testFunded,checkpoint:x.mapRevision===MAP_REVISION||x.checkpoint?.index===0?x.checkpoint||null:null,adDay:x.adDay||'',daily:{...fresh.daily,...(x.daily||{})},lastFullscreen:Number(x.lastFullscreen)||0,lastInterstitial:Number(x.lastInterstitial)||0,gamesSinceInterstitial:Number(x.gamesSinceInterstitial)||0,failStreak:Math.max(0,Number(x.failStreak)||0),best:x.best&&typeof x.best==='object'?(x.mapRevision===MAP_REVISION?x.best:(x.best[1]?{1:x.best[1]}:{})):{},legacyBest:x.mapRevision===MAP_REVISION?x.legacyBest||null:x.best||null,reduceMotion:!!x.reduceMotion,soundEnabled:x.soundEnabled!==false,effectsEnabled:x.effectsEnabled!==false,villagersEnabled:(x.villagersEnabled??x.voicesEnabled)!==false,ambienceEnabled:x.ambienceEnabled!==false,musicEnabled:x.musicEnabled!==false,introSeen:!!x.introSeen||unlocked>0};
+ }catch(e){return fresh}
+}
+function saveEconomy(){try{if(typeof localStorage!=='undefined')localStorage.setItem(ECON_KEY,JSON.stringify(P))}catch(e){}}
+function bagCount(bag=P.bag){return bag.filter(Boolean).length}
+function freeSlot(bag=P.bag){return bag.indexOf(null)}
+function isUnlocked(id){return ITEM_UNLOCK[id]<=unlockedLevel+1}
+function pendingGifts(){return ['rotate','time','bomb'].filter(id=>isUnlocked(id)&&!P.gifted.includes(id))}
+function claimGifts(){
+ const got=[];
+ for(const id of pendingGifts()){const i=freeSlot();if(i<0)break;P.bag[i]=id;P.gifted.push(id);got.push(getItem(id).name)}
+ if(got.length){saveEconomy();SFX.play('gift')}return got;
+}
+// Level 5: the first two cells after the prelaid source follow the actual
+// solution. Replace only the second mask with its inverse quarter-turn.
+function prepareWrenchLesson(level,sol,first){
+ if(level.id!==5||P.rewards.includes(5)||!P.bag.includes('rotate'))return null;
+ const firstKey=sol.order[level.pre],target=sol.order[level.pre+1],expected=sol.nodes.get(target);
+ if(!firstKey||!target||first[0]!==10||expected!==10||first[1]!==expected)return null;
+ const wrong=5;
+ if(rotateMask(wrong)!==expected)return null;
+ first[1]=wrong;
+ return {phase:'first',firstKey,target,wrong,expected};
+}
+function wrenchLessonActive(){return S.level?.id===5&&!!S.wrenchLesson&&S.wrenchLesson.phase!=='done'&&!S.ended&&!S.flowing}
+function wrenchLessonTarget(){if(!wrenchLessonActive())return null;return S.wrenchLesson.phase==='first'?S.wrenchLesson.firstKey:S.wrenchLesson.target}
+function wrenchLessonPrompt(){
+ if(!wrenchLessonActive())return '';
+ const phase=S.wrenchLesson.phase;
+ if(phase==='first')return '阿石：送你一把扳手！先将横渠铺到黄色高亮的田格。';
+ if(phase==='wrong')return '阿石：下一格需要横渠，可手里是竖渠。先把它铺到高亮田格，试试怎么修！';
+ if(S.mode?.id!=='rotate')return '阿石：竖渠朝上下，和左边接不上。点击高亮的扳手，就能改变它的方向。';
+ if(S.moveFrom!==S.wrenchLesson.target)return '阿石：扳手已选中！点击橙色标记的竖渠，预览顺时针旋转 90°。';
+ return '阿石：横渠的接口对齐啦！再点同一格确认转向，消耗这把扳手。';
+}
+function rejectWrenchLesson(){SFX.play('invalid');say(wrenchLessonPrompt())}
+// The two debut lessons reuse the real skill handlers and the actual solvable queue.
+// After the lesson, the board and remaining queue are exactly the original solution prefix/suffix.
+function prepareRoleLesson(level,sol,first){
+ if(P.rewards.includes(level.id))return null;
+ const a=sol.order[level.pre],b=sol.order[level.pre+1];
+ if(!a||!b||!first[0]||!first[1])return null;
+ if(level.id===10){
+  const [ar,ac]=pos(a);
+  const pre=sol.order.slice(0,level.pre).map(pos);
+  const candidates=sol.order.slice(level.pre+1).filter(k=>{
+   const [r,c]=pos(k);return pre.every(([pr,pc])=>Math.abs(r-pr)+Math.abs(c-pc)>1);
+  });
+  const wrong=candidates.find(k=>{const [r,c]=pos(k);return Math.abs(r-ar)+Math.abs(c-ac)===1})||candidates[0];
+  return wrong?{id:'real',phase:'place',wrong,target:a,mask:first[0]}:null;
+ }
+ if(level.id===12&&first[0]!==first[1]){
+  const [needed,later]=first;
+  // A later pipe arrives too early. Stash it, place the needed one, then retrieve it.
+  first[0]=later;first[1]=needed;
+  return {id:'market',phase:'stash',firstKey:a,secondKey:b,needed,later};
+ }
+ return null;
+}
+function roleLessonActive(){return !!S.roleLesson&&S.roleLesson.phase!=='done'&&!S.ended&&!S.flowing}
+function roleLessonPlacing(){return roleLessonActive()&&['place','place-first','place-second'].includes(S.roleLesson.phase)}
+function roleLessonSkillAllowed(){
+ if(!roleLessonActive())return true;
+ const l=S.roleLesson;return l.id==='real'?l.phase==='move':['stash','retrieve'].includes(l.phase);
+}
+function roleLessonTarget(){
+ if(!roleLessonActive())return null;
+ const l=S.roleLesson;
+ if(l.id==='real')return l.phase==='place'||!S.moveFrom?l.wrong:l.target;
+ return l.phase==='place-first'?l.firstKey:l.phase==='place-second'?l.secondKey:null;
+}
+function roleLessonPrompt(){
+ if(!roleLessonActive())return '';
+ const l=S.roleLesson;
+ if(l.id==='real'){
+  if(l.phase==='place')return '阿实：先把手里的'+NAMES[l.mask]+'铺到黄色标记格，咱们试试搬水渠。';
+  if(!S.mode)return '这段渠放偏了，接不到水源。点亮上方的「改道」技能，咱们来搬它！';
+  if(!S.moveFrom)return '点橙色标记的水渠，选中要搬动的这一件。';
+  return '再点绿色标记的缺口，把水渠搬过去。方向不变，不会消耗新材料。';
+ }
+ if(l.phase==='stash')return '阿市：眼下需要'+NAMES[l.needed]+'，手里却是'+NAMES[l.later]+'。点「囤积」，先把它暂存起来！';
+ if(l.phase==='place-first')return '收好啦！现在是'+NAMES[l.needed]+'，把它铺到黄色标记的格子。';
+ if(l.phase==='retrieve')return '前面的水渠铺好了！点上方「取回」，把刚才暂存的材料放回当前位。';
+ return '取回成功！把'+NAMES[l.later]+'铺到黄色标记格，让水渠继续接下去。';
+}
+function rejectRoleLesson(){SFX.play('invalid');say(roleLessonPrompt())}
+function startLevel(index=0,roleIndex=0,restoring=false){
+ SFX.stopWater();SFX.stopChannel('villager');SFX.stopChannel('ambience');clearFeedback();setHomeScreen(false);if(!restoring)SFX.play('start');roleIndex=validRole(LEVELS[index],roleIndex);
+ if(!restoring)claimGifts();
+ prep=null;shopCtx=null;
+ flowToken++;cancelAnimationFrame(animationID);const level=LEVELS[index],assisted=index>=5&&P.failStreak>=3,terrain=levelTerrain(level,assisted);
+ const sol=solution(level,terrain),pipes={};
+ for(const k of sol.order.slice(0,level.pre))pipes[k]={mask:sol.nodes.get(k),source:'pre'};
+ const first=sol.order.slice(level.pre).map(k=>sol.nodes.get(k)),wrenchLesson=prepareWrenchLesson(level,sol,first),roleLesson=prepareRoleLesson(level,sol,first);
+ first.push(...sol.rockExtras.map(x=>x.mask));let pool=levelMasks(level),random=rng(1703+index);for(let i=0;i<120;i++)first.push(pool[Math.floor(random()*pool.length)]);
+ let land=landCount(level,terrain),base=Math.round(55+land*2+(index===0?15:index===1?10:0));
+ S={v35Teach:!restoring,index,role:roleIndex,level,terrain,pipes,queue:first,wrenchLesson,roleLesson,assisted,revives:0,reviveAdded:0,repair:null,awaitingRevive:false,started:false,ended:false,flowing:false,remaining:base,base,elapsed:0,discards:2,discardUsed:0,itemCross:0,bag:[...P.bag],used:{},hint:null,tutorialRoute:index===0?sol.order.slice(level.pre):[],tutorialStep:index===0?0:2,undoHintShown:false,penalty:0,skillUsed:false,stash:null,stashCycle:false,mode:null,moveFrom:null,last:null,result:null,wet:new Set(),lastTick:performance.now()};
+ P.lastIndex=index;P.lastRole=roleIndex;if(!restoring){P.checkpoint=null;saveEconomy()}
+ renderRepairDock();closeModal();$('skillButton').hidden=!skillOpen(S.level);document.querySelector('.itemrow').hidden=!bagOpen(S.level);$('gameScreen').classList.toggle('no-skill',!skillOpen(S.level));$('speechName').textContent=role().name;$('speechCharacter').dataset.role=role().id;$('speechPic').src=ASSET_DATA['role_'+role().id];say(roleLessonActive()?roleLessonPrompt():wrenchLessonActive()?wrenchLessonPrompt():index===4?'阿石：这片 U 形田可以自由铺渠；携带扳手时，可旋转任意自铺管件。':index===0?'阿石：点闪烁的空田格，练习放置和撤回。先学会基础直管和弯管。':(S.assisted?'辅助关卡：石块减少，挑战词条放宽。':S.level.tip||role().enter)+' 点选空格开始铺渠。');getLayout();buildGrid();buildBase();update();draw();
+  SFX.syncAmbience();
+}
+function restoreProgress(){
+ const cp=P.checkpoint;
+ saveEconomy();startLevel(P.lastIndex,P.lastRole,true);
+ if(cp&&cp.index===S.index&&cp.result&&cp.pipes&&cp.terrain){
+  S.pipes=cp.pipes;S.terrain=cp.terrain;S.elapsed=cp.elapsed||0;S.remaining=cp.remaining||0;S.ended=true;S.started=true;S.tutorialStep=2;S.wet=new Set(cp.wet||[]);S.result=cp.result;S.revives=cp.revives||0;S.reviveAdded=cp.reviveAdded||0;S.assisted=!!cp.assisted;S.base=cp.base||S.base;S.bag=[...P.bag];S.queue=Array.isArray(cp.queue)&&cp.queue.length?cp.queue:S.queue;S.last=null;
+  buildGrid();buildBase();update();draw();say(S.result.passed?'本关已通关，继续补给和筹备。':'可补给后重试，本关消耗的道具已恢复。');
+ }else if(cp){P.checkpoint=null;saveEconomy()}
+ setHomeScreen(true);showHome('restore');
+}
+function imgFit(c,k,x,y,w,h){let im=img[k];if(!im||!im.complete||!im.naturalWidth)return;let scale=Math.min(w/im.naturalWidth,h/im.naturalHeight),iw=Math.round(im.naturalWidth*scale),ih=Math.round(im.naturalHeight*scale);c.drawImage(im,Math.round(x+(w-iw)/2),Math.round(y+(h-ih)/2),iw,ih)}
+function fill(c,color,x,y,w,h){c.fillStyle=color;c.fillRect(x,y,w,h)}
+function pixelPlant(c,x,y,color='#66823e'){fill(c,'#435a35',x,y+2,1,3);fill(c,color,x-2,y,2,2);fill(c,color,x+1,y-1,2,2);fill(c,'#9bb255',x,y-2,1,3)}
+function rock(c,x,y,s){const p=(a,b)=>[x+Math.round(a*s),y+Math.round(b*s)];function poly(points,color){c.fillStyle=color;c.beginPath();points.forEach(([a,b],i)=>{let [px,py]=p(a,b);i?c.lineTo(px,py):c.moveTo(px,py)});c.closePath();c.fill()}poly([[.11,.69],[.14,.27],[.36,.12],[.72,.12],[.92,.36],[.86,.78],[.56,.91],[.25,.83]],'#4b4d43');poly([[.2,.6],[.22,.29],[.39,.18],[.67,.18],[.81,.36],[.72,.59],[.45,.7]],'#a39d87');poly([[.2,.6],[.45,.7],[.72,.59],[.81,.36],[.82,.73],[.55,.81],[.28,.75]],'#777669');poly([[.22,.29],[.39,.18],[.67,.18],[.55,.33],[.29,.42]],'#c1b8a0');fill(c,'#93977b',x+Math.floor(s*.48),y+Math.floor(s*.43),Math.max(1,Math.floor(s*.10)),2)}
+function buildBase(){if(S.level.shape){buildSpatialBase();return}
+ const c=baseCanvas.getContext('2d');c.imageSmoothingEnabled=false;let rand=rng(56+S.index*23);
+ fill(c,'#79984d',0,0,W,H);
+ const grass=['#73904a','#809f54','#688b44','#91ab5a','#62823d'];
+ for(let i=0;i<5200;i++){let x=Math.floor(rand()*W),y=Math.floor(rand()*H);fill(c,grass[Math.floor(rand()*grass.length)],x,y,1+Math.floor(rand()*3),1+Math.floor(rand()*2))}
+ // irregular pale footpath behind the plot
+ for(let y=0;y<H;y++){let left=19+Math.round(5*Math.sin(y/25));fill(c,'#8a844d',left-2,y,16,1);fill(c,'#bea36e',left,y,12,1);fill(c,'#cbb781',left+2,y,8,1)}
+ for(let x=0;x<W;x++){let y=H-25+Math.round(4*Math.sin(x/31));fill(c,'#988654',x,y-1,1,13);fill(c,'#c6aa77',x,y+1,1,9);fill(c,'#e0c48e',x,y+3,1,4)}
+ for(let i=0;i<130;i++){let x=Math.floor(rand()*W),y=H-22+Math.round(4*Math.sin(x/31)+rand()*6);fill(c,i%2?'#ad9668':'#d5bc8a',x,y,1,1)}
+ // border forest and cottage accents from supplied sprites
+ for(const [x,y,s] of [[-13,-10,54],[24,-8,48],[66,-18,43],[203,-14,57],[235,13,35],[-18,H-65,47],[232,H-40,45],[2,H-31,34]]){fill(c,'#5c763e',x+6,y+s-9,s-12,5);imgFit(c,'tree',x,y,s,s)}
+ imgFit(c,'house',113,-7,46,44);
+ if(H>300){
+  imgFit(c,'tree',3,by-58,46,46);imgFit(c,'tree',210,by-55,43,43);
+  // small kitchen garden above the main plot
+  fill(c,'#6a593a',90,by-38,81,25);fill(c,'#a78652',92,by-36,77,21);
+  for(let j=0;j<3;j++){fill(c,'#7d5d39',94,by-34+j*6,73,4);for(let xx=97;xx<165;xx+=7)pixelPlant(c,xx,by-32+j*6,'#8fb05b')}
+  // orchard and stone trail below the playing field
+  let ly=by+boardW+21;
+  imgFit(c,'tree',58,ly,38,38);imgFit(c,'tree',98,ly+8,32,32);imgFit(c,'tree',205,ly,35,35);
+  for(let xx=140;xx<196;xx+=8)rock(c,xx,ly+16+Math.floor(Math.sin(xx)*3),6);
+ }
+ for(let i=0;i<90;i++){let x=Math.floor(rand()*W),y=Math.floor(rand()*H);if(x>bx-7&&x<bx+boardW+7&&y>by-7&&y<by+boardW+7)continue;if(i%4===0)pixelPlant(c,x,y);else if(i%7===0){fill(c,'#eee2a1',x,y,2,2);fill(c,'#deac55',x+1,y+1,1,1)}}
+ // frame: posts and old timber
+ fill(c,'#4c5836',bx-5,by-5,boardW+10,boardW+10);fill(c,'#89603b',bx-3,by-3,boardW+6,boardW+6);fill(c,'#b98c52',bx-2,by-2,boardW+4,boardW+4);
+ // small bottom fence along cultivated field
+ for(let x=bx-4;x<=bx+boardW+4;x+=12){fill(c,'#5c432e',x,by+boardW+5,3,10);fill(c,'#b3834e',x,by+boardW+4,2,8)}
+ fill(c,'#795533',bx-4,by+boardW+7,boardW+9,2);fill(c,'#a87742',bx-4,by+boardW+6,boardW+9,1);
+ // outside reservoir: permanent water source, no grid cell consumed
+ const sy=by+S.level.sourceRow*tile+tile/2;fill(c,'#4e5437',2,sy-17,54,36);imgFit(c,'pool',3,sy-20,46,40);
+ fill(c,'#603f2e',43,sy-5,bx-43,10);fill(c,'#c79959',43,sy-4,bx-43,8);fill(c,'#285970',43,sy-2,bx-43,4);fill(c,'#72c9d5',43,sy-1,bx-43,2);
+ if(S.level.bonusRow!=null){
+  const ry=by+S.level.bonusRow*tile+tile/2,edge=bx+boardW;
+  fill(c,'#785439',edge,ry-5,W-edge-2,10);fill(c,'#c79959',edge,ry-3,W-edge-2,6);fill(c,'#62533b',edge,ry-1,W-edge-2,2);
+  fill(c,'#536944',W-30,ry-18,28,30);imgFit(c,'pool',W-30,ry-18,28,28);
+ }
+ // bottom decorative raised terrain and well away from grid
+ imgFit(c,'spring',60,H-26,22,22);imgFit(c,'high',178,H-26,22,20);imgFit(c,'dry',202,H-20,13,13);rock(c,42,H-34,13);
+}
+// Original pixel-art locations assembled from shared sprites and terrain-aware art.
+const BIOME_PALETTES={
+ garden:{ground:'#8ca456',grass:['#8ca456','#9bb05f','#759248','#a8b86c'],path:'#cbb07b',soil:'#c39862',rim:'#855934'},
+ courtyard:{ground:'#91a864',grass:['#91a864','#839b58','#9fb46b','#78934c'],path:'#c9b88a',soil:'#cfa572',rim:'#8b633d'},
+ gorge:{ground:'#9b9b75',grass:['#969a75','#8c916b','#adb18a','#76865f'],path:'#c6b08b',soil:'#bf9b70',rim:'#816147'},
+ forest:{ground:'#698849',grass:['#698849','#75964f','#577841','#8fa95b'],path:'#ae966e',soil:'#bc965e',rim:'#604c32'},
+ drought:{ground:'#c2ab6a',grass:['#bda46a','#cdb873','#aa965b','#dcc486'],path:'#d5b882',soil:'#cc9b5e',rim:'#975b32'},
+ creek:{ground:'#85a870',grass:['#85a870','#759863','#9cb877','#638c60'],path:'#c4b484',soil:'#bea56b',rim:'#80643f'},
+ terrace:{ground:'#879466',grass:['#879466','#9ca17a','#74835b','#a6a786'],path:'#b8ac86',soil:'#b88d62',rim:'#76583f'},
+ lake:{ground:'#82a663',grass:['#82a663','#91b274','#73965d','#9cb77a'],path:'#d1ba87',soil:'#c7a476',rim:'#82613d'},
+ harvest:{ground:'#a5a05a',grass:['#a5a05a','#b4ae65','#93964f','#c5b96d'],path:'#d3b88a',soil:'#cb9d61',rim:'#895d35'}
+};
+function spatialPalette(){return BIOME_PALETTES[S.level.biome]||BIOME_PALETTES.garden}
+function pixelWater(c,x,y,w,h,seed){
+ const r=rng(seed);fill(c,'#537e73',x,y,w,h);fill(c,'#568f91',x+2,y+2,w-4,h-4);
+ fill(c,'#6ca9a8',x+3,y+3,w-6,h-6);
+ for(let i=0;i<Math.floor(w*h/45);i++){let a=x+2+Math.floor(r()*Math.max(1,w-5)),b=y+2+Math.floor(r()*Math.max(1,h-5));fill(c,i%3?'#78b2ae':'#95c9ba',a,b,Math.min(w-2-a+x,2+Math.floor(r()*5)),1)}
+}
+function pixelLine(c,x1,y1,x2,y2,col,width){
+ if(x1===x2)fill(c,col,Math.round(x1-width/2),Math.round(Math.min(y1,y2)),width,Math.max(1,Math.round(Math.abs(y2-y1))));
+ else fill(c,col,Math.round(Math.min(x1,x2)),Math.round(y1-width/2),Math.max(1,Math.round(Math.abs(x2-x1))),width)
+}
+function sourceGeometry(l,src){
+ const cx=bx+src.col*tile+tile/2,cy=by+src.row*tile+tile/2;
+ const edgeX=src.side==='W'?cx-tile/2:src.side==='E'?cx+tile/2:cx,edgeY=src.side==='N'?cy-tile/2:src.side==='S'?cy+tile/2:cy;
+ const dx=src.side==='W'?-1:src.side==='E'?1:0,dy=src.side==='N'?-1:src.side==='S'?1:0;
+ const margin=dx<0?edgeX:dx>0?W-edgeX:dy<0?edgeY-23:H-edgeY;
+ const size=Math.max(18,Math.min(38,margin-9)),dist=size/2+5;
+ return {edgeX,edgeY,x:edgeX+dx*dist,y:edgeY+dy*dist,size,dx,dy};
+}
+// Crisp HTML signs use percentages derived from the pixel scene geometry. They are
+// independent of canvas filtering, animation frames, CSS scaling and device DPR.
+function mapLabelSpecs(level){
+ const entries=[];
+ function add(text,kind,x,y){entries.push({text,kind,x,y})}
+ function pool(src,reward=false){
+  const {x,y,size,dy}=sourceGeometry(level,src);
+  // Vertical pools get a side label, clear of the stage controls and bottom edge.
+  const lx=dy?x+(x<W/2+25?1:-1)*(size/2+16):x;
+  const ly=dy?y:Math.min(H-11,y+size/2+9);
+  add(reward?'奖池':'水源',reward?'reward':'source',lx,ly);
+ }
+ if(level.shape){
+  for(const src of sourceEntries(level))pool(src);
+  if(level.bonusRow!=null)pool({side:'E',row:level.bonusRow,col:level.n-1},true);
+ }else{
+  add('水源','source',16,by+level.sourceRow*tile+tile/2+23);
+  if(level.bonusRow!=null)add('奖池','reward',W-15,by+level.bonusRow*tile+tile/2+23);
+ }
+ for(const z of level.zones||[]){
+  const [r0,c0,r1,c1]=z.rect;
+  add(z.name,'zone',bx+(c0+c1+1)*tile/2,by+r0*tile-11);
+ }
+ return entries;
+}
+function renderMapLabels(layer,level){
+ if(!layer)return;
+ layer.innerHTML=mapLabelSpecs(level).map(o=>'<span class="map-label map-label-'+o.kind+'" style="--sign-x:'+(o.x/W*100).toFixed(4)+'%;--sign-y:'+(o.y/H*100).toFixed(4)+'%">'+o.text+'</span>').join('');
+}
+function paintOutsidePool(c,src,reward=false,wet=false){
+ const g=sourceGeometry(S.level,src),{edgeX,edgeY,x,y,size,dx,dy}=g;
+ const a=x-dx*size*.28,b=y-dy*size*.28;
+ pixelLine(c,a,b,edgeX,edgeY,'#644e35',8);pixelLine(c,a,b,edgeX,edgeY,'#c29b65',6);pixelLine(c,a,b,edgeX,edgeY,wet||!reward?'#57a9bb':'#89754e',3);
+ if(wet||!reward)pixelLine(c,a,b,edgeX,edgeY,'#93d8db',1);
+ fill(c,'#4b6145',Math.round(x-size/2),Math.round(y-size/2+2),size,size);
+ imgFit(c,'pool',x-size/2,y-size/2,size,size);
+
+}
+function drawFieldContours(c){
+ const n=S.level.n,p=spatialPalette();
+ function actual(r,c){return r>=0&&c>=0&&r<n&&c<n&&S.terrain[key(r,c)]!=='void'}
+ for(let r=0;r<n;r++)for(let col=0;col<n;col++){if(!actual(r,col))continue;const x=bx+col*tile,y=by+r*tile;
+  fill(c,p.rim,x-2,y-2,tile+4,tile+4);
+ }
+ // Soil is drawn separately; these warm edge lines are visible only around the irregular footprint.
+ for(let r=0;r<n;r++)for(let col=0;col<n;col++){if(!actual(r,col))continue;const x=bx+col*tile,y=by+r*tile;
+  if(!actual(r-1,col))fill(c,'#dfbc7d',x,y-2,tile,1);
+  if(!actual(r,col-1))fill(c,'#d7ad6c',x-2,y,1,tile);
+  if(!actual(r+1,col))fill(c,'#5c5036',x,y+tile+1,tile,1);
+  if(!actual(r,col+1))fill(c,'#65553b',x+tile+1,y,1,tile);
+ }
+}
+function groveTree(c,x,y,s,autumn=false){
+ // Original small painterly pixel foliage; shaded stepped clusters and trunks.
+ const colors=autumn?['#80623c','#ad8240','#c6a44e','#dbb45b','#edd17c']:['#365a38','#527a42','#6a8f49','#82a456','#a0b86a'];
+ const z=Math.max(1,Math.floor(s/13));
+ fill(c,'#4e583a',x+2*z,y+11*z,9*z,3*z);
+ fill(c,'#735037',x+6*z,y+7*z,2*z,7*z);fill(c,'#a77b4f',x+6*z,y+8*z,z,5*z);
+ for(const [a,b,w,h,q] of [[4,0,5,2,0],[2,2,9,2,0],[0,4,13,5,0],[2,8,10,3,0],[3,1,6,3,2],[1,3,7,5,2],[7,3,5,6,1],[2,7,8,2,1],[4,2,4,2,3],[2,4,4,2,3],[7,4,3,2,3],[4,3,2,1,4],[2,6,2,1,4],[8,5,2,1,4]])fill(c,colors[q],x+a*z,y+b*z,w*z,h*z);
+}
+function fenceRail(c,x,y,len){
+ for(let i=0;i<len;i+=11){fill(c,'#795b3b',x+i,y-7,3,11);fill(c,'#b28c52',x+i,y-7,2,8)}
+ fill(c,'#795a39',x,y-5,len,2);fill(c,'#bc965b',x,y-5,len,1);fill(c,'#936e42',x,y,len,2);
+}
+function gardenPatch(c,x,y,w,h,flower=false){
+ fill(c,'#83703f',x-2,y-2,w+4,h+4);fill(c,'#aa854f',x,y,w,h);
+ for(let ry=3;ry<h;ry+=6){fill(c,'#765c38',x+1,y+ry,w-2,1);for(let xx=4;xx<w-2;xx+=7){pixelPlant(c,x+xx,y+ry-1,flower?'#d7bd6e':'#83a75a');if(flower)fill(c,xx%2?'#eec67e':'#e7a777',x+xx,y+ry-3,2,2)}}
+}
+function cliffFace(c,x,y,w,h){
+ // Low stepped sandstone ledges, not additional playable terrain.
+ fill(c,'#6e6e5b',x+3,y+3,w-3,h-2);fill(c,'#8e8e75',x,y+5,w-3,h-10);fill(c,'#b2ae8d',x+2,y,w-5,7);
+ fill(c,'#bdb798',x+5,y-1,w-11,4);
+ for(let j=6;j<h-4;j+=7){fill(c,'#777662',x+2,y+j,w-5,2);fill(c,'#a09f85',x+4,y+j-1,w-10,1)}
+ fill(c,'#5d674c',x+5,y+h-2,w-10,3);
+}
+function sceneDecor(c,bio,p){
+ if(bio==='garden'){
+  gardenPatch(c,8,91,39,29,true);gardenPatch(c,W-48,85,35,25,false);
+  fenceRail(c,62,94,100);fenceRail(c,80,H-40,109);
+  for(const [x,y,s] of [[23,H-74,20],[13,5,21],[W-32,H-75,26],[W-33,7,21]])groveTree(c,x,y,s)
+ }
+ if(bio==='courtyard'){
+  const x=bx+boardW*.55,y=by+boardW*.33;gardenPatch(c,x+8,y+12,boardW*.29,20,true);
+  for(let a=0;a<32;a+=5){fill(c,'#bca781',x+a,y+2,4,3);fill(c,'#998768',x+a,y+4,4,1)}
+  fenceRail(c,W-79,H-44,63);groveTree(c,6,10,26);
+ }
+ if(bio==='gorge'){
+  // Jagged escarpments of unequal lengths, plus a worn passage between fields.
+  for(const [x,y,w,h] of [[0,36,32,34],[7,75,24,27],[0,H-75,31,40],[W-33,42,31,34],[W-26,89,24,38],[W-29,H-65,28,39]])cliffFace(c,x,y,w,h);
+  const xx=bx+3*tile;fill(c,'#797a66',xx+3,by+tile,tile-6,2*tile);fill(c,'#797a66',xx+3,by+4*tile,tile-6,2*tile);
+ }
+ if(bio==='forest'){
+  for(const [x,y,s] of [[0,70,31],[12,H-94,33],[W-41,54,40],[W-35,H-100,32],[bx+4,by+12,27],[bx+boardW-34,by+2,31]])groveTree(c,x,y,s)
+  for(let i=0;i<16;i++){const x=5+(i*29)%(W-10),y=H-30+(i*11)%21;pixelPlant(c,x,y,i%2?'#a0b562':'#d2bc75')}
+ }
+ if(bio==='drought'){
+  // Dry creek bed and small scrub plants distinguish the hot, exposed terrain.
+  for(let x=0;x<W;x++){let y=31+Math.round(7*Math.sin(x/22));fill(c,'#a98b5b',x,y-2,1,12);fill(c,'#dec18a',x,y,1,8);if(x%5===0)fill(c,'#9f845b',x,y+3,3,1)}
+  for(const [x,y] of [[12,76],[W-22,74],[6,H-70],[W-35,H-48],[90,H-37],[145,H-25]]){rock(c,x,y,12);pixelPlant(c,x+12,y+5,'#b7a268')}
+  cliffFace(c,11,H-39,51,23);cliffFace(c,W-61,H-35,50,23)
+ }
+ if(bio==='creek'&&!S.level.horizontalRiver){
+  const x=bx+3*tile;
+  // Footbridge sits well outside the farm; visually reads as a landscape bridge, not a pipe route.
+  const y=Math.min(H-23,by+boardW+12);fill(c,'#654d34',x-12,y,tile+24,15);
+  for(let j=0;j<tile+22;j+=4)fill(c,j%8?'#b8945e':'#c9a873',x-11+j,y+2,3,11);
+  fenceRail(c,x-12,y,tile+24);fenceRail(c,x-12,y+15,tile+24);
+  for(let j=0;j<8;j++){let yy=17+j*33;fill(c,'#547c55',x-7,yy,2,7);fill(c,'#a0b87a',x+tile+5,yy+3,3,6)}
+  groveTree(c,2,H-51,28);groveTree(c,W-28,42,26);
+ }
+ if(bio==='terrace'){
+  for(const [x,y,w,h] of [[1,38,30,27],[4,93,25,25],[0,H-62,31,27],[W-32,58,30,28],[W-30,H-68,28,28]])cliffFace(c,x,y,w,h);
+  fenceRail(c,bx,H-26,Math.floor(boardW*.6));imgFit(c,'tree',W-40,H-50,34,38)
+ }
+ if(bio==='lake'){
+  const x=bx+2*tile,y=by+2*tile,w=4*tile;
+  for(let j=0;j<7;j++){let yy=y+6+j*(w-12)/7;fill(c,'#507761',x+1,yy,3,5);fill(c,'#9db57b',x+w-4,yy+3,3,5)}
+  for(const [a,b] of [[x+11,y+13],[x+w-19,y+17],[x+9,y+w-15],[x+w-15,y+w-18]]){fill(c,'#8ba85e',a,b,7,3);fill(c,'#607e54',a+2,b+2,6,2);fill(c,'#eccf91',a+2,b,2,1)}
+  groveTree(c,7,41,28);groveTree(c,W-30,H-48,27);
+  gardenPatch(c,51,H-32,48,15,true)
+ }
+ if(bio==='harvest'){
+  for(const [x,y,s] of [[11,72,21],[W-40,31,31],[1,H-82,34],[W-65,H-62,25],[67,H-31,25],[132,5,22]])groveTree(c,x,y,s,true);
+  fenceRail(c,58,H-18,99);
+  gardenPatch(c,8,H-34,40,18,true);
+ }
+}
+
+function buildSpatialBase(){
+ const c=baseCanvas.getContext('2d'),p=spatialPalette(),n=S.level.n,bio=S.level.biome,r=rng(73+S.index*241);c.imageSmoothingEnabled=false;
+ fill(c,p.ground,0,0,W,H);
+ for(let i=0;i<4200;i++){let x=Math.floor(r()*W),y=Math.floor(r()*H);fill(c,p.grass[Math.floor(r()*p.grass.length)],x,y,1+Math.floor(r()*3),1+Math.floor(r()*2))}
+ // Different paths and landmark compositions, rather than one universal background.
+ if(['garden','courtyard','harvest'].includes(bio)){
+  const pathY=bio==='garden'?Math.round(H*.72):H-27;
+  for(let x=0;x<W;x++){const y=pathY+Math.round(4*Math.sin(x/23));fill(c,'#9d925e',x,y-2,1,13);fill(c,p.path,x,y,1,10);fill(c,'#e1c89a',x,y+1,1,2)}
+  if(bio==='garden'){
+   imgFit(c,'house',21,34,58,54);
+   for(let j=0;j<3;j++){let x=105+j*43;imgFit(c,'tree',x,35,34,38)}
+   for(let j=0;j<4;j++){let x=35+j*49;imgFit(c,'tree',x,H-57,34,38)}
+  }else if(bio==='courtyard'){
+   imgFit(c,'house',bx+boardW*.50,by+boardW*.03,boardW*.43,boardW*.43);
+   imgFit(c,'tree',W-41,H-55,40,42);imgFit(c,'tree',1,H-58,39,41);
+  }else{
+   imgFit(c,'house',6,25,47,45);imgFit(c,'house',W-53,H-58,48,44);
+   imgFit(c,'tree',W-37,28,34,39);imgFit(c,'tree',12,H-62,41,44);
+  }
+ }
+ if(bio==='gorge'||bio==='terrace'){
+  for(let j=0;j<6;j++){let y=30+j*(H-45)/6;rock(c,4+Math.floor(r()*12),y,23+Math.floor(r()*12));rock(c,W-32-Math.floor(r()*8),y+9,24+Math.floor(r()*9))}
+  if(bio==='terrace')for(let y=32;y<H-20;y+=19){imgFit(c,'high',1,y,29,20);imgFit(c,'high',W-29,y+8,29,20)}
+ }
+ if(bio==='forest'){
+  // Tall trees wrap the three separate clearings without occupying actual cells.
+  for(const [x,y,s] of [[-11,18,63],[30,23,45],[W-58,12,64],[W-38,H-67,53],[-15,H-65,62],[28,H-35,40],[W-100,H-40,43]])imgFit(c,'tree',x,y,s,s);
+ }
+ if(bio==='drought'){
+  for(let i=0;i<30;i++){let x=Math.floor(r()*W),y=Math.floor(r()*H);if(i%3===0)rock(c,x,y,8+Math.floor(r()*8));else imgFit(c,'dry',x,y,8+Math.floor(r()*10),9)}
+ }
+ if(bio==='creek'){
+  // Orthographic continuous river through the central nonfarm column.
+  const x=bx+3*tile;if(S.level.horizontalRiver)pixelWater(c,0,by+2*tile,W,2*tile,1603);else pixelWater(c,x-2,0,tile+4,H,1603);
+  for(let y=20;y<H;y+=13){fill(c,'#607b59',x-4,y,3,5);fill(c,'#b3b985',x+tile+1,y+5,2,4)}
+  imgFit(c,'tree',2,26,34,39);imgFit(c,'tree',W-35,H-45,32,34);
+ }
+ if(bio==='lake'){
+  const x=bx+2*tile,y=by+2*tile;pixelWater(c,x-1,y-1,4*tile+2,4*tile+2,822);
+  for(let j=0;j<9;j++){const a=x+4+Math.floor(r()*(4*tile-8)),b=y+4+Math.floor(r()*(4*tile-8));fill(c,'#457e6e',a,b,4,2);fill(c,'#8eaf6d',a+2,b-1,4,2)}
+  imgFit(c,'tree',2,H-53,43,45);imgFit(c,'tree',W-44,28,39,42);
+ }
+ // Void squares are decorative only, and never painted as farm tiles.
+ for(let rr=0;rr<n;rr++)for(let cc=0;cc<n;cc++){
+  if(S.terrain[key(rr,cc)]!=='void')continue;const x=bx+cc*tile,y=by+rr*tile;
+  if(bio==='gorge'&&cc===3){rock(c,x+2,y+3,tile-4);continue}
+  if(bio==='forest'&&((rr+cc)%2===0)){imgFit(c,'tree',x-2,y-3,tile+4,tile+5);continue}
+  if(bio==='harvest'&&rr<3&&cc>=6){pixelWater(c,x,y,tile,tile,94+rr*13+cc);continue}
+  if(bio==='drought'&&(rr+cc)%3===0){imgFit(c,'dry',x+4,y+4,tile-8,tile-8)}
+ }
+ for(let i=0;i<65;i++){const x=Math.floor(r()*W),y=Math.floor(r()*H);if(x>bx-4&&x<bx+boardW+4&&y>by-4&&y<by+boardW+4)continue; if(bio==='drought'){if(i%4===0)rock(c,x,y,5)}else if(i%3===0)pixelPlant(c,x,y,i%2?'#648545':'#e5c772')}
+ sceneDecor(c,bio,p);
+ v35SceneDecoration(c,bio,p);
+ drawFieldContours(c);
+ for(const source of sourceEntries(S.level))paintOutsidePool(c,source);
+ if(S.level.bonusRow!=null)paintOutsidePool(c,{side:'E',row:S.level.bonusRow,col:n-1},true,false)
+}
+
+function drawPipe(c,mask,x,y,s,wet=false,phase=0,pre=false){
+ const cx=x+Math.floor(s/2),cy=y+Math.floor(s/2),outer=Math.max(7,Math.floor(s*.42)),inner=Math.max(3,Math.floor(s*.23)),o=Math.floor(outer/2),i=Math.floor(inner/2);
+ function piece(w,color){let h=Math.floor(w/2);fill(c,color,cx-h,cy-h,w,w);if(mask&1)fill(c,color,cx-h,y,w,cy-y+1);if(mask&2)fill(c,color,cx,cy-h,x+s-cx,w);if(mask&4)fill(c,color,cx-h,cy,w,y+s-cy);if(mask&8)fill(c,color,x,cy-h,cx-x+1,w)}
+ piece(outer+2,'#513d2b');piece(outer,'#966136');piece(outer-3,'#d4aa70');piece(inner+2,'#72502e');piece(inner,wet?'#369ab2':'#55442e');
+ if(wet){piece(Math.max(1,inner-2),'#79d5e0');let t=phase%Math.max(1,Math.floor(s/2));if(mask&1)fill(c,'#c6f2e5',cx,Math.max(y,cy-i-t),1,3);if(mask&2)fill(c,'#d2f8ef',Math.min(x+s-3,cx+t),cy,3,1);if(mask&4)fill(c,'#c6f2e5',cx,Math.min(y+s-3,cy+t),1,3);if(mask&8)fill(c,'#d2f8ef',Math.max(x,cx-t),cy,3,1)}
+ if(pre){fill(c,'#403c2b',x+s-6,y+2,4,4);fill(c,'#dad4ab',x+s-5,y+3,2,2)}
+}
+// Matched-port feedback is intentionally local. It does not call simulate() or
+// reveal whether a disconnected group can actually receive water.
+let feedbackRAF=0,placementFX=[],toolFX=[],toolAnimations=new Set(),queueFlights=new Set(),handAnimations=new Map();
+function reducedFX(){return !!P.reduceMotion||!!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches}
+function stopHandMotion(){
+ for(const a of handAnimations.values())a.cancel();handAnimations.clear();
+ for(const a of queueFlights)a.cancel();queueFlights.clear();
+}
+function clearFeedback(){
+ cancelAnimationFrame(feedbackRAF);feedbackRAF=0;placementFX=[];toolFX=[];stopToolMotion();stopHandMotion();
+ if(S.level){S.streak=0;S.flowVisual=null}
+}
+function resetStreak(){S.streak=0}
+function matchedPorts(k,mask){
+ const [r,c]=pos(k),hits=[];
+ for(const d of DIRS){
+  if(!(mask&d.bit))continue;
+  const nr=r+d.dr,nc=c+d.dc,nk=key(nr,nc);
+  const neighbor=inside(nr,nc)&&(S.terrain[nk]==='spring'||(!blockedTerrain(S.terrain[nk])&&!!(S.pipes[nk]?.mask&d.opp)));
+  const source=sourceEntries(S.level).some(src=>src.row===r&&src.col===c&&src.side===d.name);
+  const bonus=d.name==='E'&&S.level.bonusRow===r&&c===S.level.n-1;
+  if(neighbor||source||bonus)hits.push(d);
+ }
+ return hits;
+}
+function placementFeedback(k,mask,streakEligible=true){
+ const hits=matchedPorts(k,mask);
+ if(streakEligible)S.streak=hits.length?(S.streak||0)+1:0;
+ const milestone=streakEligible&&S.streak===5;
+ if(streakEligible&&hits.length)SFX.play('connect',{count:hits.length,streak:S.streak,milestone});
+ else if(streakEligible)SFX.play('place');
+ if(reducedFX())return;
+ placementFX.push({k,mask,hits,milestone,start:performance.now(),life:milestone?530:315});
+ placementFX=placementFX.slice(-10);
+ scheduleFeedbackFrame();
+}
+function scheduleFeedbackFrame(){
+ if(feedbackRAF)return;
+ function frame(now){
+  feedbackRAF=0;
+  if(S.flowing||S.ended||homeActive){placementFX=[];toolFX=[];return}
+  placementFX=placementFX.filter(e=>now-e.start<e.life&&S.pipes[e.k]?.mask===e.mask);
+  toolFX=toolFX.filter(e=>now-e.start<e.life);
+  draw();
+  if(placementFX.length||toolFX.length)feedbackRAF=requestAnimationFrame(frame);
+ }
+ feedbackRAF=requestAnimationFrame(frame);
+}
+function sparkle(c,x,y,size,color){
+ x=Math.round(x);y=Math.round(y);size=Math.round(size);
+ fill(c,color,x-size,y,2*size+1,1);fill(c,color,x,y-size,1,2*size+1);
+ if(size>2)fill(c,'#fff5cd',x,y,1,1);
+}
+function drawPlacementFeedback(now){
+ if(S.flowing||S.ended||S.repair||reducedFX())return;
+ for(const e of placementFX){
+  if(S.pipes[e.k]?.mask!==e.mask)continue;
+  const f=Math.max(0,Math.min(1,(now-e.start)/e.life));if(f>=1)continue;
+  const [r,c]=pos(e.k),cx=bx+c*tile+tile/2,cy=by+r*tile+tile/2;
+  ctx.save();ctx.globalAlpha=1-f;
+  // A little dust/settle pop, followed by flashes exactly at the matched joints.
+  const rise=Math.round(3+f*4),color=e.milestone?'#ffe09a':'#bcebd7';
+  for(const d of e.hits){
+   let x=cx+d.dc*tile/2,y=cy+d.dr*tile/2;
+   const edge=Math.max(2,Math.floor(tile*.12));
+   fill(ctx,e.milestone?'#ddac47':'#64c7a8',Math.round(x-edge),Math.round(y-edge),edge*2,edge*2);
+   sparkle(ctx,x,y,Math.max(2,edge+1),color);
+   sparkle(ctx,x-d.dr*rise,y+d.dc*rise,1,'#f8efc9');
+   if(e.hits.length>1||e.milestone)sparkle(ctx,x+d.dr*rise,y-d.dc*rise,2,color);
+  }
+  if(!e.hits.length&&f<.65){fill(ctx,'#e5c08a',cx-5,cy-6-f*3,2,2);fill(ctx,'#e5c08a',cx+5,cy+5+f*3,2,2)}
+  if(e.milestone){
+   for(let i=0;i<6;i++){const a=i*Math.PI/3;const dist=tile*(.27+f*.34);sparkle(ctx,cx+Math.cos(a)*dist,cy+Math.sin(a)*dist,2,i%2?'#fff2ae':'#e3b44c')}
+  }
+  ctx.restore();
+ }
+}
+function animateQueue(kind,removedMask=null){
+ stopHandMotion();if(reducedFX())return;
+ const hands=Array.from({length:4},(_,i)=>$('hand'+i));
+ if(!hands.every(c=>typeof c.animate==='function'))return;
+ const boxes=hands.map(c=>c.getBoundingClientRect());
+ for(let i=0;i<4;i++){
+  if(!S.queue[i])continue;
+  const from=kind==='advance'||kind==='discard'?i+1:kind==='return'?i-1:-1;
+  const d=from>=0&&from<4?(boxes[from].left+boxes[from].width/2)-(boxes[i].left+boxes[i].width/2):kind==='return'?-15:15;
+  const offset=kind==='shuffle'?0:d,scale=i===0?1.04:1;
+  const a=hands[i].animate([{transform:'translateX('+offset+'px) scale(.84)',opacity:from>=0&&from<4?.82:0},{transform:'translateX(0) scale('+scale+')',opacity:1,offset:.8},{transform:'translateX(0) scale(1)',opacity:1}],{duration:175+i*13,easing:'cubic-bezier(.2,.75,.3,1)',fill:'none'});
+  handAnimations.set(i,a);a.onfinish=a.oncancel=()=>{if(handAnimations.get(i)===a)handAnimations.delete(i)};
+ }
+ if(kind==='discard'&&removedMask){
+  const g=document.createElement('canvas'),box=boxes[0];g.width=g.height=40;g.className='queue-flight';thumb(g,removedMask);
+  Object.assign(g.style,{left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px'});
+  document.body.append(g);
+  const a=g.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate(-8px,18px) rotate(-16deg) scale(.5)',opacity:0}],{duration:190,easing:'ease-in',fill:'none'});
+  queueFlights.add(a);a.onfinish=a.oncancel=()=>{queueFlights.delete(a);g.remove()};
+ }
+}
+// v26: success-only effects, independent of scoring/terrain/queue state.
+function trackToolAnimation(a,node){
+ const record={a,node};toolAnimations.add(record);
+ const cleanup=()=>{toolAnimations.delete(record);node?.remove()};
+ a.onfinish=cleanup;a.oncancel=cleanup;return a;
+}
+function stopToolMotion(){
+ for(const x of [...toolAnimations]){try{x.a.cancel()}catch(e){}x.node?.remove()}
+ toolAnimations.clear();
+}
+function cellElement(k){return Array.from($('grid').children).find(b=>b.dataset.k===k)}
+function effectBox(el){
+ if(!el?.getBoundingClientRect)return null;
+ const r=el.getBoundingClientRect();return r.width>0&&r.height>0?r:null;
+}
+function flyToolGraphic(from,to,mask,art,life=330){
+ if(reducedFX())return;
+ const a=effectBox(from),b=effectBox(to);if(!a||!b)return;
+ const node=document.createElement(mask?'canvas':'img');
+ if(typeof node.animate!=='function')return;
+ node.className='tool-flight-v26';node.setAttribute('aria-hidden','true');
+ if(mask){node.width=node.height=40;thumb(node,mask)}
+ else{if(!ASSET_DATA[art])return;node.src=ASSET_DATA[art];node.alt=''}
+ const size=Math.max(22,Math.min(52,a.width,a.height)),sx=a.left+a.width/2,sy=a.top+a.height/2,dx=b.left+b.width/2-sx,dy=b.top+b.height/2-sy;
+ Object.assign(node.style,{left:(sx-size/2)+'px',top:(sy-size/2)+'px',width:size+'px',height:size+'px'});
+ document.body.append(node);
+ const anim=node.animate([
+  {transform:'translate(0,0) scale(.92)',opacity:.96},
+  {transform:'translate('+dx*.48+'px,'+(dy*.48-16)+'px) scale(1.12)',opacity:1,offset:.45},
+  {transform:'translate('+dx+'px,'+dy+'px) scale(.52)',opacity:0}
+ ],{duration:life,easing:'cubic-bezier(.2,.7,.26,1)',fill:'none'});
+ trackToolAnimation(anim,node);
+}
+function haloTool(el,color='#f4d584',life=520){
+ const r=effectBox(el);if(!r||reducedFX())return;const node=document.createElement('div');
+ if(typeof node.animate!=='function')return;
+ node.className='tool-halo-v26';node.setAttribute('aria-hidden','true');
+ Object.assign(node.style,{left:(r.left+1)+'px',top:(r.top+1)+'px',width:Math.max(1,r.width-2)+'px',height:Math.max(1,r.height-2)+'px',borderColor:color});
+ document.body.append(node);
+ trackToolAnimation(node.animate([{transform:'scale(.94)',opacity:0},{transform:'scale(1.02)',opacity:.95,offset:.22},{transform:'scale(1.12)',opacity:0}],{duration:life,fill:'none',easing:'ease-out'}),node);
+}
+function floatToolTime(){
+ const r=effectBox($('clock'));if(!r||reducedFX())return;const e=document.createElement('span');
+ if(typeof e.animate!=='function')return;e.className='tool-float-v26';e.textContent='+15秒';e.setAttribute('aria-hidden','true');
+ Object.assign(e.style,{top:(r.bottom-13)+'px',left:r.left+'px',width:r.width+'px'});
+ document.body.append(e);
+ trackToolAnimation(e.animate([{transform:'translateY(9px) scale(.78)',opacity:0},{transform:'translateY(0) scale(1.08)',opacity:1,offset:.19},{transform:'translateY(-8px) scale(1)',opacity:1,offset:.66},{transform:'translateY(-20px) scale(.95)',opacity:0}],{duration:850,easing:'ease-out',fill:'none'}),e);
+}
+function scatterOldMaterials(masks){
+ if(reducedFX())return;
+ masks.forEach((mask,i)=>{
+  const r=effectBox($('hand'+i));if(!mask||!r)return;
+  const e=document.createElement('canvas');if(typeof e.animate!=='function')return;
+  e.width=e.height=40;thumb(e,mask);e.className='tool-flight-v26';e.setAttribute('aria-hidden','true');
+  Object.assign(e.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});document.body.append(e);
+  const dx=(i-1.5)*11;
+  trackToolAnimation(e.animate([{transform:'translate(0,0) scale(1)',opacity:.95},{transform:'translate('+dx+'px,-17px) rotate('+((i-1.5)*18)+'deg) scale(.78)',opacity:.75,offset:.48},{transform:'translate('+(dx*1.8)+'px,-28px) scale(.25)',opacity:0}],{duration:310+i*26,easing:'ease-out',fill:'none'}),e);
+ });
+}
+function toolFeedback(id,detail={}){
+ // Only call after the original action has succeeded. Reduced motion keeps sound.
+ SFX.play(ITEM_CUE[id]||'select',detail);
+ if(reducedFX())return;
+ const bag=detail.slot==null?$('skillButton'):$('bag_'+detail.slot),hand=$('currentSlot');
+ if(id==='time'){flyToolGraphic(bag,$('clock'),null,'time',350);haloTool($('clock'),'#c9f1ad',700);floatToolTime();return}
+ if(id==='cross'){flyToolGraphic(bag,hand,15,null,340);haloTool(hand,'#ffe29c');return}
+ if(id==='cart'){scatterOldMaterials(detail.oldMasks||[]);for(let i=0;i<4;i++)haloTool($('hand'+i),'#e5c580',460);return}
+ if(id==='stashIn'){flyToolGraphic(hand,$('skillButton'),detail.mask,null,380);haloTool($('skillButton'),'#eac98b');return}
+ if(id==='stashOut'){flyToolGraphic($('skillButton'),hand,detail.mask,null,380);haloTool(hand,'#f7d993');return}
+ if(id==='hammer'){flyToolGraphic(cellElement(detail.k),hand,detail.mask,null,380);haloTool(hand,'#f1dfa0',510)}
+ if(id==='compass')haloTool(bag,'#a0e2d7',350);
+ if(!detail.k)return;
+ const type=id==='shi'?'bomb':id,life={bomb:680,rotate:400,hammer:435,compass:760,ten:440,real:420,repair:400}[type]||380;
+ const e={...detail,type,start:performance.now(),life,seed:((detail.k.split(',').reduce((n,v)=>n*13+Number(v),17))*1879+type.length*157)>>>0};
+ toolFX.push(e);toolFX=toolFX.slice(-10);scheduleFeedbackFrame();
+}
+function cellCenter(k){const [r,c]=pos(k);return {x:bx+c*tile+tile/2,y:by+r*tile+tile/2}}
+function pixelDot(c,x,y,size,color){size=Math.max(1,Math.round(size));fill(c,color,Math.round(x-size/2),Math.round(y-size/2),size,size)}
+function pixelRing(c,x,y,r,color,alpha=1,segments=16,offset=0){
+ c.save();c.globalAlpha=alpha;
+ for(let i=0;i<segments;i++){const a=i*Math.PI*2/segments+offset;pixelDot(c,x+Math.cos(a)*r,y+Math.sin(a)*r,2,color)}
+ c.restore();
+}
+function blastEffect(e,f,x,y){
+ const rand=rng(e.seed),s=tile,stone=e.terrain==='rock',bits=stone?['#d4c7a7','#a19d87','#716f60']:['#e5b477','#b68248','#765037'];
+ ctx.save();
+ // Hot pixel burst, then coarse dust and flying debris; no board-wide flash/shake.
+ if(f<.43){
+  const a=f/.43,rad=tile*(.19+.39*Math.sin(Math.min(1,a)*Math.PI*.8)),pp=Math.max(2,Math.round(s*.08));
+  ctx.globalAlpha=Math.max(0,1-a*.8);
+  for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){
+   const q=Math.abs(i)+Math.abs(j),rr=Math.hypot(i,j);
+   if(rr>4.2||q>6)continue;const r=rand();
+   if(q>3&&r<.28)continue;
+   pixelDot(ctx,x+i*rad/4,y+j*rad/4,pp+(q<3?1:0),q<2?'#fff5c6':q<4?'#ffd06f':r>.4?'#ee934d':'#c66d3d');
+  }
+ }
+ const q=Math.min(1,f*1.8);pixelRing(ctx,x,y,tile*(.22+q*.6),'#ffd68a',Math.max(0,(1-q)*.85),20);
+ for(let i=0;i<19;i++){
+  const angle=rand()*Math.PI*2,d=rand(),g=rand(),h=rand();
+  const fly=Math.min(1,f*1.45),r=tile*(.16+(.34+.48*d)*fly),px=x+Math.cos(angle)*r,py=y+Math.sin(angle)*r-tile*.3*Math.sin(fly*Math.PI)+tile*.26*f*f;
+  ctx.globalAlpha=Math.min(1,Math.max(0,(1-f)*1.4));pixelDot(ctx,px,py,1+Math.floor(g*3),bits[Math.floor(h*bits.length)]);
+ }
+ if(f>.25){
+  const a=(f-.25)/.75;for(let i=0;i<7;i++){
+   const z=rand(),w=rand(),dir=rand()-.5;ctx.globalAlpha=(1-a)*.45;
+   pixelDot(ctx,x+dir*tile*(.9+a),y-z*tile*.22-a*tile*.4,Math.max(2,tile*(.09+.07*w+.10*a)),i%2?'#c3b292':'#8d8b73');
+  }
+ }
+ ctx.restore();
+}
+function activeRotation(k,p,now){
+ if(!toolFX.length||S.flowing||S.ended||S.repair||reducedFX())return null;
+ return [...toolFX].reverse().find(e=>e.type==='rotate'&&e.k===k&&e.pipe===p&&p.mask===e.mask&&now-e.start<e.life*.69)||null;
+}
+function drawRotatingPipe(c,e,x,y,s,now){
+ const frac=Math.min(1,Math.max(0,(now-e.start)/(e.life*.69))),a=(Math.round(frac*8)/8)*Math.PI/2;
+ c.save();c.beginPath();c.rect(x,y,s,s);c.clip();c.translate(x+s/2,y+s/2);c.rotate(a);drawPipe(c,e.oldMask,-s/2,-s/2,s,false,0,false);c.restore();
+}
+function drawToolEffects(now){
+ if(S.flowing||S.ended||homeActive||reducedFX())return;
+ for(const e of toolFX){
+  if(S.repair&&e.type!=='repair')continue;
+  const f=Math.max(0,Math.min(1,(now-e.start)/e.life));if(f>=1)continue;
+  const {x,y}=cellCenter(e.k);
+  if(e.type==='bomb'){blastEffect(e,f,x,y);continue}
+  if(e.type==='compass'){
+   if(S.hint!==e.k)continue;
+   for(let j=0;j<2;j++){const q=(f+j*.45)%1;pixelRing(ctx,x,y,tile*(.1+q*.58),'#94eadd',(1-q)*.9,24,q*.7)}
+   ctx.save();ctx.globalAlpha=(1-f)*.95;sparkle(ctx,x,y-tile*.34,3,'#e5fff0');ctx.restore();continue
+  }
+  if(e.type==='real'){
+   const a=cellCenter(e.from),q=Math.min(1,f/.86),xx=a.x+(x-a.x)*q,yy=a.y+(y-a.y)*q-tile*.38*Math.sin(q*Math.PI);
+   ctx.save();ctx.globalAlpha=(1-q)*.75;pixelRing(ctx,a.x,a.y,tile*(.24+q*.24),'#d1bb86',.8,12);
+   const size=Math.max(8,Math.round(tile*.75));
+   if(q<1)drawPipe(ctx,e.mask,Math.round(xx-size/2),Math.round(yy-size/2),size,false);
+   ctx.restore();pixelRing(ctx,x,y,tile*(.22+f*.28),'#c6e7b2',Math.sin(f*Math.PI),16);
+  }
+  if(e.type==='rotate'){
+   // Stepped brass rotation arc, tip, and spark when it clicks into place.
+   ctx.save();ctx.globalAlpha=Math.sin(Math.min(1,f*1.4)*Math.PI/2)*(1-f);
+   const rad=tile*.43,turn=f*Math.PI*1.55;
+   for(let i=0;i<11;i++){const a=-2.2+i*.18+turn;pixelDot(ctx,x+Math.cos(a)*rad,y+Math.sin(a)*rad,2,'#fbd78b')}
+   const a=-2.2+10*.18+turn,ax=x+Math.cos(a)*rad,ay=y+Math.sin(a)*rad;
+   pixelDot(ctx,ax,ay,4,'#fff0b5');ctx.restore();
+  }
+  if(e.type==='hammer'){
+   // A quick strike flash followed by little wood-chip flecks.
+   if(f<.40){ctx.save();ctx.globalAlpha=1-f*2;imgFit(ctx,'hammer',x-tile*.25,y-tile*.65,tile*.50,tile*.50);ctx.restore()}
+   pixelRing(ctx,x,y,tile*(.18+f*.44),'#f7d796',(1-f)*.8,12);
+  }
+  if(e.type==='ten'){
+   ctx.save();ctx.globalAlpha=(1-f)*.8;
+   const r=tile*(.18+f*.44);
+   for(const d of DIRS){pixelDot(ctx,x+d.dc*r,y+d.dr*r,4,'#ffe59e');sparkle(ctx,x+d.dc*(r+4),y+d.dr*(r+4),2,'#fff0c4')}
+   ctx.restore();
+  }
+  if(e.type==='repair')pixelRing(ctx,x,y,tile*(.18+f*.42),'#a5e5bd',(1-f)*.85,16);
+  if(['real','rotate','hammer','ten','repair'].includes(e.type)){
+   ctx.save();ctx.globalAlpha=(1-f)*.75;
+   for(let i=0;i<4;i++){const a=(i+.5)*Math.PI/2,r=tile*(.23+f*.3);sparkle(ctx,x+Math.cos(a)*r,y+Math.sin(a)*r,1+(i%2),'#f7e7ad')}
+   ctx.restore();
+  }
+ }
+}
+function wetAge(k){
+ if(!S.flowing||!S.flowVisual)return S.wet.has(k)?Infinity:-1;
+ const v=S.flowVisual;return v.elapsed-v.lead-S.result.sim.depth[k]*v.step;
+}
+function mixHex(a,b,t){
+ t=Math.max(0,Math.min(1,t));let x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16);
+ const vals=[16,8,0].map(i=>Math.round(((x>>i)&255)*(1-t)+((y>>i)&255)*t));
+ return '#'+vals.map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+function drawCrop(c,x,y,stage,golden=false){
+ if(stage<.2)return;
+ if(stage<.55){pixelPlant(c,x,y,'#a4c96a');return}
+ const h=stage<.8?3:5,stem=golden?'#a59448':'#4c7740',leaf=golden?'#e1b456':'#83ac4b';
+ fill(c,stem,x,y-h,1,h+2);fill(c,leaf,x-2,y-h+1,2,2);fill(c,leaf,x+1,y-h+2,2,2);
+ fill(c,golden?'#ffe0a0':'#b6d57b',x,y-h-1,2,2);
+ if(golden&&stage>=.85){fill(c,'#e8b950',x-1,y-h+1,3,2);fill(c,'#f6d17d',x,y-h,2,2)}
+}
+function drawWaterPipe(c,mask,x,y,s,age,phase,pre,k){
+ // Grow the bright water line from the actual upstream edge, before filling
+ // the centre and outward arms. The dry pipe remains visible beneath it.
+ const v=S.flowVisual;
+ if(!S.flowing||!v||age>=v.fill){drawPipe(c,mask,x,y,s,true,phase,pre);return}
+ drawPipe(c,mask,x,y,s,false,phase,pre);
+ const f=Math.max(0,age/v.fill),half=Math.ceil(s/2),cx=x+Math.floor(s/2),cy=y+Math.floor(s/2),inflow=v.incoming[k]||0;
+ c.save();c.beginPath();
+ if(f<.5&&inflow){
+  const d=Math.max(1,Math.ceil(half*f*2));
+  if(inflow&1)c.rect(x,y,s,d);if(inflow&2)c.rect(x+s-d,y,d,s);if(inflow&4)c.rect(x,y+s-d,s,d);if(inflow&8)c.rect(x,y,d,s);
+ }else{
+  const d=Math.max(1,Math.ceil(half*Math.min(1,inflow?(f-.5)*2:f)));
+  c.rect(cx-d,cy-d,2*d+1,2*d+1);
+  if(inflow&1)c.rect(x,y,s,half+1);if(inflow&2)c.rect(cx,y,half+1,s);if(inflow&4)c.rect(x,cy,s,half+1);if(inflow&8)c.rect(x,y,half+1,s);
+ }
+ c.clip();drawPipe(c,mask,x,y,s,true,phase,pre);c.restore();
+}
+function harvestTier(){
+ return !S.repair&&(S.flowing||S.ended)&&S.result?.passed&&S.result.rate>=.8?(S.result.cnt===S.result.total?2:1):0;
+}
+function drawFlowEffects(){
+ const v=S.flowVisual;if(!S.flowing||!v||reducedFX())return;
+ const t=v.elapsed;
+ for(const src of sourceEntries(S.level)){
+  const g=sourceGeometry(S.level,src),f=(t%700)/700;
+  ctx.save();ctx.globalAlpha=.65*(1-f);
+  const w=Math.round(4+f*g.size*.36);
+  fill(ctx,'#b8f0dc',g.x-w,g.y-1,w*2,1);fill(ctx,'#e0f9df',g.x-w*.6,g.y+2,w*1.2,1);
+  if(t<v.lead+350)sparkle(ctx,g.edgeX-g.dx*4,g.edgeY-g.dy*4,2,'#d1f7e7');ctx.restore();
+ }
+ if(t<v.harvestAt||!harvestTier())return;
+ const f=Math.min(1,(t-v.harvestAt)/v.harvestHold);
+ for(const k of S.wet){
+  if(S.terrain[k]==='spring')continue;const [r,c]=pos(k),offset=((r*7+c*11)%9)/14,age=(f-offset)*1.8;if(age<0||age>1)continue;
+  ctx.save();ctx.globalAlpha=Math.sin(age*Math.PI)*.9;
+  const x=bx+c*tile+tile*(r%2?.24:.76),y=by+r*tile+tile*.29-age*6;
+  sparkle(ctx,x,y,harvestTier()===2?3:2,harvestTier()===2?'#ffdf86':'#e3edaf');ctx.restore();
+ }
+}
+function draw(phase=0){
+ if(!S.level)return;ctx.imageSmoothingEnabled=false;ctx.drawImage(baseCanvas,0,0);
+ let n=S.level.n,rnd=rng(504+S.index);
+ for(let r=0;r<n;r++)for(let col=0;col<n;col++){let k=key(r,col),x=bx+col*tile,y=by+r*tile,t=S.terrain[k],wet=S.wet.has(k);if(t==='void')continue;
+  const age=wet?wetAge(k):-1,green=wet?Math.min(1,Math.max(0,(age-160)/(t==='dry'?500:330))):0;
+  const damp=wet&&green<1,wetSoil=damp?mixHex(t==='dry'?'#74523c':'#705b3c','#7e9c57',green):'#7e9c57';
+  fill(ctx,wet?mixHex('#67523a','#577b49',green):'#a27648',x,y,tile,tile);
+  fill(ctx,wet?wetSoil:S.level.id===1?'#c1965e':spatialPalette().soil,x+1,y+1,tile-2,tile-2);
+  // ordered tilled rows with texture
+  for(let j=3;j<tile-2;j+=5){fill(ctx,wet?mixHex('#594a34','#638448',green):'#ad7c4b',x+2,y+j,tile-4,1);fill(ctx,wet?mixHex('#977844','#8ca968',green):'#d7aa6a',x+2,y+j+1,tile-4,1)}
+  for(let q=0;q<Math.floor(tile*1.5);q++){let xx=x+2+Math.floor(rnd()*(tile-4)),yy=y+2+Math.floor(rnd()*(tile-4));fill(ctx,wet?(q%2?mixHex('#66513b','#547640',green):mixHex('#9c815a','#a1b969',green)):(q%2?'#a67949':'#e0b576'),xx,yy,1,1)}
+  if(t==='tree'||t==='house'){fill(ctx,'#718f4e',x+1,y+1,tile-2,tile-2);imgFit(ctx,t,x+1,y+1,tile-2,tile-2)}
+  else if(t==='rock'){rock(ctx,x+2,y+2,tile-4)}
+  else if(t==='high'||t==='spring'){fill(ctx,t==='high'?'#976d40':'#688d50',x+1,y+1,tile-2,tile-2);imgFit(ctx,t,x+1,y+1,tile-2,tile-2)}
+  else if(t==='dry'&&!wet){fill(ctx,'#bb8b50',x+1,y+1,tile-2,tile-2);imgFit(ctx,'dry',x+1,y+1,tile-2,tile-2)}
+  else if(wet){
+   // Cracks linger as the dry soil darkens, then fade out distinctly.
+   if(t==='dry'&&green<1){ctx.save();ctx.globalAlpha=(1-green)*.65;imgFit(ctx,'dry',x+1,y+1,tile-2,tile-2);ctx.restore()}
+   const growth=Math.min(1,Math.max(0,(age-(t==='dry'?400:250))/330));
+   const tier=harvestTier(),harvestGrowth=tier&&S.flowVisual?Math.max(0,Math.min(1,(S.flowVisual.elapsed-S.flowVisual.harvestAt-((r+col)%5)*45)/400)):tier?1:0;
+   const px=x+Math.max(4,Math.floor(tile*.18)),py=y+Math.max(7,Math.floor(tile*.29)),qx=x+tile-5,qy=y+tile-5;
+   if(growth>.1){
+    if(harvestGrowth>.05){drawCrop(ctx,px,py,.35+harvestGrowth*.65,tier===2);drawCrop(ctx,qx,qy,.35+harvestGrowth*.65,tier===2)}
+    else{drawCrop(ctx,px,py,growth*.54);if(growth>.5)drawCrop(ctx,qx,qy,growth*.54)}
+   }
+  }
+  const p=S.pipes[k];if(p){
+   const mask=S.repair?.selected===k&&S.repair.mask?S.repair.mask:S.mode?.id==='rotate'&&S.moveFrom===k?rotateMask(p.mask):p.mask;
+   const rotate=activeRotation(k,p,performance.now());
+   if(rotate)drawRotatingPipe(ctx,rotate,x,y,tile,performance.now());
+   else if(wet&&S.flowing)drawWaterPipe(ctx,mask,x,y,tile,age,phase,p.source==='pre',k);
+   else drawPipe(ctx,mask,x,y,tile,wet,phase,p.source==='pre');
+  }
+ }
+
+ if(S.level.bonusRow!=null){
+  const k=key(S.level.bonusRow,n-1);
+  if(S.wet.has(k)&&(S.pipes[k]?.mask&2))paintOutsidePool(ctx,{side:'E',row:S.level.bonusRow,col:n-1},true,true);
+ }
+ if(!S.ended&&!S.flowing&&['bomb','shi'].includes(S.mode?.id)){
+  for(const src of sourceEntries(S.level)){
+   const g=sourceGeometry(S.level,src);fill(ctx,'rgba(38,43,38,.48)',g.x-g.size/2,g.y-g.size/2,g.size,g.size);
+   ctx.fillStyle='#e3d8bc';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText('×',g.x,g.y+3);
+  }
+ }
+
+ drawFlowEffects();drawPlacementFeedback(performance.now());drawToolEffects(performance.now());
+}
+function buildGrid(){
+ const g=$('grid');g.innerHTML='';g.style.left=bx/W*100+'%';g.style.top=by/H*100+'%';g.style.width=boardW/W*100+'%';g.style.height=boardW/H*100+'%';g.style.gridTemplateColumns='repeat('+S.level.n+',1fr)';
+ for(let r=0;r<S.level.n;r++)for(let c=0;c<S.level.n;c++){let b=document.createElement('button');b.className='cellbtn';b.dataset.k=key(r,c);if(S.terrain[b.dataset.k]==='void'){b.disabled=true;b.className='cellbtn void-cell';b.setAttribute('aria-hidden','true')}b.setAttribute('aria-label','第'+(r+1)+'行第'+(c+1)+'列');b.onclick=()=>operate(key(r,c));g.append(b)}
+ renderMapLabels($('gameMapLabels'),S.level);
+}
+function thumb(canvas,mask,wet=false){let c=canvas.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,canvas.width,canvas.height);if(mask)drawPipe(c,mask,3,3,canvas.width-6,wet)}
+function displayTime(){$('clock').classList.toggle('v35-paused',overlayType==='lesson35');$('clockCaption').textContent=overlayType==='lesson35'?'教学 · 计时暂停':S.repair?'维修 · 计时暂停':(wrenchLessonActive()||roleLessonActive()||S.tutorialStep===1)?'教学 · 计时暂停':'剩余时间';const t=Math.max(0,Math.ceil(S.remaining));$('timer').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');$('clock').classList.toggle('warning',t<=15)}
+function modeButton(id){return S.mode&&S.mode.id===id}
+function update(){
+ if(!S.level)return;let r=role();const repairing=!!S.repair,roleTeach=roleLessonActive(),lesson=wrenchLessonActive(),lessonRepair=lesson&&S.wrenchLesson.phase==='repair';$('skillButton').hidden=!skillOpen(S.level);document.querySelector('.itemrow').hidden=!bagOpen(S.level);$('gameScreen').classList.toggle('no-skill',!skillOpen(S.level));$('rolePic').src=ASSET_DATA['role_'+r.id];$('speechPic').src=ASSET_DATA['role_'+r.id];$('speechName').textContent=r.name;$('speechCharacter').dataset.role=r.id;$('roleName').textContent=r.name;$('roleJob').textContent=r.job;$('skillPic').src=ASSET_DATA[r.icon];$('skillName').textContent=r.id==='market'?(S.stash?'取回':'囤积'):r.skill;$('skillCount').textContent=r.id==='market'?(S.stash?'暂存 1 件':S.stashCycle?'已使用':'暂存 1 次'):(S.skillUsed?'已使用':'剩余 1 次');
+ $('skillButton').classList.toggle('active',!!S.mode&&S.mode.kind==='skill');$('skillButton').classList.toggle('used',S.skillUsed&&!S.stash);$('skillButton').disabled=!skillOpen(S.level)||S.ended||S.flowing||repairing||lesson||roleTeach&&!roleLessonSkillAllowed()||S.skillUsed&&!S.stash;
+ $('skillButton').classList.toggle('role-lesson-skill',roleTeach&&roleLessonSkillAllowed()&&!S.mode);
+ $('stashPreview').classList.toggle('show',!!S.stash);thumb($('stashPreview'),S.stash);
+ updateBagSlots();
+ for(let j=0;j<4;j++){thumb($('hand'+j),S.queue[j]);if(j===0)$('currentSlot').setAttribute('aria-label','当前材料：'+(NAMES[S.queue[j]]||'空'))}
+ $('discardButton').disabled=!S.discards||S.ended||S.flowing||repairing||lesson||roleTeach;$('discardCount').textContent=S.discards;$('flowButton').disabled=repairing||lesson||roleTeach;$('flowLabel').textContent=S.ended?'结算':S.flowing?'跳过动画':'放水';$('flowButton').classList.toggle('flow-skip',S.flowing);$('flowButton').setAttribute('aria-label',S.flowing?'跳过放水动画并查看结算':S.ended?'查看结算':'放水');$('flowButton').classList.toggle('result-act',S.ended);$('currentSlot').disabled=S.ended||S.flowing||repairing||lessonRepair||roleTeach&&!roleLessonPlacing();$('currentSlot').classList.toggle('role-lesson-card',roleTeach&&(roleLessonPlacing()||S.roleLesson.phase==='stash'));$('currentSlot').classList.toggle('wrench-lesson-card',lesson&&S.wrenchLesson.phase==='wrong');$('helpButton').disabled=repairing;$('restartButton').disabled=S.flowing||S.awaitingRevive;
+ $('stageButton').disabled=!S.ended||S.awaitingRevive;$('stageButton').innerHTML='第 '+String(S.level.id).padStart(2,'0')+' 关 <span>'+S.level.name+(S.index===0||lesson||roleTeach?' · 教学':S.assisted?' · 辅助':'')+(S.ended&&!S.awaitingRevive?' ▾':'')+'</span>';
+ $('grid').classList.toggle('locked',S.ended||S.flowing);
+ for(let b of $('grid').children){
+  let k=b.dataset.k;const p=S.pipes[k],t=S.terrain[k],undoable=!repairing&&!S.mode&&!S.ended&&!S.flowing&&canUndo(k);
+  b.classList.toggle('chosen',k===S.moveFrom);
+  b.classList.toggle('repair-available',repairing&&S.repair.left>0&&selfPipe(p));
+  b.classList.toggle('repair-hint',repairing&&S.repair.hints.some(x=>x.k===k));
+  b.classList.toggle('repair-selected',repairing&&S.repair.selected===k);
+  b.classList.toggle('undoable',undoable);
+  b.classList.toggle('teach-undo',undoable&&S.index===0&&S.tutorialStep===1);
+  b.classList.toggle('guide',!repairing&&S.index===0&&S.tutorialStep!==1&&!undoable&&!S.mode&&!S.ended&&!S.flowing&&k===S.tutorialRoute.find(q=>!S.pipes[q]&&!S.terrain[q]));
+  b.classList.toggle('target',!!S.mode&&eligibleMode(k));
+  const lessonTarget=lesson&&k===wrenchLessonTarget(),lessonPreview=lessonRepair&&S.mode?.id==='rotate'&&S.moveFrom===k;
+  b.classList.toggle('wrench-lesson-cell',lessonTarget&&!lessonRepair);
+  b.classList.toggle('wrench-lesson-mismatch',lessonTarget&&lessonRepair&&!lessonPreview);
+  b.classList.toggle('wrench-lesson-preview',lessonTarget&&lessonPreview);
+  const roleTarget=roleTeach&&k===roleLessonTarget(),moveLesson=roleTeach&&S.roleLesson.id==='real'&&S.roleLesson.phase==='move';
+  b.classList.toggle('role-lesson-cell',roleTarget&&!moveLesson);
+  b.classList.toggle('role-lesson-source',roleTarget&&moveLesson&&!S.moveFrom);
+  b.classList.toggle('role-lesson-destination',roleTarget&&moveLesson&&!!S.moveFrom);
+  b.classList.toggle('compass-hint',!S.mode&&!S.ended&&!S.flowing&&k===S.hint);
+  b.classList.toggle('protected',!!S.mode&&['bomb','shi'].includes(S.mode.id)&&['house','tree','spring','high','void'].includes(t));
+  b.title=blockedTerrain(t)?TILE_LABELS[t]:p?(NAMES[p.mask]+(p.source==='pre'?'（预置）':undoable?' · 再次点击撤回':' · 不可撤回')):t==='dry'?'干裂田地 · 可铺设':'可铺田地';
+  if(repairing)b.title=selfPipe(p)?NAMES[p.mask]+' · 可维修':p?'预置水渠 · 不可维修':'非自铺水渠 · 不可维修';
+  if(lessonTarget)b.title=lessonRepair?(lessonPreview?'点击确认转向':'错向竖渠 · 使用扳手转向'):S.wrenchLesson.phase==='wrong'?'教学格 · 放置竖渠，然后使用扳手':'教学格 · 放置横渠';
+  if(roleTarget)b.title=moveLesson?(S.moveFrom?'教学格 · 搬到这里':'教学格 · 选择待搬水渠'):'教学格 · 铺设当前材料';
+  b.setAttribute('aria-label',b.dataset.k+' '+b.title);
+ }
+ renderRepairDock();displayTime();v35RefreshGuide();
+}
+function touchStart(){if(!S.started){S.started=true;S.lastTick=performance.now()}}
+function canPlace(k){const [r,c]=pos(k);return inside(r,c)&&!blockedTerrain(S.terrain[k])&&!S.pipes[k]}
+function rotateMask(mask){return ((mask<<1)&15)|((mask>>3)&1)}
+function selfPipe(p){return !!p&&p.source!=='pre'}
+function eligibleMode(k){
+ if(!S.mode)return false;const {id}=S.mode,p=S.pipes[k],t=S.terrain[k];
+ if(id==='ten')return canPlace(k);
+ if(id==='bomb'||id==='shi')return t==='rock'||!!p;
+ if(id==='hammer')return selfPipe(p);
+ if(id==='rotate')return (!wrenchLessonActive()||S.wrenchLesson.phase==='repair'&&k===S.wrenchLesson.target)&&selfPipe(p)&&rotateMask(p.mask)!==p.mask;
+ if(id==='real')return (!roleLessonActive()||k===roleLessonTarget())&&(S.moveFrom?canPlace(k):selfPipe(p));
+ return false;
+}
+function clearMode(){S.mode=null;S.moveFrom=null}
+function finishTutorial(){if(S.tutorialStep<2){S.tutorialStep=2;S.lastTick=performance.now()}}
+function settleAction(message,keepTutorial=false,hint=null){if(!keepTutorial)finishTutorial();S.hint=hint;clearMode();update();draw();if(message)say(message)}
+function operate(k,viaDrag=false){
+ if(S.ended||S.flowing||overlayType)return;if(S.repair){if(!viaDrag)selectRepairCell(k);return}
+ if(roleLessonActive()){
+  const placing=roleLessonPlacing();
+  if(k!==roleLessonTarget()||(placing?!!S.mode:!(S.roleLesson.id==='real'&&S.roleLesson.phase==='move'&&S.mode?.id==='real'))){
+   rejectRoleLesson();return;
+  }
+ }
+ if(wrenchLessonActive()){
+  const phase=S.wrenchLesson.phase;
+  if(k!==wrenchLessonTarget()||phase==='repair'&&S.mode?.id!=='rotate'||phase!=='repair'&&!!S.mode){rejectWrenchLesson();return}
+ }
+ if(S.mode){doMode(k);return}
+ if(!inside(...pos(k))||S.terrain[k]==='void'){SFX.play('invalid');say('这里不是农田，不能铺渠或改造。');return}
+ if(blockedTerrain(S.terrain[k])){SFX.play('invalid');say(S.terrain[k]==='rock'?'石块格计入灌溉目标，清除后才能铺渠。可使用阿石技能或炸药。':(TILE_LABELS[S.terrain[k]]||'这里')+'是固定地形，不能铺设。');return}
+ if(S.pipes[k]){
+  if(!viaDrag&&canUndo(k)){undo(k);return}
+  SFX.play('invalid');say(viaDrag?'材料只能拖到空田格，撤回请再次点击带黄色标记的水渠。':S.pipes[k].source==='pre'?'这是村民预埋的老水渠，不能撤回。':'只能撤回最后铺下且带有黄色标记的水渠。');return
+ }
+ if(!S.queue.length){SFX.play('invalid');say('没有可用材料。');return}
+ touchStart();const mask=S.queue.shift();S.pipes[k]={mask,source:'hand'};S.last={k,mask};placementFeedback(k,mask);
+ if(roleLessonActive()){
+  const l=S.roleLesson;
+  if(l.id==='real')l.phase='move';
+  else if(l.phase==='place-first')l.phase='retrieve';
+  else {l.phase='done';S.lastTick=performance.now()}
+  settleAction(l.phase==='done'?'阿市：存、铺、取回，全都学会了！没丢一件材料，继续自由铺渠吧。':roleLessonPrompt());animateQueue('advance');return;
+ }
+ if(wrenchLessonActive()){
+  S.wrenchLesson.phase=S.wrenchLesson.phase==='first'?'wrong':'repair';
+  settleAction(wrenchLessonPrompt());animateQueue('advance');return;
+ }
+ if(S.tutorialStep===0){S.tutorialStep=1;settleAction('阿石：看见黄色四角和 ↶ 了吗？再点一下刚铺的水渠，把材料收回来。',true)}
+ else {const remind=S.index===1&&!S.undoHintShown;S.undoHintShown=true;settleAction('已铺设'+NAMES[mask]+'。'+(S.level.id===5&&!S.used.rotate?'点击扳手，再选择自铺水渠预览转向。':S.level.id===3&&!S.skillUsed?'点击爆破技能试试清除石块。':S.level.id===8&&!S.skillUsed?'点击十字技能可额外铺一个十字件。':S.level.id===10&&!S.skillUsed?'点击改道技能试试移动水渠。':S.level.id===12&&!S.stashCycle?'点击囤积可暂存当前材料。':remind?'再次点击黄色四角标记的田格可撤回。':'继续连接水渠接口。'))}
+ animateQueue('advance');
+}
+function canUseItem(slot,id){const it=getItem(id);return !!it&&bagOpen(S.level)&&itemPlayable(S.level,id)&&S.bag?.[slot]===id&&(!it.once||!(S.used[id]>0))}
+function consumeItem(slot,id){
+ if(!canUseItem(slot,id))return false;
+ const it=getItem(id);S.bag[slot]=null;S.used[id]=(S.used[id]||0)+1;S.penalty+=it.cost;
+ if(id==='cross')S.itemCross++;
+ if(id!=='time')S.last=null;
+ touchStart();return true;
+}
+function consumeMode(){
+ const {id,kind,slot}=S.mode;
+ if(kind==='skill'){S.skillUsed=true;S.last=null;touchStart();return true}
+ return consumeItem(slot,id);
+}
+function doMode(k){
+ const {id,kind,slot}=S.mode,p=S.pipes[k],t=S.terrain[k];
+ if(kind==='item'&&!canUseItem(slot,id)){clearMode();update();draw();return}
+ if(!eligibleMode(k)){
+  SFX.play('invalid');say(['house','tree','spring','high','void'].includes(t)&&['shi','bomb'].includes(id)?'这是人家的东西，不能炸。':p?.source==='pre'&&['real','hammer','rotate'].includes(id)?'预置水渠不能移动、回收或改向。':id==='rotate'&&p?.mask===15?'十字渠旋转后没有变化，不消耗道具。':'请选择高亮的有效目标。');return
+ }
+ if(id==='real'){
+  if(!S.moveFrom){S.moveFrom=k;SFX.play('select');update();say(roleLessonActive()?roleLessonPrompt():'选中这段水渠，再点击一个空田格。');return}
+  const old=S.moveFrom,teaching=roleLessonActive();if(!consumeMode())return;S.pipes[k]=S.pipes[old];delete S.pipes[old];resetStreak();placementFeedback(k,S.pipes[k].mask,false);
+  if(teaching){S.roleLesson.phase='done';S.lastTick=performance.now()}
+  settleAction(teaching?'阿实：搬对啦！水渠已经接上缺口。改道技能本局已使用，继续自由铺渠吧。':role().use);toolFeedback('real',{k,from:old,mask:S.pipes[k].mask});return
+ }
+ if(id==='rotate'){
+  if(S.moveFrom!==k){S.moveFrom=k;SFX.play('select');update();draw();say(wrenchLessonActive()?wrenchLessonPrompt():'已预览顺时针旋转 90°，再次点击此格确认；再点道具可取消。');return}
+  const oldMask=p.mask,teaching=wrenchLessonActive()&&k===S.wrenchLesson.target;
+  if(teaching&&rotateMask(oldMask)!==S.wrenchLesson.expected){rejectWrenchLesson();return}
+  if(!consumeMode())return;p.mask=rotateMask(p.mask);resetStreak();placementFeedback(k,p.mask,false);
+  if(teaching){S.wrenchLesson.phase='done';S.lastTick=performance.now()}
+  settleAction(teaching?'阿石：修好啦！竖渠变成横渠，水路接上了。扳手已消耗，现在继续自由铺渠！':'水渠已改向，背包中的扳手已消耗。');toolFeedback('rotate',{k,slot,mask:p.mask,oldMask,pipe:p});return
+ }
+ if(id==='hammer'){
+  const mask=p.mask;if(!consumeMode())return;delete S.pipes[k];S.queue.unshift(mask);resetStreak();settleAction('回收成功！原水渠已回到当前材料位。');animateQueue('return');toolFeedback('hammer',{k,mask,slot});return
+ }
+ if(id==='shi'||id==='bomb'){
+  if(!consumeMode())return;if(t==='rock')delete S.terrain[k];else delete S.pipes[k];resetStreak();settleAction(kind==='skill'?(t==='rock'?'石块已清除，灌溉目标总格数不变。请铺渠通水！':role().use):'爆破成功！'+(t==='rock'?' 清出的田格现在可以铺渠。':''));toolFeedback(id,{k,slot,terrain:t,mask:p?.mask});return
+ }
+ if(id==='ten'){
+  if(!consumeMode())return;S.pipes[k]={mask:15,source:'skill'};resetStreak();placementFeedback(k,15,false);settleAction(role().use);toolFeedback('ten',{k,mask:15});return
+ }
+}
+function selectMode(kind,id,slot=null){
+ if(S.ended||S.flowing||overlayType||S.repair)return;
+ if(roleLessonActive()&&!(kind==='skill'&&id==='real'&&roleLessonSkillAllowed())){rejectRoleLesson();return}
+ if(wrenchLessonActive()&&(S.wrenchLesson.phase!=='repair'||kind!=='item'||id!=='rotate')){rejectWrenchLesson();return}
+ if(S.mode?.id===id&&S.mode.kind===kind&&S.mode.slot===slot){SFX.play('click');clearMode();update();draw();say(roleLessonActive()?roleLessonPrompt():wrenchLessonActive()?wrenchLessonPrompt():S.tutorialStep===1?'阿石：再点一下带黄色 ↶ 标记的水渠，就能收回。':'已取消，继续铺渠。');return}
+ S.mode={kind,id,slot};S.moveFrom=null;SFX.play('select');update();draw();
+ const instructions={shi:'选择石块或水渠进行爆破（树木、房屋、泉眼、土坎不可炸）。',ten:'点击空田格放置技能十字管。',real:'选择自铺水渠，再选择目标空格。',bomb:'选择石块或水渠。树木、房屋、泉眼、土坎及水池不可炸。',hammer:'选择任意自铺水渠，回收至当前材料位。',rotate:'选择自铺水渠预览顺时针改向，再点该格确认。'};
+ say(roleLessonActive()?roleLessonPrompt():wrenchLessonActive()?wrenchLessonPrompt():(instructions[id]||'请选择有效目标。')+' 再点图标可取消。')
+}
+function skill(){
+ if(!skillOpen(S.level)||S.ended||S.flowing||overlayType||S.repair||wrenchLessonActive())return;if(roleLessonActive()&&!roleLessonSkillAllowed()){rejectRoleLesson();return}const r=role();if(r.id==='market'){
+  if(S.stash){touchStart();const mask=S.stash;S.queue.unshift(mask);S.stash=null;S.skillUsed=true;S.stashCycle=true;S.last=null;resetStreak();if(roleLessonActive())S.roleLesson.phase='place-second';settleAction(roleLessonActive()?roleLessonPrompt():'取回暂存材料，原当前材料顺延。');animateQueue('return');toolFeedback('stashOut',{mask});return}
+  if(S.stashCycle||S.skillUsed)return;touchStart();S.stash=S.queue.shift();S.stashCycle=true;S.last=null;resetStreak();if(roleLessonActive())S.roleLesson.phase='place-first';settleAction(roleLessonActive()?roleLessonPrompt():'这根我先替你收着。再次点击可取回。');animateQueue('advance');toolFeedback('stashIn',{mask:S.stash});return
+ }
+ if(!S.skillUsed)selectMode('skill',r.id)
+}
+function suggestPlacement(){
+ const mask=S.queue[0];if(!mask)return null;
+ const current=simulate(),before=current.visited.size;let best=null,bestScore=-Infinity;
+ for(let r=0;r<S.level.n;r++)for(let c=0;c<S.level.n;c++){
+  const k=key(r,c);if(!canPlace(k))continue;
+  S.pipes[k]={mask,source:'hand'};const next=simulate();delete S.pipes[k];
+  if(!next.visited.has(k)||next.visited.size<=before)continue;
+  let exits=0;for(const d of DIRS)if(mask&d.bit&&inside(r+d.dr,c+d.dc)&&canPlace(key(r+d.dr,c+d.dc)))exits++;
+  const score=(next.visited.size-before)*100+exits*5+(S.tutorialRoute.indexOf(k)>=0?1:0);
+  if(score>bestScore){bestScore=score;best=k}
+ }
+ return best;
+}
+function item(it,slot=S.bag?.indexOf(it.id)){
+ if(S.ended||S.flowing||overlayType||S.repair||!canUseItem(slot,it.id))return;
+ if(roleLessonActive()){rejectRoleLesson();return}
+ if(wrenchLessonActive()&&(S.wrenchLesson.phase!=='repair'||it.id!=='rotate')){rejectWrenchLesson();return}
+ if(!tickClock())return;
+ if(it.id==='time'){
+  if(S.remaining<=0)return;if(!consumeItem(slot,it.id))return;S.remaining+=15;settleAction('沙漏已使用，本关时间增加 15 秒。');toolFeedback('time',{slot});return
+ }
+ if(it.id==='cross'){
+  if(!consumeItem(slot,it.id))return;S.queue.unshift(15);resetStreak();settleAction('十字水渠已加入当前材料位；原队列后移。−50 分。');animateQueue('return');toolFeedback('cross',{slot});return
+ }
+ if(it.id==='cart'){
+  if(!consumeItem(slot,it.id))return;const oldMasks=S.queue.slice(0,4),fresh=Array.from({length:4},()=>MASKS[Math.floor(Math.random()*MASKS.length)]);S.queue.splice(0,4,...fresh);resetStreak();settleAction('推车已随机替换当前与后续 3 件材料。');animateQueue('shuffle');toolFeedback('cart',{slot,oldMasks});return
+ }
+ if(it.id==='compass'){
+  const k=suggestPlacement();
+  if(!k){SFX.play('invalid');clearMode();update();draw();say('当前材料没有可直接接通水源的推荐位置，未消耗指南针。');return}
+  if(!consumeItem(slot,it.id))return;settleAction('指南针：蓝绿色高亮处可接通水源。请铺下当前材料。',false,k);toolFeedback('compass',{slot,k});return
+ }
+ selectMode('item',it.id,slot);
+}
+function canUndo(k){return !wrenchLessonActive()&&!roleLessonActive()&&!!S.last&&S.last.k===k&&S.pipes[k]?.source==='hand'&&S.pipes[k]?.mask===S.last.mask}
+function animateUndo(k,mask){
+ const slot=$('currentSlot');slot.classList.remove('returned');void slot.offsetWidth;slot.classList.add('returned');
+ if(!document.body||reducedFX())return;
+ const cell=Array.from($('grid').children).find(b=>b.dataset.k===k);if(!cell?.getBoundingClientRect)return;
+ const from=cell.getBoundingClientRect(),to=slot.getBoundingClientRect(),c=document.createElement('canvas');
+ if(typeof c.animate!=='function')return;
+ c.className='undo-flight';c.width=c.height=40;thumb(c,mask);const size=Math.min(from.width,from.height,58);
+ Object.assign(c.style,{width:size+'px',height:size+'px',left:(from.left+(from.width-size)/2)+'px',top:(from.top+(from.height-size)/2)+'px'});
+ document.body.append(c);
+ const dx=to.left+to.width/2-(from.left+from.width/2),dy=to.top+to.height*.4-(from.top+from.height/2);
+ const a=c.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate(0,-6px) scale(1.08)',offset:.18,opacity:1},{transform:'translate('+dx+'px,'+dy+'px) scale(.55)',opacity:.1}],{duration:260,easing:'ease-in-out',fill:'forwards'});
+ trackToolAnimation(a,c);
+}
+function undo(k){
+ if(S.ended||S.flowing||overlayType||S.repair||S.mode||!canUndo(k))return;
+ const mask=S.last.mask,teaching=S.tutorialStep===1;
+ resetStreak();SFX.play('undo');animateUndo(k,mask);delete S.pipes[k];S.queue.unshift(mask);S.last=null;
+ settleAction(teaching?'阿石：收回成功！只有最后放下的一件能撤回。继续沿高亮田格修渠吧！':'已撤回最后铺设的水渠，材料回到当前位。');animateQueue('return');
+}
+function discard(){if(roleLessonActive()){rejectRoleLesson();return}if(wrenchLessonActive()){rejectWrenchLesson();return}if(!S.discards||S.ended||S.flowing||overlayType||S.repair)return;touchStart();const removed=S.queue.shift();S.discards--;S.discardUsed++;S.last=null;resetStreak();SFX.play('discard');settleAction('已弃掉当前材料，后续材料自动补入。');animateQueue('discard',removed)}
+function simulate(){
+ const visited=new Set(),queue=[],depth={};
+ function seed(k,d=0){if(visited.has(k))return;visited.add(k);depth[k]=d;queue.push(k)}
+ for(const src of sourceEntries(S.level)){const k=key(src.row,src.col);if(!blockedTerrain(S.terrain[k])&&(S.pipes[k]?.mask&sourceBit(src.side)))seed(k)}
+ for(const [k,t] of Object.entries(S.terrain))if(t==='spring')seed(k);
+ for(let i=0;i<queue.length;i++){const k=queue[i],[r,c]=pos(k),p=S.pipes[k],ports=S.terrain[k]==='spring'?15:(p?.mask||0);
+  for(const d of DIRS){if(!(ports&d.bit))continue;const nr=r+d.dr,nc=c+d.dc,nk=key(nr,nc);if(!inside(nr,nc)||blockedTerrain(S.terrain[nk])||!S.pipes[nk]||!(S.pipes[nk].mask&d.opp))continue;seed(nk,depth[k]+1)}
+ }
+ const target=S.level.bonusRow==null?null:key(S.level.bonusRow,S.level.n-1);
+ return {visited,depth,bonusConnected:!!target&&visited.has(target)&&!!(S.pipes[target]?.mask&2)}
+}
+function zoneCoverage(z,sim){const [r0,c0,r1,c1]=z.rect;let total=0,wet=0;for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const k=key(r,c),t=S.terrain[k];if(!countsAsLand(t))continue;total++;if(sim.visited.has(k))wet++}return total?wet/total:0}
+function hasRealBranch(sim){for(const k of sim.visited){const p=S.pipes[k];if(!p)continue;const [r,c]=pos(k);let degree=0;for(const d of DIRS){if(!(p.mask&d.bit))continue;const nk=key(r+d.dr,c+d.dc);if(sim.visited.has(nk)&&(S.terrain[nk]==='spring'||(S.pipes[nk]?.mask&d.opp)))degree++;else if(sourceEntries(S.level).some(src=>src.row===r&&src.col===c&&src.side===d.name))degree++}if(degree>=3)return true}return false}
+function challengeMet(sim){switch(S.level.challengeType){case 'allRocks':return S.level.blocks.filter(b=>b[2]==='rock').every(([r,c])=>sim.visited.has(key(r,c)));case 'zones':return S.level.zones.every(z=>zoneCoverage(z,sim)>=.8);case 'branch':return hasRealBranch(sim);case 'noDiscard':return S.discardUsed===0;case 'noCross':return S.itemCross===0;case 'dryAll':return Object.entries(S.terrain).filter(([,t])=>t==='dry').every(([k])=>sim.visited.has(k));case 'bonus':return sim.bonusConnected;case 'noSkill':return !S.skillUsed&&!S.stashCycle;default:return true}}
+function beginFlow(){
+ if(overlayType||S.repair)return;if(S.flowing){finishFlow(flowToken);return}if(S.ended){SFX.play('click');showResult();return}
+ if(wrenchLessonActive()){rejectWrenchLesson();return}
+ if(roleLessonActive()){rejectRoleLesson();return}
+ SFX.stopChannel('villager');SFX.stopChannel('ambience');clearFeedback();clearMode();S.started=true;S.flowing=true;S.last=null;const token=++flowToken;
+ const sim=simulate(),total=landCount(S.level,S.terrain),cnt=sim.visited.size,rate=cnt/total;
+ let challenge=challengeMet(sim);
+ if(S.assisted)challenge=true;
+ const passed=rate>=.6,three=S.revives===0&&rate>=.9&&S.elapsed<=S.base*.7&&challenge,stars=!passed?0:three?3:rate>=.8?2:1;
+ const points=Math.max(0,Math.round(rate*600+Math.max(0,(S.base-S.elapsed)/S.base)*200+(S.elapsed<=S.base*.4?120:0)+(sim.bonusConnected?80:0)-S.penalty));
+ S.result={total,cnt,rate,passed,stars,challenge,points,bonusConnected:sim.bonusConnected,sim,revives:S.revives,assisted:S.assisted};
+ S.wet=new Set();update();say('正在引水……清水顺着已连通的水渠向前流。');
+ const maxDepth=Math.max(0,...Object.values(sim.depth)),step=Math.min(180,Math.max(65,2400/Math.max(1,maxDepth))),lead=240;
+ const harvestAt=lead+maxDepth*step+760,harvestHold=rate>=.8?820:260,duration=harvestAt+harvestHold;
+ const incoming={};
+ for(const k of sim.visited){
+  const [r,c]=pos(k),m=S.pipes[k]?.mask||0;let bits=0;
+  for(const d of DIRS){
+   if(!(m&d.bit))continue;
+   const nk=key(r+d.dr,c+d.dc);
+   if(sim.depth[nk]===sim.depth[k]-1&&(S.terrain[nk]==='spring'||(S.pipes[nk]?.mask&d.opp)))bits|=d.bit;
+   if(sim.depth[k]===0&&sourceEntries(S.level).some(src=>src.row===r&&src.col===c&&src.side===d.name))bits|=d.bit;
+  }
+  incoming[k]=bits;
+ }
+ S.flowVisual={lead,step,fill:Math.min(160,step+45),harvestAt,harvestHold,duration,elapsed:0,incoming,celebrated:false};
+ SFX.syncAmbience();SFX.play('flowStart');
+ if(reducedFX()){finishFlow(token);return}
+ SFX.startWater(harvestAt/1000);
+ const start=performance.now();
+ function anim(now){
+  if(token!==flowToken||!S.flowing)return;
+  const v=S.flowVisual;v.elapsed=Math.max(0,Math.min(duration,now-start));
+  for(const k of sim.visited)if(v.elapsed>=lead+sim.depth[k]*step)S.wet.add(k);
+  if(v.elapsed>=harvestAt&&!v.celebrated){
+   v.celebrated=true;SFX.stopWater();
+   if(harvestTier()){SFX.play('harvest',harvestTier()===2);SFX.sprout(harvestTier()===2);say(harvestTier()===2?'整片田地都喝饱了水！金色丰收！':'大片田地恢复生机，丰收在望！')}
+  }
+  draw(Math.floor(v.elapsed/65));
+  if(v.elapsed<duration){animationID=requestAnimationFrame(anim);return}
+  finishFlow(token);
+ }
+ animationID=requestAnimationFrame(anim)
+}
+function finishFlow(token){
+ if(token!==flowToken||!S.flowing||!S.result)return;
+ // Natural completion and Skip use exactly one finalizer; never issue rewards twice.
+ cancelAnimationFrame(animationID);animationID=0;flowToken++;
+ const a=S.result,sim=a.sim,hadHarvest=!!S.flowVisual?.celebrated;
+ SFX.stopWater();SFX.play(a.passed?'win':'fail',a.stars);
+ S.flowing=false;S.ended=true;S.flowVisual=null;S.wet=sim.visited;S.awaitingRevive=!a.passed;
+ S.freshResult=true;
+ if(!reviveEligible()){S.awaitingRevive=false;commitSettlement()}
+ update();draw();say(a.passed?role().success:role().fail);showResult();
+  if(a.passed){SFX.villagers(a.rate,a.stars);if(!hadHarvest&&a.rate>=.8){SFX.sprout(a.cnt===a.total);if(a.cnt===a.total)SFX.play('fullHarvest')}}
+}
+// Story stays in the village's own coordinate space, while all other modals remain viewport-based.
+function mountModal(type){
+ const overlay=$('overlay'),host=type==='intro'&&homeActive?$('homeScreen'):document.body;
+ if(host&&typeof host.appendChild==='function'&&overlay.parentElement!==host)host.appendChild(overlay);
+}
+function openModal(title,html,type){v35HideGuide();$('overlay').classList.toggle('v35-lesson-mode',type==='lesson35');if(homeActive)clearVillageHighlight();if(overlayType!==type){SFX.stopChannel('villager');if(type==='ad')SFX.stopChannel('ambience')}mountModal(type);overlayType=type;SFX.syncAmbience();const toHome=type==='result'&&!!S.result?.committed;$('closeModal').textContent=toHome?'回到村庄':'×';$('closeModal').classList.toggle('go-home',toHome);$('closeModal').setAttribute('aria-label',toHome?'回到村庄':'关闭');$('modalTitle').textContent=title;$('modalContent').innerHTML=html;$('overlay').classList.toggle('preparing',type==='prepare'||type==='shop');$('overlay').classList.toggle('story-mode',type==='intro');$('overlay').classList.toggle('result-mode',type==='result');$('overlay').classList.add('show')}
+function closeModal(){$('overlay').classList.remove('v35-lesson-mode');$('overlay').classList.remove('show');$('overlay').classList.remove('preparing');$('overlay').classList.remove('story-mode');$('overlay').classList.remove('result-mode');mountModal('');overlayType='';if(S.level)S.lastTick=performance.now();SFX.syncAmbience();v35RefreshGuide()}
+function commitSettlement(){
+ const a=S.result;if(!a||a.committed||S.awaitingRevive)return;
+ const first=a.passed&&!P.rewards.includes(S.level.id);
+ S.stash=null;P.gamesSinceInterstitial++;if(a.passed){P.failStreak=0;recordBest(a)}else P.failStreak++;
+ a.gold=first?Math.floor(a.points/150):0;a.firstClear=first;a.usedCount=bagCount(P.bag)-bagCount(S.bag);
+ if(a.passed)a.villageFeedback=selectVillageFeedback(a);
+ if(a.passed){
+  P.bag=[...S.bag];
+  if(first){P.gold+=a.gold;P.rewards.push(S.level.id)}
+  unlockedLevel=Math.max(unlockedLevel,Math.min(S.index+1,LEVELS.length-1));P.unlocked=unlockedLevel;
+ }else {S.bag=[...P.bag];S.used={}}
+ a.committed=true;
+ // A checkpoint records the actual final board and reward; refreshing never reissues coins.
+ const {sim,...result}=a;P.checkpoint={index:S.index,result,terrain:S.terrain,pipes:S.pipes,wet:[...S.wet],queue:[...S.queue],elapsed:S.elapsed,remaining:S.remaining,base:S.base,revives:S.revives,reviveAdded:S.reviveAdded,assisted:S.assisted};saveEconomy();
+}
+function bagMarkup(bag=P.bag){
+ return '<div class="bag-grid" aria-label="背包">'+Array.from({length:6},(_,i)=>{
+  const it=getItem(bag[i]),lock=i>=P.capacity;
+  return '<div class="bag-cell '+(lock?'bag-locked':it?'filled':'empty')+'" title="'+(lock?'未扩容':it?it.desc:'空位')+'">'+(lock?'<span class="bag-mark">🔒</span><small>未扩容</small>':it?'<img src="'+itemArt(it)+'" alt=""><small>'+it.name+'</small>':'<span class="bag-mark">+</span><small>空位</small>')+'</div>'
+ }).join('')+'</div>';
+}
+function coinText(){return '<span class="coin-icon" aria-hidden="true">¥</span><b>'+P.gold+'</b>'}
+function dismissModal(){
+ if(overlayType==='lesson35')return;
+ if(overlayType==='restart'){cancelRestart();return}
+ if(overlayType==='ad'){finishMockAd('cancel');return}
+ if(overlayType==='revive'){finalizeFailure();return}
+ if(overlayType==='supply'){supplyChoice=null;supplySlots=[];showResult();return}
+ if(overlayType==='reward-replace'){cancelRewardReplace();return}
+ if(overlayType==='rank'){backRank();return}
+ if(overlayType==='level-preview'){closePreview();return}
+ if(overlayType==='home')return;
+ if(['home-bag','home-supply','home-settings'].includes(overlayType)){showHome('home');return}
+ if(overlayType==='shop'){
+  const from=shopCtx?.from;shopCtx=null;
+  if(from==='prepare'&&prep){renderPreparation();return}
+  if(homeActive){showHome('home');return}showResult();return
+ }
+ if(overlayType==='prepare'){prep=null;if(homeActive)showHome('home');else showResult();return}
+ if((overlayType==='result'||overlayType==='levels')&&S.result?.committed){showHome('result');return}
+ if(homeActive){showHome('home');return}
+ closeModal();
+}
+function openShop(index=null,from='result'){
+ if(!lobbyAllowed()||!shopOpen())return;
+  shopCtx={target:index,from};
+ const gifts=claimGifts();renderShop(gifts.length?'教学赠礼：'+gifts.join('、')+'已放入背包。':'');
+}
+function buyItem(id){
+ if(overlayType!=='shop'||!shopCtx)return;
+ const it=getItem(id);if(!it||!isUnlocked(id)){renderShop('道具尚未解锁。');return}
+ const slot=freeSlot();if(slot<0){renderShop('背包已满，请先在关卡中使用道具。');return}
+ if(P.gold<it.price){renderShop('金币不足。');return}
+ P.gold-=it.price;P.bag[slot]=id;saveEconomy();SFX.play('coin');renderShop('已购买 '+it.name+' ×1。');
+}
+function expandBag(){
+ if(overlayType!=='shop'||!shopCtx)return;
+ const cost=EXPAND_PRICES[P.capacity];
+ if(!cost||P.gold<cost){renderShop(!cost?'背包已达 6 格上限。':'金币不足，无法扩容。');return}
+ P.gold-=cost;P.capacity++;P.bag.push(null);saveEconomy();SFX.play('coin');const gifts=claimGifts();
+ renderShop('扩容成功！'+(gifts.length?'教学赠礼：'+gifts.join('、')+'已入包。':''));
+}
+function grantTestCoins(){
+ if(overlayType!=='shop'||!shopCtx||P.testFunded)return;
+ P.gold+=500;P.testFunded=true;saveEconomy();SFX.play('coin');renderShop('已领取一次性 Demo 测试金 500（正式版移除）。');
+}
+function renderShop(message=''){
+ if(!shopCtx)return;updateBagSlots();const scrollTop=overlayType==='shop'?($('prepScroll')?.scrollTop||0):(shopCtx.scrollTop||0),full=freeSlot()<0;
+ const goods=ITEMS.map(it=>{
+  const locked=!isUnlocked(it.id),poor=P.gold<it.price;
+  return '<div class="shop-card '+(locked?'locked':'')+'"><div class="shop-product"><div class="goods-art"><img src="'+itemArt(it)+'" alt=""></div><div><strong>'+it.name+'</strong><small>'+it.desc+'</small>'+(it.once?'<span class="limit-tag">单局限用 1 次</span>':'')+'</div></div><button class="shop-buy '+(locked?'lock-buy':'')+'" data-buy="'+it.id+'" '+(locked||full||poor?'disabled':'')+'>'+(locked?'第 '+ITEM_UNLOCK[it.id]+' 关解锁':'<span class="coin-mini">¥</span> '+it.price+' · '+(full?'背包已满':poor?'金币不足':'购买'))+'</button></div>'
+ }).join('');
+ const price=EXPAND_PRICES[P.capacity];
+ openModal('村庄杂货铺','<div class="shop-topbar"><div class="merchant-wallet shop-wallet"><span>金币</span><div>'+coinText()+'</div></div><button id="shopHome" class="subbtn shop-nav-btn">村庄</button><button id="shopRank" class="subbtn shop-nav-btn shop-rank-btn"> 排行榜</button></div><div class="prep-scroll" id="prepScroll"><div class="prep-section-head"><strong>我的背包</strong><small>'+bagCount()+' / '+P.capacity+' 格</small></div>'+bagMarkup()+'<div class="shop-expansion"><div><strong>背包扩容</strong><small>'+(price?'增加 1 个道具槽位':'已达 6 格上限')+'</small></div><button id="expandBag" class="subbtn" '+(!price||P.gold<price?'disabled':'')+'>'+(price?'<span class="coin-mini">¥</span> '+price+' 扩容':'已满级')+'</button></div><div class="prep-section-head"><strong>道具货架</strong><small>未解锁商品不可购买</small></div><div class="shop-grid">'+goods+'</div><p class="shop-notice" id="shopNotice" role="status">'+(message?message+' ':'')+(full?'背包已满，使用道具后才能继续购买。':message?'':'每个道具占 1 格，相同道具不叠加。')+(pendingGifts().length?' 教学赠礼待领取：可选择替换，也可等背包腾出空位后自动发放。':'')+'</p>'+giftMarkup()+dailyAdMarkup()+adPlaceholder()+'<div class="shop-test"><small>原型演示，测试金用于体验购买与扩容。正式版无此入口。</small><button id="testCoins" class="subbtn" '+(P.testFunded?'disabled':'')+'>'+(P.testFunded?'测试金已领取':'领取测试金 +500')+'</button></div></div><div class="prep-footer"><div class="modal-actions"><button id="shopCancel" class="subbtn">'+(shopCtx.from==='prepare'?'返回筹备':homeActive?'回到村庄':'返回结算')+'</button><button id="shopContinue" class="subbtn primary">'+(shopCtx.from==='prepare'?'返回筹备':shopCtx.target===null?'选择关卡':shopCtx.from!=='home'&&shopCtx.target===S.index&&S.result?.committed&&!S.result.passed?'补给后重试':'下一关筹备')+'</button></div></div>','shop');
+ for(const b of $('modalContent').querySelectorAll('[data-buy]'))b.onclick=()=>buyItem(b.dataset.buy);
+ bindDailyAds('shop');$('shopHome').onclick=()=>{shopCtx.scrollTop=$('prepScroll')?.scrollTop||0;showHome('shop')};$('shopRank').hidden=!rankOpen();$('shopRank').onclick=()=>{shopCtx.scrollTop=$('prepScroll')?.scrollTop||0;showRank('shop')};$('expandBag').onclick=expandBag;$('testCoins').onclick=grantTestCoins;$('shopCancel').onclick=dismissModal;
+ $('shopContinue').onclick=()=>{
+  if(!shopCtx)return;const {from,target}=shopCtx;shopCtx=null;
+  if(from==='prepare'&&prep){renderPreparation();return}
+  if(target===null){levelsModal();return}
+  if(from!=='home'&&target===S.index&&S.result?.committed&&!S.result.passed){retryLevel();return}
+  if(target===0){startLevel(0,0);return}
+  beginPreparation(target);
+ };
+ if($('prepScroll'))$('prepScroll').scrollTop=scrollTop;
+}
+function beginPreparation(index){
+ if(!lobbyAllowed()||index<=0||index>unlockedLevel||index>=LEVELS.length)return;
+  prep={index,role:validRole(LEVELS[index],S.role)};renderPreparation();
+}
+function choosePrepRole(i){
+ if(!prep||!Number.isInteger(i)||!ROLES[i]||fixedRole(LEVELS[prep.index])!==null||!allowedRoles(LEVELS[prep.index]).includes(i))return;
+ prep.role=i;renderPreparation(i);
+}
+function renderPreparation(focusValue=null){
+ if(!prep)return;
+ const l=LEVELS[prep.index],r=ROLES[prep.role];
+ const scrollTop=overlayType==='prepare'?($('prepScroll')?.scrollTop||0):0;
+ const roles=ROLES.map((person,i)=>{
+  const unlocked=allowedRoles(l).includes(i),fixed=fixedRole(l);
+  // All four slots stay in place. A future character has no portrait, name, job or skill in its card.
+  if(!unlocked)return '<div class="role-card role-mystery" role="img" aria-label="未知角色，第 '+roleLevel[i]+' 关解锁"><div class="mystery-portrait" aria-hidden="true"><i class="mystery-person"></i></div><strong>待解锁</strong><small>第 '+roleLevel[i]+' 关</small></div>';
+  const restricted=fixed!==null&&fixed!==i;
+  return '<button class="role-card '+(prep.role===i?'selected':'')+(restricted?' role-unavailable':'')+'" aria-pressed="'+(prep.role===i)+'" aria-label="'+person.name+'，'+person.job+'，技能：'+person.skill+(restricted?'，本关体验指定角色':'')+'" data-role="'+i+'" '+(restricted?'disabled':'')+'><img src="'+ASSET_DATA['role_'+person.id]+'" alt=""><strong>'+person.name+'</strong><small>'+person.job+'</small></button>';
+ }).join('');
+ openModal('第 '+String(l.id).padStart(2,'0')+' 关 · 筹备','<div class="prep-scroll" id="prepScroll"><p>'+l.name+' · '+actualFarmLabel(l)+'</p>'+(l.tip?'<div class="terrain-tip"><b>'+terrainSummary(l)+'</b><br>'+l.tip+'<br><b>三星挑战：</b>'+l.challenge+' · '+difficultyLabel(l)+'</div>':'')+'<div class="prep-section-head"><strong>'+(fixedRole(l)!==null?'本关固定角色':'选择角色')+'</strong><small>开局后不可更换</small></div><div class="prep-role-grid" role="group" aria-label="选择角色">'+roles+'</div><div class="prep-skill"><img alt="" src="'+ASSET_DATA[r.icon]+'"><div><strong>'+r.name+' · '+r.skill+'</strong><small>'+r.desc+'</small></div></div><div class="prep-section-head"><strong>本关背包</strong><span class="prep-count">'+bagCount()+' / '+P.capacity+' 格</span></div>'+bagMarkup()+'<p class="prep-hint">背包即库存，全部自动携带；筹备期间不计时。</p><div class="merchant-wallet compact"><span>剩余金币</span><div>'+coinText()+'</div></div></div><div class="prep-footer"><div class="modal-actions"><button id="prepCancel" class="subbtn">返回商店</button><button id="prepStart" class="subbtn primary">开始本关</button></div></div>','prepare');
+ for(const b of $('modalContent').querySelectorAll('[data-role]'))b.onclick=()=>choosePrepRole(Number(b.dataset.role));
+ $('prepCancel').onclick=()=>openShop(prep.index,'prepare');
+ $('prepStart').onclick=()=>{if(prep&&overlayType==='prepare'){const p=prep;startLevel(p.index,p.role)}};
+ if($('prepScroll'))$('prepScroll').scrollTop=scrollTop;
+ if(focusValue!==null){const b=$('modalContent').querySelector('[data-role="'+focusValue+'"]');if(b&&b.focus)b.focus({preventScroll:true})}
+}
+function retryLevel(){if(!S.ended||!S.result?.committed)return;startLevel(S.index,S.role)}
+// Restarting an uncommitted run discards only session state. Inventory is restored
+// from P.bag by startLevel; committed rewards and daily ad limits are never reset.
+function requestRestart(){
+ if(!S.level||homeActive||overlayType||S.flowing||S.awaitingRevive)return;
+ if(drag){try{current.releasePointerCapture(drag.id)}catch(e){}drag=null;ghost.style.display='none'}
+ const index=S.index,roleIndex=S.role,attempt=S;
+ const committed=!!S.result?.committed;
+ openModal('重玩本关？','<div class="restart-prompt"><div class="restart-seal" aria-hidden="true">↻</div><strong>第 '+String(S.level.id).padStart(2,'0')+' 关 · '+S.level.name+'</strong><p>重新开始后，当前铺设进度、计时与技能次数将重置。'+(committed?'已结算的奖励与道具消耗保持不变。':'本局已使用的道具将退回背包。')+'</p></div><div class="modal-actions"><button id="restartCancel" class="subbtn">继续游戏</button><button id="restartConfirm" class="subbtn primary">确认重玩</button></div>','restart');
+ $('restartCancel').onclick=cancelRestart;
+ $('restartConfirm').onclick=()=>{if(overlayType==='restart'&&S===attempt){startLevel(index,roleIndex)}};
+}
+function cancelRestart(){
+ if(overlayType!=='restart')return;
+ closeModal();$('restartButton').focus?.({preventScroll:true});
+}
+let previewIndex=0,previewOrigin='home';
+function renderPreviewBoard(index,canvas,full=false){
+ const keep={S,ctx,baseCanvas,H,bx,by,tile,boardW};
+ try{const level=LEVELS[index],terrain=levelTerrain(level),sol=solution(level,terrain),pipes={};for(const k of (full?sol.order:sol.order.slice(0,level.pre)))pipes[k]={mask:sol.nodes.get(k),source:sol.order.indexOf(k)<level.pre?'pre':'hand'};
+  S={level,index,terrain,pipes,wet:new Set(),ended:false,flowing:false,mode:null};layoutGeometry(level,264);canvas.width=W;canvas.height=H;ctx=canvas.getContext('2d');baseCanvas=document.createElement('canvas');baseCanvas.width=W;baseCanvas.height=H;
+  if(full)S.wet=simulate().visited;buildBase();draw();
+  if(canvas.id==='terrainPreviewCanvas'){
+   const frame=$('terrainPreviewMap');if(frame)frame.style.maxWidth=(280*W/H+4)+'px';
+   renderMapLabels($('previewMapLabels'),level);
+  }
+ }finally{({S,ctx,baseCanvas,H,bx,by,tile,boardW}=keep)}
+}
+function closePreview(){if(previewOrigin==='levels')levelsModal();else showHome('home')}
+function showLevelPreview(index=0,from=previewOrigin){
+ previewIndex=Math.max(0,Math.min(LEVELS.length-1,index));previewOrigin=from;const l=LEVELS[previewIndex];
+ openModal('青禾村 · 地形预览','<p>仅 Demo 查看全部二十道谜题，不展示标准解，不解锁或改变进度。</p><div class="preview-level-tabs">'+LEVELS.map((a,i)=>'<button class="subbtn '+(i===previewIndex?'primary':'')+'" data-preview="'+i+'">'+String(a.id).padStart(2,'0')+'</button>').join('')+'</div><div class="preview-heading"><strong>第 '+l.id+' 关 · '+l.name+'</strong><span>'+actualFarmLabel(l)+' · '+terrainSummary(l)+'</span></div><div class="terrain-preview-map" id="terrainPreviewMap"><canvas id="terrainPreviewCanvas" class="terrain-preview-canvas" width="260" height="264"></canvas><div class="map-label-layer preview-map-labels" id="previewMapLabels" role="group" aria-label="地图地标"></div></div><p class="terrain-tip">'+(l.tip||'基础地形与固定方向水渠。')+'<br><b>三星挑战：</b>'+l.challenge+' · '+difficultyLabel(l)+'</p>'+terrainLegend(l)+'<div class="modal-actions"><button class="subbtn" id="previewBack">返回</button><button class="subbtn primary" id="previewNext" '+(previewIndex===LEVELS.length-1?'disabled':'')+'>下一张地图</button></div>','level-preview');
+ renderPreviewBoard(previewIndex,$('terrainPreviewCanvas'));for(const b of $('modalContent').querySelectorAll('[data-preview]'))b.onclick=()=>showLevelPreview(Number(b.dataset.preview),previewOrigin);
+ $('previewBack').onclick=closePreview;$('previewNext').onclick=()=>showLevelPreview(previewIndex+1,previewOrigin)
+}
+function levelsModal(){
+ if(!lobbyAllowed())return;
+ openModal('选择已解锁关卡','<p>通关后解锁下一关。前几关固定阿石，商店和角色随进度解锁。</p><button id="levelPreview" class="subbtn preview-link">查看全部地形</button><div class="level-list">'+LEVELS.map((l,i)=>'<button data-level="'+i+'" class="leveloption '+(i===(homeActive?nextHomeIndex():S.index)?'selected':'')+'" '+(i>unlockedLevel?'disabled':'')+'><span><strong>第 '+String(l.id).padStart(2,'0')+' 关 · '+l.name+'</strong><br><small>'+actualFarmLabel(l)+' · '+terrainSummary(l)+' · '+(i>unlockedLevel?'未解锁':l.challenge)+'</small></span><span>'+(i>unlockedLevel?'🔒':'›')+'</span></button>').join('')+'</div><div class="modal-actions nav-actions"><button id="levelHome" class="subbtn">村庄</button><button id="levelRank" class="subbtn" '+(rankOpen()?'':'disabled')+'>排行榜</button></div><div class="modal-actions"><button id="done" class="subbtn primary">'+(homeActive?'回到村庄':'返回结算')+'</button></div>','levels');
+ for(const b of $('modalContent').querySelectorAll('[data-level]'))b.onclick=()=>{const i=Number(b.dataset.level);if(i<=unlockedLevel){enterLevel(i,homeActive?'home':'result')}};$('levelPreview').onclick=()=>showLevelPreview(S.index,'levels');$('done').onclick=()=>homeActive?showHome('home'):showResult();$('levelHome').onclick=()=>showHome('levels');$('levelRank').onclick=()=>{if(rankOpen())showRank('levels')};
+}
+function help(){
+ const l=S.level;
+ const row=(icon,title,desc,art='')=>'<li class="v36-help-row"><span class="v36-help-icon v36-icon-'+icon+'" aria-hidden="true">'+(art?'<img alt="" src="'+ASSET_DATA[art]+'">':icon==='undo'?'↶':icon==='discard'?'⇥':icon==='pipe'?'┛':'≋')+'</span><div><strong>'+title+'</strong><span>'+desc+'</span></div></li>';
+ const steps=[
+ row('water','引水入田','接通水源，让至少 60% 的田地喝到水！','pool'),
+ row('pipe','动手铺渠','点空田格放下当前水渠，接口要对上。'),
+ row('undo','放错不慌','再点最后铺下的普通水渠，即可收回。'),
+ row('discard','灵活变通','材料不合适？点「弃件」换下一件。'),
+ row('flow','开闸放水','铺好后点「放水」，看看收成吧！')
+ ].join('');
+ const extras=[];
+ if(skillOpen(l)){const r=role();const short={shi:'爆破：点石块或水渠清除。',ten:'十字：点空田格额外铺一件。',real:'改道：选自铺水渠，再选空格搬过去。',market:'囤积：点技能暂存，再点取回。'};extras.push('<b>'+r.name+'的技能：</b>'+ (short[r.id]||r.skill+'：按提示使用。') )}
+ if(bagOpen(l))extras.push('<b>道具：</b>点上方道具图标，按提示使用。');
+ const terrain=new Set(Object.values(S.terrain));
+ const notes=[];
+ if(terrain.has('rock'))notes.push('石块也算灌溉目标，清除后可铺渠');
+ if(terrain.has('tree')||terrain.has('house')||terrain.has('high'))notes.push([terrain.has('tree')?'树木':'',terrain.has('house')?'房屋':'',terrain.has('high')?'土坎':''].filter(Boolean).join('、')+'需绕开');
+ if(terrain.has('dry'))notes.push('干裂地通水后复苏');
+ if(terrain.has('spring'))notes.push('泉眼可独立供水');
+ if(notes.length)extras.push('<b>本关地形：</b>'+notes.join('；')+'。');
+ if(l.bonusRow!=null)extras.push('<b>奖励水池：</b>接通可额外得分，不是必需。');
+ const star=S.revives>0?'<div class="v36-stars-title">★ ★ <span>☆</span>　继续加油</div><div>本局已复活，最高可得两星。</div>':'<div class="v36-stars-title">★ ★ ★　冲击三星</div><div>灌溉 ≥90% · 用时 ≤'+Math.floor(S.base*.7)+' 秒 · 未复活</div><small>'+(S.assisted?'辅助局：额外挑战已放宽。':'本关挑战：'+l.challenge)+'</small>';
+ openModal('修渠小诀窍','<section class="v36-quick-help"><p class="v36-help-lead">庄稼等着喝水呢，快来帮帮忙！</p><ul class="v36-help-steps">'+steps+'</ul>'+(extras.length?'<div class="v36-help-extra">'+extras.map(x=>'<p>'+x+'</p>').join('')+'</div>':'')+'<div class="v36-help-stars">'+star+'</div><div class="modal-actions v36-help-actions"><button id="helpOK" class="subbtn primary">明白啦，开工！</button></div></section>','help');
+ $('helpOK').onclick=closeModal;
+}
+
+// NPCs acknowledge real completed actions only. They never affect scoring, rewards or the character roster.
+const NPC_NAMES={farmer:'老农夫',aunt:'菜园大婶',grandma:'村里的阿婆',boy:'村里的小孩'};
+const VILLAGE_QUOTES={
+ first:[
+ ['farmer','可算有水啦！你第一次修渠就帮了咱们大忙。'],
+ ['aunt','这第一条渠修成啦，往后种菜可省心多了！'],
+ ['boy','快看快看！村里第一条新水渠通水啦！']],
+ revive:[
+ ['grandma','好事多磨，水总算引过来了。辛苦你啦！'],
+ ['farmer','遇到难处还肯接着修，这份耐心真难得！'],
+ ['aunt','绕了些弯，还是让庄稼喝上水了！']],
+ rocks:[
+ ['farmer','碍事的石块总算清掉啦，以后这地也能种庄稼了。'],
+ ['aunt','这下那些石头不挡路了，菜地又宽敞起来喽！'],
+ ['grandma','这片地的石块都清出来了，往后耕作方便多啦。']],
+ dry:[
+ ['grandma','还以为干透的地救不回来了，没想到又喝上水啦。'],
+ ['aunt','瞧，那些干裂的地都浇到了，这下庄稼有盼头了！'],
+ ['boy','干巴巴的田全都喝到水啦！真厉害！']],
+ protected:[
+ ['farmer','田边的东西都好好的，水渠也修通啦，这手艺真讲究。'],
+ ['aunt','绕着这些障碍也能引来水，修得真巧！'],
+ ['grandma','不用挪动田边的东西，还把水引过来了。']],
+ full:[
+ ['farmer','一块田都没落下，今年的收成有盼头喽！'],
+ ['aunt','瞧瞧这一整片水灵灵的田，明天又能摘新鲜菜啦。'],
+ ['boy','哇！所有的田都喝到水啦！']],
+ three:[
+ ['farmer','修得又快又好，这手艺可真了不起！'],
+ ['aunt','这么大一片田都浇到了，今年的菜一定长得好！'],
+ ['grandma','好久没见过这样顺畅的水渠啦，进屋喝口茶吧。']],
+ two:[
+ ['aunt','大部分庄稼都救回来啦，真不错！'],
+ ['farmer','这水走得顺，大片田地都喝上水喽。'],
+ ['boy','好多田都变绿啦！我去告诉大家！']],
+ one:[
+ ['grandma','田里总算有水了，剩下的咱们慢慢想办法。'],
+ ['farmer','这第一步已经走好了！有水，就有收成的希望。'],
+ ['aunt','多亏了你，已经有不少庄稼喝上水啦。']]
+};
+function selectVillageFeedback(a){
+ if(!a?.passed)return null;
+ const initial=levelTerrain(S.level,!!S.assisted),wet=a.sim?.visited||S.wet||new Set();
+ const rocks=Object.keys(initial).filter(k=>initial[k]==='rock'),dry=Object.keys(initial).filter(k=>initial[k]==='dry');
+ const cleared=rocks.length>0&&rocks.every(k=>S.terrain[k]!=='rock');
+ const revivedDry=dry.length>0&&dry.every(k=>wet.has(k));
+ const protectedTerrain=Object.values(initial).some(t=>t==='tree'||t==='house')&&Object.keys(initial).filter(k=>['tree','house'].includes(initial[k])).every(k=>S.terrain[k]===initial[k]);
+ const reason=S.revives>0||a.revives>0?'revive':S.level.id===1&&a.firstClear?'first':cleared?'rocks':revivedDry?'dry':protectedTerrain?'protected':a.cnt===a.total?'full':a.stars===3?'three':a.stars===2?'two':'one';
+ const list=VILLAGE_QUOTES[reason],n=Math.floor(Math.random()*list.length),[npc,line]=list[n];
+ return {npc,line,reason};
+}
+function villageFeedbackMarkup(a){
+ if(!a.passed)return '';
+ const f=a.villageFeedback||(a.villageFeedback=selectVillageFeedback(a));
+ if(!f||!NPC_PORTRAITS[f.npc])return '';
+ return '<div class="village-feedback" data-feedback="'+f.reason+'"><div class="npc-figure"><img src="'+NPC_PORTRAITS[f.npc]+'" alt="'+NPC_NAMES[f.npc]+'"><span class="npc-ground" aria-hidden="true"></span>'+(a.stars===3?'<i class="npc-spark" aria-hidden="true"></i>':'')+'</div><div class="npc-bubble"><strong>'+NPC_NAMES[f.npc]+'</strong><p>'+f.line+'</p></div></div>';
+}
+function settlementSummary(a,rate,stars,fresh){
+ const cls='resulttop v35-summary '+(fresh?'fresh-result ':'')+(a.passed?'successful-result':'v35-failed');
+ const count=a.cnt+' / '+a.total+' 格田地已灌溉'+(S.level.blocks.some(b=>b[2]==='rock')?'（含石块目标）':'');
+ const starRow=Array.from({length:3},(_,i)=>'<span class="v35-star '+(i<a.stars?'is-lit':'')+'" aria-hidden="true"></span>').join('');
+ return '<div class="'+cls+'"><div class="v35-stars '+(fresh?'fresh-result':'')+'" role="img" aria-label="'+a.stars+' 星">'+starRow+'</div>'+(a.stars===3?'<span class="v35-celebrate" aria-hidden="true"><i></i><i></i><i></i><i></i></span>':'')+'<span class="v35-rate-label">本关灌溉率</span><div class="big-rate" data-v35-count="'+rate+'" data-suffix="%" data-delay="140">'+rate+'%</div><small class="v35-count">'+count+'</small><div class="meter"><b style="width:'+rate+'%"></b></div>'+(a.passed?resultHarvestMarkup(a):'<p>水还没铺满，本关目标为 60%。</p>')+'</div>';
+}
+function resultHarvestMarkup(a){
+ if(!a.passed||a.rate<.8)return '';
+ const full=a.cnt===a.total,art=()=>'<i class="harvest-sprig" aria-hidden="true"></i>';
+ return '<div class="harvest-result '+(full?'full':'')+'">'+art(full)+(full?'全田复苏 · 完美灌溉':'大片田地复苏 · 丰收在望')+art(full)+'</div>';
+}
+function showResult(message=''){
+ const a=S.result;if(!a)return;if(S.awaitingRevive){showReviveOffer();return}if(!a.committed)return;let rate=Math.round(a.rate*100),stars=Array.from({length:3},(_,i)=>i<a.stars?'<span class="lit">★</span>':'☆').join('');
+ const fresh=!!S.freshResult&&!reducedFX();S.freshResult=false;const reward=a.passed?(a.firstClear?'首次通关奖励':'本关金币奖励已领取'):'失败无金币，已使用道具全部恢复';
+ openModal(a.passed?'水到田间':'继续加油','<div class="result-body">'+settlementSummary(a,rate,stars,fresh)+'<div class="statline v35-statline"><div>本关积分<strong data-v35-count="'+a.points+'" data-delay="380">'+a.points+'</strong></div><div>本关金币<strong class="gold-reward '+(fresh?'v35-reward-pop':'')+'"><span class="coin-mini">¥</span> +<span data-v35-count="'+(a.gold||0)+'" data-delay="540">'+(a.gold||0)+'</span></strong></div></div><div class="v35-details"><span>用时<strong>'+Math.ceil(S.elapsed)+' 秒</strong></span><span>'+S.level.challenge+' <strong class="'+(a.challenge?'met':'')+'">'+(a.challenge?'✓ 达成':'未达成')+'</strong></span></div><div class="reward-message">'+reward+'</div>'+villageFeedbackMarkup(a)+(S.level.bonusRow!=null?'<div class="reward-message">奖励蓄水池：'+(a.bonusConnected?'已连通 · +80 分':'未连通 · 非通关必需')+'</div>':'')+((S.revives||S.assisted)?'<div class="result-tags">'+(S.revives?'<span>续建 '+S.revives+' 次 · '+(a.stars===3?'旧版三星成绩':'本局最高两星')+'</span>':'')+(S.assisted?'<span>辅助关卡 · 不计单关榜</span>':'')+'</div>':'')+'<div class="merchant-wallet compact"><span>累计金币</span><div>'+coinText()+'</div></div><p>'+(a.passed?(S.index<LEVELS.length-1?(S.level.id<5?'下一关继续学习新玩法。':S.level.id===5?'杂货铺已开张！下一关可先补给。':'下一关将先进入村庄商店，再完成筹备。'):'已完成全部演示关卡，可继续补给或复耕。'):'重试不会重复获得金币，背包已恢复。')+'</p>'+(!a.passed&&P.failStreak>=3?'<p class="protection-note">已进入辅助期：下一次非教学关卡减少石块、放宽挑战，减少插屏。</p>':'')+(typeof message==='string'&&message?'<p class="ad-message" role="status">'+message+'</p>':'')+(supplyEligible()?'<button id="rewardSupply" class="supply-cta">复活用尽 · 看广告领取道具 ×2</button>':'')+(!a.passed&&shopOpen()?'<button id="failedSupply" class="supply-link">前往商店补给</button>':'')+'</div><div class="modal-actions result-actions"><button id="retry" class="subbtn">重试本关</button><button id="next" class="subbtn primary" '+(!a.passed?'disabled':'')+'>'+(S.index<LEVELS.length-1?'下一关':'商店 / 选关')+'</button></div>','result');
+ $('retry').onclick=retryLevel;$('next').onclick=nextFromResult;if(supplyEligible())$('rewardSupply').onclick=()=>{supplyChoice=null;supplySlots=[];showSupply()};
+ if(!a.passed&&shopOpen())$('failedSupply').onclick=()=>openShop(S.index);
+ v35AnimateResult(fresh);
+}
+// IAA prototype: no network, no actual advertisement requests. Daily caps use China time.
+let homeActive=false;
+const AD_LIMIT=12,REVIVE_LEVEL_LIMIT=2,REVIVE_DAY_LIMIT=4,SUPPLY_DAY_LIMIT=2;
+let adCtx=null,homeFrom='levels',rankFrom='home',rankTab='progress',rankLevel=1;
+function chinaDay(){return new Date(Date.now()+8*3600000).toISOString().slice(0,10)}
+function freshDaily(){return {exposures:0,revive:0,supply:0,freeTime:0,freeCross:0}}
+function ensureDaily(){const day=chinaDay();if(P.adDay!==day){P.adDay=day;P.daily=freshDaily();saveEconomy()}return P.daily}
+function adsAvailable(){return ensureDaily().exposures<AD_LIMIT}
+function reviveEligible(){return S.level.id>=6&&!!S.awaitingRevive&&S.revives<REVIVE_LEVEL_LIMIT&&ensureDaily().revive<REVIVE_DAY_LIMIT&&adsAvailable()}
+function reviveSeconds(){return Math.max(10,Math.round(S.base*.5))}
+function supplyEligible(){return !!S.result?.committed&&!S.result.passed&&S.revives>=2&&!S.result.supplyClaimed&&ensureDaily().supply<SUPPLY_DAY_LIMIT&&adsAvailable()}
+function rewardSpace(n){return P.capacity-bagCount()>=n}
+function grantItems(id,n){if(!rewardSpace(n))return false;for(let i=0;i<n;i++)P.bag[freeSlot()]=id;return true}
+function adQuotaText(){const d=ensureDaily();return '今日全屏广告 '+d.exposures+' / '+AD_LIMIT+' · 复活 '+d.revive+' / '+REVIVE_DAY_LIMIT}
+function openMockAd(kind,title,reward,eligible,grant,back){
+ if(adCtx||!adsAvailable()||!eligible())return;
+ adCtx={kind,title,reward,eligible,grant,back};
+ openModal('广告模拟','<div class="ad-screen"><div class="ad-play">▶</div><strong>'+title+'</strong><span>原型演示 · 不接入真实广告</span><p>'+reward+'</p></div><div class="ad-note">完整观看后才获得奖励；加载失败不计次数、不发奖励。</div><div class="ad-choices"><button id="adComplete" class="subbtn primary">'+(kind==='interstitial'?'模拟播放完成':'模拟完整观看')+'</button><button id="adCancel" class="subbtn">模拟中途关闭 / 跳过</button><button id="adError" class="subbtn">模拟加载失败</button></div>','ad');
+ $('adComplete').onclick=()=>finishMockAd('complete');$('adCancel').onclick=()=>finishMockAd('cancel');$('adError').onclick=()=>finishMockAd('error');
+}
+function finishMockAd(status){
+ const a=adCtx;if(!a)return;adCtx=null;
+ if(status==='error'){SFX.play('invalid');a.back('广告加载失败，请稍后重试。');return}
+ if(!adsAvailable()||!a.eligible()){a.back('当前奖励条件已变化，请稍后重试。');return}
+ const d=ensureDaily();d.exposures++;P.lastFullscreen=Date.now();
+ if(a.kind==='interstitial'){P.lastInterstitial=P.lastFullscreen;P.gamesSinceInterstitial=0;saveEconomy();a.grant();return}
+ if(status==='complete'){a.grant();saveEconomy()}
+ else{saveEconomy();a.back('已关闭广告，未发放奖励。')}
+}
+// Emergency repair: only unlocked by a completed revival reward.
+const REPAIR_LIMIT=2,REPAIR_SHORT={10:'横',5:'竖',15:'十字',14:'东南西',11:'北东西',7:'北东南',13:'北南西',9:'左上',12:'左下',3:'右上',6:'右下'};
+function repairFrontier(sim){
+ const cells=new Set(),playable=new Set();
+ for(const k of sim.visited){
+  const [r,c]=pos(k),ports=S.terrain[k]==='spring'?15:(S.pipes[k]?.mask||0);
+  for(const d of DIRS){const nr=r+d.dr,nc=c+d.dc,nk=key(nr,nc);if(!(ports&d.bit)||!inside(nr,nc)||!canPlace(nk))continue;
+   cells.add(nk);if(S.queue[0]&d.opp)playable.add(nk);
+  }
+ }
+ return {cells,playable};
+}
+function compareRepair(k,mask,baseline,oldFront){
+ const p=S.pipes[k];if(!selfPipe(p)||!MASKS.includes(mask)||p.mask===mask)return null;
+ let next,front;const old=p.mask;
+ try{p.mask=mask;next=simulate();front=repairFrontier(next)}finally{p.mask=old}
+ const gain=next.visited.size-baseline.visited.size,added=[...front.cells].filter(x=>!oldFront.cells.has(x)).length;
+ const openDelta=front.cells.size-oldFront.cells.size,fitDelta=front.playable.size-oldFront.playable.size,bonus=Number(next.bonusConnected)-Number(baseline.bonusConnected);
+ const lost=[...baseline.visited].filter(x=>!next.visited.has(x)).length;
+ return {k,mask,gain,added,openDelta,fitDelta,bonus,lost,score:gain*100+openDelta*15+fitDelta*7+added*3+bonus*12-lost*30};
+}
+function findRepairHints(){
+ const baseline=simulate(),front=repairFrontier(baseline),rank=[];
+ for(const [k,p] of Object.entries(S.pipes)){
+  if(!selfPipe(p))continue;let best=null;
+  for(const mask of MASKS){const x=compareRepair(k,mask,baseline,front);
+   // A hint never sacrifices currently irrigated cells. Players may still choose another shape.
+   if(x&&!x.lost&&(x.gain>0||x.added>0||x.fitDelta>0||x.bonus>0)&&x.score>0&&(!best||x.score>best.score))best=x;
+  }
+  if(best)rank.push(best);
+ }
+ return rank.sort((a,b)=>b.score-a.score||a.k.localeCompare(b.k)).slice(0,3);
+}
+function beginEmergencyRepair(){
+ clearFeedback();S.repair={left:REPAIR_LIMIT,selected:null,mask:null,hints:[]};
+ S.last=null;S.hint=null;clearMode();S.wet=simulate().visited;
+ S.repair.hints=findRepairHints();refreshRepairView(true);
+ SFX.play('revive');say(S.repair.hints.length?'应急救援！黄色闪烁是建议维修位置，点击任一自铺水渠，选择新形状。倒计时已暂停。':'应急救援！倒计时已暂停，可选择自铺水渠维修，也可直接续建。');
+}
+function refreshRepairView(resize=false){
+ update();
+ if(resize){getLayout();buildGrid();buildBase();update()}
+ draw();
+}
+function selectRepairCell(k){
+ const r=S.repair;
+ if(!r||r.left<=0)return;
+ if(!selfPipe(S.pipes[k])){SFX.play('invalid');say(S.pipes[k]?.source==='pre'?'这是预置水渠，不能维修替换。':'请点击已经铺设的水渠，空格和固定地形不可维修。');return}
+ r.selected=k;r.mask=null;SFX.play('select');update();draw();
+ say('选好了！点击下方的新管件，预览形状后确认替换。');
+}
+function chooseRepairMask(mask){
+ const r=S.repair;if(!r||r.left<=0||!selfPipe(S.pipes[r.selected])||!MASKS.includes(mask)||S.pipes[r.selected].mask===mask)return;
+ r.mask=mask;SFX.play('select');update();draw();
+}
+function confirmRepair(){
+ const r=S.repair;if(!r||r.left<=0||!r.selected||!selfPipe(S.pipes[r.selected])||!MASKS.includes(r.mask)||S.pipes[r.selected].mask===r.mask)return;
+ const k=r.selected,p=S.pipes[k],mask=r.mask;
+ p.mask=mask; // retain source, identity, and all prior usage/penalty records
+ r.left--;r.selected=null;r.mask=null;S.last=null;S.wet=simulate().visited;r.hints=r.left?findRepairHints():[];
+ update();draw();toolFeedback('repair',{k,mask});
+ say(r.left?'维修成功！还可替换 '+r.left+' 件。可以继续修理，也可以直接续建。':'两次维修已使用。点击「完成维修，继续铺设」恢复计时。');
+}
+function finishEmergencyRepair(){
+ if(!S.repair)return;
+ clearFeedback();S.repair=null;S.wet=new Set();S.last=null;S.hint=null;clearMode();S.lastTick=performance.now();
+ refreshRepairView(true);SFX.play('select');say('继续修渠！倒计时已恢复。本局最高两星。');
+}
+function renderRepairDock(){
+ const r=S.repair,panel=$('repairPanel');panel.hidden=!r;
+ $('gameScreen').classList.toggle('repair-active',!!r);
+ $('clock').classList.toggle('repair-clock',!!r);
+ $('clockCaption').textContent=r?'维修 · 计时暂停':wrenchLessonActive()?'教学 · 计时暂停':'剩余时间';
+ if(!r)return;
+ $('repairRemaining').textContent=r.left+' / '+REPAIR_LIMIT;
+ const p=S.pipes[r.selected],valid=!!r.left&&selfPipe(p),hint=r.hints.find(x=>x.k===r.selected),available=Object.values(S.pipes).some(selfPipe);
+ $('repairInstruction').textContent=!r.left?'免费维修次数已用完。':!available?'还没有自铺水渠，可直接继续铺设。':valid?'选择替换件 · '+NAMES[p.mask]:r.hints.length?'黄框为建议位置，也可选其他自铺水渠。':'点击任一自铺水渠选择替换件。';
+ const pieces=$('repairPieces');pieces.innerHTML='';
+ for(const mask of MASKS){
+  const b=document.createElement('button');b.className='repair-piece';b.disabled=!valid||p.mask===mask;
+  b.classList.toggle('picked',r.mask===mask);b.classList.toggle('recommended',hint?.mask===mask&&valid);
+  b.setAttribute('aria-label',NAMES[mask]+(hint?.mask===mask?'，推荐':'')+(p?.mask===mask?'，当前形状':''));
+  b.setAttribute('aria-pressed',String(r.mask===mask));b.title=NAMES[mask];b.onclick=()=>chooseRepairMask(mask);
+  const cv=document.createElement('canvas');cv.width=cv.height=32;thumb(cv,mask);b.append(cv);
+  const txt=document.createElement('small');txt.textContent=REPAIR_SHORT[mask];b.append(txt);pieces.append(b);
+ }
+ const candidate=valid&&r.mask?compareRepair(r.selected,r.mask,simulate(),repairFrontier(simulate())):null;
+ $('repairFeedback').textContent=candidate?(candidate.gain>0?'预计新连通 '+candidate.gain+' 格':candidate.gain<0?'注意：会减少 '+(-candidate.gain)+' 格已连通田地':candidate.added>0?'可打开 '+candidate.added+' 个新延伸位置':'已选新形状，确认后生效')+(candidate.bonus>0?' · 连通奖励池':''):'仅替换现有管件，不消耗道具或手牌。';
+ $('repairConfirm').disabled=!candidate;
+ $('repairConfirm').onclick=confirmRepair;$('repairFinish').onclick=finishEmergencyRepair;
+}
+
+function showReviveOffer(message=''){
+ if(!S.awaitingRevive)return showResult();
+ if(!reviveEligible()){finalizeFailure();return}
+ const a=S.result,rate=Math.round(a.rate*100),d=ensureDaily();
+ openModal('灌溉未完成','<div class="revive-art"><img src="'+ASSET_DATA['role_'+role().id]+'" alt=""><div><strong>'+rate+'% 已灌溉</strong><small>目标 60% · 还有机会修复水渠</small></div></div><div class="meter"><b style="width:'+rate+'%"></b></div><div class="revive-benefit"><strong>应急救援</strong><p><b>免费替换水渠 ×2</b> · 智能提示修复位置</p><p><b>补充时间 +'+reviveSeconds()+' 秒</b> · 维修期间暂停计时</p><p>保留现有布局、手牌、技能与道具。<b>复活后最高两星。</b></p></div><div class="ad-note">本局已复活 '+S.revives+' / 2 次 · 今日 '+d.revive+' / 4 次</div>'+(message?'<p class="ad-message" role="status">'+message+'</p>':'')+'<div class="ad-choices"><button id="reviveAd" class="subbtn primary">看广告 · 应急救援</button><button id="abandonRevive" class="subbtn">不复活，查看结算</button></div>','revive');
+ $('reviveAd').onclick=()=>openMockAd('revive','应急救援','免费替换 2 件自铺水渠，维修暂停计时，再增加 '+reviveSeconds()+' 秒；本局最高两星。',reviveEligible,()=>{
+  ensureDaily().revive++;const extra=reviveSeconds();S.revives++;S.reviveAdded+=extra;S.remaining+=extra;S.ended=false;S.awaitingRevive=false;S.started=true;S.tutorialStep=2;S.result=null;S.wet=new Set();S.hint=null;S.lastTick=performance.now();clearMode();closeModal();beginEmergencyRepair();
+ },showReviveOffer);
+ $('abandonRevive').onclick=finalizeFailure;
+}
+function finalizeFailure(){
+ if(!S.awaitingRevive)return;S.awaitingRevive=false;commitSettlement();update();draw();showResult();
+}
+// A replacement plan is purely a selection until the reward is confirmed.
+// Use the bag snapshot and exact slot indexes, not just item names (duplicates are allowed).
+let supplyChoice=null,supplySlots=[],rewardReplaceCtx=null;
+function replacementNeed(n){return Math.max(0,n-(P.capacity-bagCount()))}
+function validReplacementSlots(n,slots){
+ return Array.isArray(slots)&&slots.length===replacementNeed(n)&&new Set(slots).size===slots.length&&slots.every(i=>Number.isInteger(i)&&i>=0&&i<P.capacity&&!!getItem(P.bag[i]));
+}
+function createRewardPlan(id,n,slots=[]){
+ if(!getItem(id)||!Number.isInteger(n)||n<1||!validReplacementSlots(n,slots))return null;
+ return {id,n,slots:[...slots],before:[...P.bag],capacity:P.capacity};
+}
+function rewardPlanValid(plan){
+ return !!plan&&P.capacity===plan.capacity&&P.bag.length===plan.before.length&&P.bag.every((id,i)=>id===plan.before[i])&&validReplacementSlots(plan.n,plan.slots);
+}
+function grantPlannedReward(plan){
+ if(!rewardPlanValid(plan))return false;
+ const bag=[...P.bag];for(const i of plan.slots)bag[i]=null;
+ for(let i=0;i<plan.n;i++){const free=freeSlot(bag);if(free<0)return false;bag[free]=plan.id}
+ P.bag=bag;SFX.play('gift');return true;
+}
+function rewardPlanNotice(plan){
+ const reward=getItem(plan.id).name+' ×'+plan.n;
+ return plan.slots.length?'完整观看后，将 '+plan.slots.map(i=>getItem(plan.before[i]).name+'（第'+(i+1)+'格）').join('、')+' 替换为 '+reward+'。':'领取 '+reward+'，加入背包。';
+}
+function replacementMarkup(n,slots){
+ const need=replacementNeed(n);if(!need)return '<p class="replace-hint">背包空位充足，无需替换道具。</p>';
+ const selected=slots.map(i=>getItem(P.bag[i])).filter(Boolean);
+ return '<section class="replacement-panel"><div class="prep-section-head"><strong>我的背包</strong><small>'+bagCount()+' / '+P.capacity+' 格</small></div><p class="replace-hint">请选择 '+need+' 件现有道具替换，已选 '+selected.length+' / '+need+' 件。</p><div class="bag-grid replace-grid" aria-label="选择被替换的道具">'+Array.from({length:P.capacity},(_,i)=>{
+  const it=getItem(P.bag[i]),active=slots.includes(i);return '<button type="button" class="bag-cell replace-cell '+(active?'replace-selected':it?'filled':'empty')+'" data-replace="'+i+'" aria-pressed="'+active+'" aria-label="第'+(i+1)+'格 '+(it?it.name:'空位')+'" '+(!it?'disabled':'')+'>'+(it?'<img src="'+itemArt(it)+'" alt=""><small>'+it.name+'</small><span class="replace-tag">'+(active?'✓ 替换':it.price+'币')+'</span>':'<span class="bag-mark">+</span><small>空位</small>')+'</button>'
+ }).join('')+'</div>'+(selected.length?'<p class="replace-summary">将移除：'+selected.map(it=>it.name).join('、')+'。旧道具不返还金币。'+(selected.some(it=>it.price>=36)?' 其中含较高价值道具，请确认。':'')+'</p>':'')+'<small class="replace-safe">仅在成功领取后替换，取消或广告失败不影响原有道具。</small></section>';
+}
+function bindReplacement(n,slots,render){
+ for(const b of $('modalContent').querySelectorAll('[data-replace]'))b.onclick=()=>{
+  const i=Number(b.dataset.replace);if(!P.bag[i])return;
+  const at=slots.indexOf(i);if(at>=0)slots.splice(at,1);else if(slots.length<replacementNeed(n))slots.push(i);
+  render();
+ };
+}
+function showSupply(message=''){
+ if(!supplyEligible())return showResult();
+ const need=replacementNeed(2),ready=!!supplyChoice&&validReplacementSlots(2,supplySlots);
+ openModal('续建补给','<p>本局 2 次复活已用尽。选择一种补给，自愿观看广告后用于重试。</p><div class="ad-note">今日补给 '+ensureDaily().supply+' / 2 次 · 背包空位 '+(P.capacity-bagCount())+' 格</div><div class="shop-grid">'+['cross','bomb'].map(id=>{const it=getItem(id),active=supplyChoice===id;return '<button type="button" class="shop-card supply-choice '+(active?'supply-chosen':'')+'" data-supply="'+id+'" aria-pressed="'+active+'"><div class="shop-product"><div class="goods-art"><img src="'+itemArt(it)+'" alt=""></div><div><strong>'+it.name+' ×2</strong><small>'+it.desc+'</small></div></div><span class="supply-choice-label">'+(active?'✓ 已选择':'选择补给')+'</span></button>'}).join('')+'</div>'+replacementMarkup(2,supplySlots)+(message?'<p class="ad-message" role="status">'+message+'</p>':'')+'<div class="ad-choices"><button id="supplyConfirm" class="subbtn primary" '+(ready?'':'disabled')+'>观看广告并'+(need?'替换领取':'领取')+'</button><button id="supplyBack" class="subbtn">放弃领取，返回结算</button></div>','supply');
+ for(const b of $('modalContent').querySelectorAll('[data-supply]'))b.onclick=()=>{supplyChoice=b.dataset.supply;showSupply()};
+ bindReplacement(2,supplySlots,()=>showSupply());
+ $('supplyConfirm').onclick=()=>{
+  const plan=createRewardPlan(supplyChoice,2,supplySlots);if(!plan||!supplyEligible())return;
+  openMockAd('supply','道具补给',rewardPlanNotice(plan),()=>supplyEligible()&&rewardPlanValid(plan),()=>{
+   if(!grantPlannedReward(plan))return;ensureDaily().supply++;S.result.supplyClaimed=true;if(P.checkpoint)P.checkpoint.result.supplyClaimed=true;S.bag=[...P.bag];saveEconomy();update();supplyChoice=null;supplySlots=[];showResult('补给已放入背包，可点击重试。')
+  },showSupply);
+ };
+ $('supplyBack').onclick=()=>{supplyChoice=null;supplySlots=[];showResult()};
+}
+function freeKey(id){return id==='time'?'freeTime':'freeCross'}
+function freeEligible(id){return shopOpen()&&lobbyAllowed()&&isUnlocked(id)&&ensureDaily()[freeKey(id)]<1&&adsAvailable()}
+function dailyAdMarkup(){
+ const d=ensureDaily();if(!adsAvailable())return '';
+ return '<div class="prep-section-head"><strong>每日免费补给</strong><small>自愿看广告</small></div><div class="shop-grid">'+['time','cross'].map(id=>{const it=getItem(id),claimed=d[freeKey(id)]>=1,locked=!isUnlocked(id),full=!!replacementNeed(1);return '<div class="shop-card '+(locked?'locked':'')+'"><div class="shop-product"><div class="goods-art"><img src="'+itemArt(it)+'" alt=""></div><div><strong>'+it.name+' ×1</strong><small>今日 '+(claimed?1:0)+' / 1 · 村庄与商店共用</small></div></div><button class="shop-buy '+(claimed?'reward-claimed':locked?'reward-locked':full?'reward-replace':'')+'" data-free="'+id+'" '+(claimed||locked?'disabled':'')+'>'+(claimed?'今日已领':locked?'第 '+ITEM_UNLOCK[id]+' 关解锁':full?'选择替换领取':'看广告领取')+'</button></div>'}).join('')+'</div><p class="ad-note">'+adQuotaText()+'</p>';
+}
+function giftMarkup(){
+ const gifts=pendingGifts();if(!gifts.length)return '';
+ return '<div class="prep-section-head"><strong>待领取教学赠礼</strong><small>无需观看广告</small></div><div class="shop-grid">'+gifts.map(id=>{const it=getItem(id);return '<div class="shop-card"><div class="shop-product"><div class="goods-art"><img src="'+itemArt(it)+'" alt=""></div><div><strong>'+it.name+' ×1</strong><small>可稍后领取</small></div></div><button class="shop-buy" data-gift="'+id+'">'+(replacementNeed(1)?'选择替换领取':'领取赠礼')+'</button></div>'}).join('')+'</div>';
+}
+function bindDailyAds(origin){
+ const back=msg=>origin==='shop'?renderShop(msg):origin==='bag'?showHomeBag(msg):showHomeSupply(msg);
+ for(const b of $('modalContent').querySelectorAll('[data-free]'))b.onclick=()=>{
+  const id=b.dataset.free;if(!freeEligible(id))return;
+  beginRewardReplace('free',id,back);
+ };
+ for(const b of $('modalContent').querySelectorAll('[data-gift]'))b.onclick=()=>{
+  const id=b.dataset.gift;if(!pendingGifts().includes(id))return;
+  beginRewardReplace('gift',id,back);
+ };
+}
+function rewardReplaceEligible(c){return !!c&&lobbyAllowed()&&(c.kind==='gift'?pendingGifts().includes(c.id):freeEligible(c.id))}
+function beginRewardReplace(kind,id,back){
+ rewardReplaceCtx={kind,id,back,slots:[]};
+ if(!replacementNeed(1))confirmRewardReplace();else renderRewardReplace();
+}
+function cancelRewardReplace(message=''){
+ const c=rewardReplaceCtx;rewardReplaceCtx=null;if(c)c.back(message);
+}
+function renderRewardReplace(message=''){
+ const c=rewardReplaceCtx;if(!c)return;
+ if(!rewardReplaceEligible(c)){cancelRewardReplace('当前奖励已不可领取。');return}
+ const it=getItem(c.id),gift=c.kind==='gift',ready=validReplacementSlots(1,c.slots);
+ openModal(gift?'领取教学赠礼':'每日免费补给','<div class="reward-replace-target"><div class="goods-art"><img src="'+itemArt(it)+'" alt=""></div><div><strong>'+it.name+' ×1</strong><small>'+it.desc+'</small></div></div>'+replacementMarkup(1,c.slots)+(message?'<p class="ad-message" role="status">'+message+'</p>':'')+'<div class="ad-choices"><button id="replacementConfirm" class="subbtn primary" '+(ready?'':'disabled')+'>'+(gift?'确认领取':'观看广告并领取')+'</button><button id="replacementCancel" class="subbtn">暂不领取</button></div>','reward-replace');
+ bindReplacement(1,c.slots,()=>renderRewardReplace());
+ $('replacementConfirm').onclick=confirmRewardReplace;$('replacementCancel').onclick=()=>cancelRewardReplace();
+}
+function confirmRewardReplace(){
+ const c=rewardReplaceCtx;if(!rewardReplaceEligible(c))return;
+ const plan=createRewardPlan(c.id,1,c.slots);if(!plan)return;
+ const grant=()=>{
+  if(!grantPlannedReward(plan))return;
+  if(c.kind==='gift')P.gifted.push(c.id);else ensureDaily()[freeKey(c.id)]++;
+  S.bag=[...P.bag];saveEconomy();updateBagSlots();rewardReplaceCtx=null;c.back('已领取 '+getItem(c.id).name+' ×1。')
+ };
+ if(c.kind==='gift'){grant();return}
+ openMockAd('free','每日免费补给',rewardPlanNotice(plan),()=>rewardReplaceEligible(c)&&rewardPlanValid(plan),grant,msg=>{
+  // With no replacement required, retain the previous direct-claim interaction.
+  if(!c.slots.length){rewardReplaceCtx=null;c.back(msg)}else renderRewardReplace(msg)
+ });
+}
+
+function canInterstitial(levelId=S.level.id){
+ return levelId>5&&S.result?.passed&&!S.assisted&&P.failStreak<3&&P.gamesSinceInterstitial>=3&&Date.now()-Math.max(P.lastFullscreen||0,P.lastInterstitial||0)>=60000&&adsAvailable()
+}
+function enterLevel(index,from='home'){if(index===null){if(shopOpen())openShop(null,from);else levelsModal();return}if(index<unlockedLevel+1){if(index<=4||!shopOpen())startLevel(index,validRole(LEVELS[index],P.lastRole));else openShop(index,from)}}
+ function nextFromResult(){
+ if(!S.result?.committed||!S.result.passed)return;
+ const target=S.index<LEVELS.length-1?S.index+1:null,go=()=>enterLevel(target,'result');
+ if(canInterstitial())openMockAd('interstitial','关卡间歇','本次为非奖励广告，可跳过继续下一关。',()=>canInterstitial(),go,go);
+ else go();
+}
+function adPlaceholder(){return adsAvailable()?'<div class="ad-placeholder">广告预留区域 · 原型不展示真实 Banner</div>':''}
+// Dedicated game lobby; no fabricated settlement is needed to browse the lobby.
+function tutorialDone(){return P.rewards.includes(LEVELS[0].id)||unlockedLevel>0}
+function lobbyAllowed(){return !!(S.ended&&S.result?.committed)||(homeActive&&tutorialDone())}
+function nextHomeIndex(){
+ const i=LEVELS.findIndex((l,index)=>index<=unlockedLevel&&!P.rewards.includes(l.id));return i<0?null:i;
+}
+function homeStars(){return LEVELS.reduce((n,l)=>n+Math.min(3,Math.max(0,Number(P.best?.[l.id]?.stars)||0)),0)}
+function setHomeScreen(active){
+ v35HideGuide();clearVillageHighlight();if(active)clearFeedback();homeActive=active;$('homeScreen').hidden=!active;$('gameScreen').hidden=active;
+ $('homeScreen').classList.toggle('reduce-motion',!!P.reduceMotion);$('gameScreen').classList.toggle('reduce-motion',!!P.reduceMotion);
+}
+function showHome(from='levels',message=''){
+ if(!lobbyAllowed()&&!homeActive)return;
+ SFX.stopChannel('villager');homeFrom=from;prep=null;shopCtx=null;setHomeScreen(true);closeModal();overlayType='home';SFX.syncAmbience();
+ const next=nextHomeIndex(),cleared=LEVELS.filter(l=>P.rewards.includes(l.id)).length,stars=homeStars(),profile=ROLES[P.lastRole]||ROLES[0],daily=ensureDaily();
+ const taught=tutorialDone(),shopUnlocked=shopOpen(),rankingUnlocked=rankOpen();const free=shopUnlocked&&adsAvailable()?['time','cross'].filter(id=>isUnlocked(id)&&daily[freeKey(id)]<1).length:0;
+ const bar=Math.round(cleared/LEVELS.length*100);
+ $('homeScreen').innerHTML='<section class="village-stage" aria-label="可交互村庄"><canvas id="homeMap" width="320" height="500" class="village-map" aria-label="像素村庄、田地、溪流、商店、仓库与公告板"></canvas><div class="village-vignette"></div><canvas id="homeHighlight" width="320" height="500" class="village-highlight" aria-hidden="true"></canvas><div class="village-sunbeam" aria-hidden="true"></div><div class="village-water-shimmer" aria-hidden="true"></div><header class="home-header village-header"><div class="home-profile"><img src="'+ASSET_DATA['role_'+profile.id]+'" alt=""><div><strong>水渠建造者</strong><small>连续闯关</small></div></div><div class="home-gold" aria-label="金币">'+coinText()+'</div><button id="homeSettings" class="home-settings" aria-label="设置">⚙</button></header><div class="home-title village-title"><h1>水渠大作战</h1><div class="home-title-rule"><i></i><span>村庄农田</span><i></i></div></div><button id="homeShop" class="village-hotspot village-shop '+(taught?'':'village-locked')+'" aria-label="'+(taught?'进入杂货铺':'杂货铺，完成教学后解锁')+'"><span>杂货铺'+(taught?'':' <small>🔒</small>')+'</span></button><button id="homeBag" class="village-hotspot village-bag '+(taught?'':'village-locked')+'" aria-label="'+(taught?'查看背包':'仓库，完成教学后解锁')+'"><span>仓库 <small>'+(taught?bagCount()+'/'+P.capacity:'🔒')+'</small></span></button><button id="homeLevels" class="village-hotspot village-fields" aria-label="选择农田关卡"><span>农田关卡</span></button><button id="homeRank" class="village-hotspot village-rank '+(taught?'':'village-locked')+'" aria-label="'+(taught?'查看排行榜':'排行榜，完成教学后解锁')+'"><span>排行榜'+(taught?'':' <small>🔒</small>')+'</span></button>'+(free?'<button id="homeSupply" class="village-hotspot village-well" aria-label="每日免费补给"><span>免费补给 <small>'+free+'</small></span></button>':'')+'<div class="village-quest"><div class="village-quest-rail"><span>'+(next===null?'全部关卡已完成':'第 '+String(next+1).padStart(2,'0')+' 关 · '+LEVELS[next].name)+'</span><small>★ '+stars+'/'+LEVELS.length*3+'</small></div><div class="village-quest-progress"><span>'+cleared+' / '+LEVELS.length+' 关</span><div><b style="width:'+bar+'%"></b></div>'+(S.result?.committed?'<button id="homeLastResult">上局结算</button>':'')+'<button id="homePreview">地形预览</button></div><button id="homeContinue" class="village-start">'+(next===null?'选择复耕关卡':!taught?(P.introSeen?'继续教学':'开始游戏'):'继续闯关')+' <span aria-hidden="true">›</span></button>'+(message?'<p class="village-message" role="status">'+message+'</p>':'')+'</div></section>';
+ const layers=renderVillage();
+ $('homeContinue').onclick=()=>!taught?beginFirstVisit():next===null?levelsModal():enterLevel(next,'home');
+ const locked=()=>showHome('home','先跟阿石修好第一段水渠，完成教学后解锁。');
+ $('homeLevels').onclick=taught?levelsModal:beginFirstVisit;$('homeShop').hidden=!shopUnlocked;$('homeBag').hidden=!shopUnlocked;$('homeRank').hidden=!rankingUnlocked;$('homeShop').onclick=()=>openShop(next,'home');$('homeBag').onclick=()=>showHomeBag();$('homeRank').onclick=()=>showRank('home');$('homeSettings').onclick=showSettings;
+ $('homePreview').onclick=()=>showLevelPreview(next??0,'home');if(free)$('homeSupply').onclick=()=>showHomeSupply();if(S.result?.committed)$('homeLastResult').onclick=()=>showResult();
+ bindVillageHotspots(layers);
+}
+// Original top-down village composed from the supplied terrain sprites and pixel drawing primitives.
+// Coordinates are shared by the visual map and its accessible HTML scene hotspots.
+function paintVillage(c,irrigated=true,layers=null){
+ const vw=320,vh=500,rand=rng(84021);c.imageSmoothingEnabled=false;
+ // Paint selectable scenery into transparent pixel layers, preserving its original silhouette.
+ function landmark(id,paint){
+  if(!layers){paint();return}
+  const layer=document.createElement('canvas');layer.width=vw;layer.height=vh;
+  const main=c,sub=layer.getContext('2d');
+  if(!sub){paint();return}
+  c=sub;c.imageSmoothingEnabled=false;
+  try{paint()}finally{c=main}
+  main.drawImage(layer,0,0);layers[id]=layer;
+ }
+ const F=(col,x,y,w,h)=>fill(c,col,Math.round(x),Math.round(y),Math.round(w),Math.round(h));
+ const poly=(col,pts)=>{c.fillStyle=col;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(Math.round(x),Math.round(y)):c.moveTo(Math.round(x),Math.round(y)));c.closePath();c.fill()};
+ const shade=(x,y,w,h)=>{F('#607945',x+3,y+h-4,w-6,5);F('#697f46',x+1,y+h-2,w-2,3)};
+ F('#829b50',0,0,vw,vh);
+ // Soft irregular meadows, layered pixel grass and flowers.
+ const grass=['#748e46','#8da558','#78954a','#96ac5d','#6c8742','#85a050','#9aaf65'];
+ for(let i=0;i<36;i++){const x=rand()*vw,y=rand()*vh,rx=22+rand()*38,ry=10+rand()*35,col=grass[Math.floor(rand()*grass.length)];for(let dy=-ry;dy<=ry;dy+=2){const ww=rx*Math.sqrt(Math.max(0,1-dy*dy/(ry*ry)))+rand()*4;F(col,x-ww,y+dy,ww*2,2)}}
+ for(let i=0;i<22500;i++){const x=rand()*vw,y=rand()*vh;F(grass[Math.floor(rand()*grass.length)],x,y,1+Math.floor(rand()*3),1+Math.floor(rand()*2))}
+ // Meandering stream edged with reed beds, stones and shallow water.
+ function streamX(y){return 11+12*Math.sin(y/44)+6*Math.sin(y/18)}
+ for(let y=0;y<vh;y++){const x=streamX(y),r=14+3*Math.sin(y/26);F('#536d3f',x-r-5,y,2*r+10,1);F('#7d8c59',x-r-3,y,2*r+6,1);F('#315c65',x-r,y,2*r,1);F('#438d9a',x-r+2,y,2*r-4,1);F('#69b5b4',x-r+4,y,2*r-8,1)}
+ for(let i=0;i<260;i++){const y=rand()*vh,x=streamX(y)+(rand()-.5)*19;F(i%4===0?'#b1dcce':i%3===0?'#8bcbc4':'#579da8',x,y,2+rand()*6,1)}
+ for(let y=37;y<460;y+=19){const x=streamX(y)+17;pixelPlant(c,x,y,'#6a8b49');if(y%3===0)rock(c,x+2,y+2,5)}
+ // Winding village path, side branches and small square, not a rectangular tile grid.
+ function pathLine(points,width){for(let k=0;k<3;k++){const col=['#9c895a','#c4ab76','#d7be88'][k],ww=width-k*3;for(let j=1;j<points.length;j++){const [x0,y0]=points[j-1],[x1,y1]=points[j],steps=Math.ceil(Math.hypot(x1-x0,y1-y0));for(let t=0;t<=steps;t++){const f=t/steps,x=x0+(x1-x0)*f,y=y0+(y1-y0)*f;F(col,x-ww/2,y-ww/2,ww,ww)}}}}
+ pathLine([[161,69],[153,95],[145,128],[162,157],[174,193],[164,225],[184,255],[178,293],[161,327],[178,356],[158,396],[160,500]],23);
+ pathLine([[153,146],[119,153],[89,157],[67,143],[29,142],[-8,142]],16);
+ pathLine([[158,145],[205,151],[242,158],[266,149]],16);
+ pathLine([[173,236],[205,249],[248,243],[286,230]],15);
+ pathLine([[173,335],[218,349],[258,342]],15);
+ pathLine([[161,327],[126,341],[99,331]],14);
+ // Path gravel; soft, scattered pixels only in the main path vicinity.
+ for(let i=0;i<220;i++){let y=95+rand()*307,x=165+12*Math.sin(y/41)+(rand()-.5)*17;F(i%3===0?'#b39b6c':'#d9c28c',x,y,1+rand()*2,1)}
+ // Wooden bridge, planks and subtle shadow over the little stream.
+ F('#374b39',0,132,43,21);F('#735534',0,129,43,20);
+ for(let x=0;x<43;x+=5){F('#b88d55',x,130,4,18);F('#d3ad6b',x,130,1,17)}
+ F('#75512e',0,129,43,2);F('#60482c',0,148,43,2);
+ for(let x=3;x<43;x+=13){F('#5c4229',x,125,3,7);F('#b38b50',x,125,2,5);F('#5c4229',x,148,3,5)}
+ // A grove behind the village and trees of different ages lining the paths.
+ for(const [x,y,sz] of [[-15,-23,75],[32,-24,72],[79,-35,67],[126,-29,63],[205,-26,69],[259,-23,79],[-20,61,64],[272,66,55],[280,115,49],[115,93,31],[187,80,34],[280,185,46],[-13,287,50],[279,286,46],[-10,355,54],[40,355,38],[272,353,61],[225,382,44],[2,420,62],[269,437,73],[54,466,53]]){shade(x+4,y,sz-4,sz);imgFit(c,'tree',x,y,sz,sz)}
+ // Shop cottage: use the user's red tile roof above a timber facade.
+ function windowAt(x,y){F('#694b32',x,y,12,13);F('#d3b06d',x+1,y+1,10,11);F('#3d6a65',x+3,y+3,6,7);F('#a7cabb',x+4,y+4,2,2);F('#ab8650',x+6,y+2,1,9);F('#ab8650',x+2,y+6,8,1)}
+ function crate(x,y,s){F('#62472b',x,y,s,s-2);F('#b58d4e',x+1,y+1,s-2,s-4);F('#d4aa68',x+2,y+2,s-4,1);F('#8a6539',x+2,y+4,s-4,1);F('#795637',x+3,y+1,1,s-3);F('#e0c08a',x+s-4,y+2,1,s-4)}
+ function fence(x,y,w){F('#6d5033',x,y+3,w,3);F('#ac8550',x,y+2,w,1);for(let xx=x;xx<x+w;xx+=11){F('#674b30',xx,y,3,9);F('#c29760',xx,y,2,7)}}
+ shade(40,104,81,66);landmark('homeShop',()=>{F('#6b5032',44,123,76,35);F('#b99a61',46,122,71,33);
+ for(let x=47;x<115;x+=12)F('#89693e',x,125,1,29);
+ F('#684b32',45,146,73,9);windowAt(50,131);windowAt(101,131);F('#59412d',76,134,17,21);F('#785638',78,136,13,19);F('#b69c63',88,145,2,2);
+ imgFit(c,'house',36,94,90,64);F('#593b2b',36,147,90,5);F('#a05e3e',38,147,86,2);
+ // Linen awning and porch.
+ F('#664c31',47,152,26,6);for(let x=48;x<74;x+=5)F(x%2===0?'#d7bd82':'#9e6840',x,152,4,6);
+ F('#8e7043',52,158,59,4);F('#b59a61',53,157,57,2);crate(42,160,11);crate(111,161,12);crate(119,155,10);});
+ // Storage barn: original green/wood roof, bags and stacked supplies.
+ shade(214,106,73,60);landmark('homeBag',()=>{F('#554a31',215,127,70,31);F('#997a4a',218,126,65,30);
+ for(let x=221;x<281;x+=9){F('#b19762',x,131,3,23);F('#715638',x+3,130,1,26)}
+ poly('#395945',[[207,128],[248,93],[293,127],[251,145]]);poly('#527751',[[210,126],[248,96],[248,141]]);poly('#45664a',[[248,96],[288,125],[251,141]]);
+ for(let y=103;y<139;y+=5){let x=248+(y-96)*1.1;F('#729061',248,y,Math.max(1,x-248),1);F('#68815a',248-(y-96)*.9,y,Math.max(2,(y-96)*.9),1)}
+ F('#293c2f',207,128,85,4);F('#58432d',240,137,25,21);F('#8e7049',242,138,10,18);F('#b49861',253,138,10,18);F('#4c3d2c',252,139,2,17);F('#d2ba7c',254,147,2,2);
+ crate(213,159,13);crate(225,163,15);crate(278,161,12);imgFit(c,'cart',265,150,23,23);});
+ // Fertile fields: two asymmetrical allotments, real crop rows and narrow irrigation channels.
+ landmark('homeLevels',()=>{const fx=39,fy=207,fw=124,fh=104;
+ F('#63543a',fx-3,fy-4,fw+6,fh+9);F(irrigated?'#a58350':'#bf985d',fx,fy,fw,fh);
+ for(let y=fy+5;y<fy+fh-7;y+=14){F(irrigated?'#775b37':'#987443',fx+3,y,fw-6,9);F(irrigated?'#94774a':'#ad8b53',fx+3,y+1,fw-6,2);F(irrigated?'#b29158':'#cda56a',fx+3,y+9,fw-6,3);for(let x=fx+9;x<fx+fw-3;x+=8){if(irrigated&&(x>57&&x<66||x>117&&x<126))continue;if(!irrigated&&(x+y)%3!==0)continue;const dy=y+5+Math.floor(rand()*4);pixelPlant(c,x,dy,irrigated?(y%3?'#6e9f54':'#92ac55'):'#ae954d');if(irrigated&&(x+y)%5===0){F('#d3ad56',x-1,dy-1,2,2);F('#e4c06a',x,dy-2,1,1)}}}
+ // Narrow open irrigation troughs, reservoir feed, junctions and stone banks.
+ if(irrigated){F('#5d4931',32,218,34,10);F('#ba9259',33,219,32,8);F('#33626e',34,221,30,5);F('#68c3c8',34,222,30,2);
+ for(const x of [63,122]){F('#614b2f',x-5,211,10,94);F('#b18b53',x-4,212,8,92);F('#3d8495',x-2,213,4,90);F('#82cac9',x-1,214,1,87)}
+ F('#624a2f',61,298,63,9);F('#b48b54',62,299,61,7);F('#3c8493',63,301,60,4);F('#9ed6cc',64,301,57,1);}
+ else {for(let y=fy+6;y<fy+fh-3;y+=12)for(let x=fx+7;x<fx+fw-9;x+=19){F('#86613a',x,y,4,1);F('#86613a',x+3,y+1,1,3);F('#d9b77b',x+1,y+3,3,1)}}
+ imgFit(c,'pool',13,199,44,44);fence(37,202,128);fence(37,312,127);});
+ // Small garden in front of the water board, not a UI card.
+ F('#6c5635',224,281,59,19);F('#b08a54',226,283,55,15);for(let x=229;x<281;x+=8){pixelPlant(c,x,288,'#92aa58');F('#e5b45b',x,286,1,2)}
+ // Village leaderboard notice board: timber posts, parchment, tiny pinned crowns and ledger.
+ landmark('homeRank',()=>{F('#5e4933',216,228,64,5);F('#4c402b',219,218,5,51);F('#9d7544',220,220,3,46);F('#4c402b',274,218,5,51);F('#a87b43',275,220,3,46);
+ F('#65482c',214,219,68,38);F('#ad8050',217,221,62,33);F('#d6b784',219,223,58,29);F('#947043',219,230,57,1);F('#8b6338',219,244,57,1);
+ F('#e8d4a2',223,225,20,25);F('#af9161',224,227,18,1);for(let y=232;y<249;y+=4){F('#987a50',226,y,13,1)}
+ F('#e7d19b',249,226,24,24);F('#7f6037',251,243,18,1);F('#b78937',254,230,14,7);F('#eed082',254,229,3,4);F('#eed082',260,227,3,6);F('#eed082',266,229,3,4);F('#d1a756',258,237,7,3);F('#f4d592',260,228,1,5);
+ F('#5c422c',211,217,74,4);F('#d2a264',212,217,72,1);});
+ // Well and free-supply supplies in the southeastern clearing.
+ landmark('homeSupply',()=>{imgFit(c,'spring',231,321,43,43);crate(216,331,13);crate(274,338,11);});
+ // Pondside tiny stones, flowers and garden tools; intentional gaps leave hotspots readable.
+ for(const [x,y,s] of [[41,185,9],[158,182,8],[191,198,7],[191,286,10],[211,319,7],[103,349,8],[124,365,7],[211,377,8],[81,391,10],[252,402,8]])rock(c,x,y,s);
+ for(let i=0;i<130;i++){let x=rand()*vw,y=rand()*vh;if(x>31&&x<166&&y>200&&y<318||x>125&&x<190&&y>85&&y<392||x>34&&x<126&&y>90&&y<170||x>207&&x<293&&y>90&&y<173||x>208&&x<287&&y>217&&y<265)continue;if(i%4===0){F('#e9d88d',x,y,2,2);F('#d39c53',x+1,y+1,1,1)}else pixelPlant(c,x,y,i%2?'#71994f':'#92a85d')}
+ // A little footbridge and split rail fence on the foreground to frame the quest sign.
+ fence(52,389,53);fence(205,389,63);F('#775431',155,389,15,3);F('#b99255',155,388,15,2);
+}
+let villageLayers={},villageHovered=null,villagePointer=null,villageFocus=null;
+function renderVillage(){
+ if(typeof window==='undefined')return;
+ const cv=$('homeMap'),layers={};
+ if(cv)paintVillage(cv.getContext('2d'),tutorialDone(),layers);
+ return layers;
+}
+function clearVillageHighlight(){
+ villagePointer=null;villageFocus=null;
+ if(villageHovered)villageHovered.classList.remove('village-selected');
+ villageHovered=null;
+ const cv=$('homeHighlight');if(cv)cv.classList.remove('is-active');
+}
+function refreshVillageHighlight(cue=false){
+ const btn=villagePointer||villageFocus;
+ const next=homeActive&&overlayType==='home'&&btn&&!btn.hidden&&!btn.disabled&&villageLayers[btn.id]?btn:null;
+ if(next===villageHovered)return;
+ if(villageHovered)villageHovered.classList.remove('village-selected');
+ villageHovered=next;
+ const cv=$('homeHighlight');if(!cv)return;
+ if(!next){cv.classList.remove('is-active');return}
+ const ctx=cv.getContext('2d');if(!ctx)return;
+ ctx.clearRect(0,0,cv.width,cv.height);ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(villageLayers[next.id],0,0);
+ // A honey-coloured wash is clipped to the painted pixels, not the hitbox.
+ ctx.globalCompositeOperation='source-atop';
+ ctx.fillStyle='rgba(255,218,135,.11)';ctx.fillRect(0,0,cv.width,cv.height);
+ ctx.globalCompositeOperation='source-over';
+ next.classList.add('village-selected');cv.classList.add('is-active');
+ if(cue)SFX.play('villageHover');
+}
+function bindVillageHotspots(layers){
+ clearVillageHighlight();villageLayers=layers||{};
+ for(const id of Object.keys(villageLayers)){
+  const btn=$(id);if(!btn||btn.hidden||btn.disabled)continue;
+  btn.addEventListener('pointerenter',e=>{
+   if(e.pointerType==='touch')return;
+   villagePointer=btn;refreshVillageHighlight(true);
+  });
+  btn.addEventListener('pointerleave',()=>{
+   if(villagePointer===btn)villagePointer=null;
+   refreshVillageHighlight(false);
+  });
+  btn.addEventListener('focus',()=>{
+   if(btn.matches(':focus-visible')){villageFocus=btn;refreshVillageHighlight(true)}
+  });
+  btn.addEventListener('blur',()=>{
+   if(villageFocus===btn)villageFocus=null;
+   refreshVillageHighlight(false);
+  });
+  btn.addEventListener('pointerdown',e=>{
+   if(e.pointerType==='touch'){villagePointer=btn;refreshVillageHighlight(false)}
+  });
+  const end=e=>{
+   if(e.pointerType==='touch'&&villagePointer===btn){villagePointer=null;refreshVillageHighlight(false)}
+  };
+  btn.addEventListener('pointerup',end);btn.addEventListener('pointercancel',end);
+ }
+}
+window.addEventListener('blur',()=>{if(homeActive)clearVillageHighlight()});
+
+function beginFirstVisit(){
+ if(!homeActive||tutorialDone())return;
+ if(P.introSeen){startLevel(0,0);return}
+ openModal('阿石 · 爆破手','<div class="story-dialogue"><div class="story-portrait"><img src="'+ASSET_DATA.role_shi+'" alt="阿石"></div><div class="story-lines"><p>嘿，我是阿石。最近村里没怎么下雨，田地都快干透了。</p><p>蓄水池里还有水，咱们得修条渠，把水引到田里。</p><p>走吧，先跟我铺好第一段水渠！</p></div></div><div class="modal-actions story-actions"><button id="storyStart" class="subbtn primary">开始修渠</button></div>','intro');
+ $('storyStart').onclick=()=>{if(!homeActive||overlayType!=='intro')return;P.introSeen=true;saveEconomy();startLevel(0,0)};
+}
+function backHome(){if(homeActive)showHome('home')}
+function showHomeBag(message=''){
+  if(!homeActive||!shopOpen())return;
+ const items=P.bag.filter(Boolean).map(id=>getItem(id));
+ openModal('我的背包','<div class="prep-section-head"><strong>道具库存</strong><small>'+bagCount()+' / '+P.capacity+' 格</small></div>'+bagMarkup()+'<p>全部道具自动携带至下一局，使用后释放槽位。</p>'+(items.length?'<div class="bag-details">'+[...new Set(items.map(it=>it.id))].map(id=>{const it=getItem(id),num=items.filter(x=>x.id===id).length;return '<div class="bag-detail"><img src="'+itemArt(it)+'" alt=""><div><strong>'+it.name+' ×'+num+'</strong><small>'+it.desc+'</small></div></div>'}).join('')+'</div>':'<p class="ad-note">背包为空，可前往商店补给。</p>')+giftMarkup()+(message?'<p class="ad-message" role="status">'+message+'</p>':'')+'<div class="modal-actions"><button id="bagHome" class="subbtn">回到村庄</button><button id="bagShop" class="subbtn primary">前往商店</button></div>','home-bag');
+ $('bagHome').onclick=()=>showHome('home');$('bagShop').onclick=()=>openShop(nextHomeIndex(),'home');bindDailyAds('bag');
+}
+function showHomeSupply(message=''){
+  if(!homeActive||!shopOpen())return;
+ openModal('每日免费补给','<div class="prep-section-head"><strong>我的背包</strong><small>'+bagCount()+' / '+P.capacity+' 格</small></div>'+bagMarkup()+giftMarkup()+dailyAdMarkup()+(!adsAvailable()?'<p>今日广告次数已达上限，明天再来。</p>':'')+(message?'<p class="ad-message" role="status">'+message+'</p>':'')+'<div class="modal-actions"><button id="supplyHome" class="subbtn primary">回到村庄</button></div>','home-supply');
+ $('supplyHome').onclick=()=>showHome('home');bindDailyAds('homeSupply');
+}
+function audioSettingRow(id,label,desc,enabled){return '<div class="settings-line"><div><strong>'+label+'</strong><small>'+desc+'</small></div><button id="'+id+'" aria-pressed="'+enabled+'" class="subbtn '+(enabled?'primary':'')+'">'+(enabled?'已开启':'已关闭')+'</button></div>'}
+ function showSettings(){
+ if(!homeActive)return;
+ openModal('游戏设置','<div class="settings-line"><div><strong>全部声音</strong><small>一键静音，保留各类声音的设置</small></div><button id="settingSound" aria-pressed="'+(P.soundEnabled!==false)+'" class="subbtn '+(P.soundEnabled!==false?'primary':'')+'">'+(P.soundEnabled!==false?'已开启':'已关闭')+ '</button></div>'+audioSettingRow('settingEffects','操作音效','按钮、铺渠、流水、道具与结算提示音',P.effectsEnabled!==false)+audioSettingRow('settingMusic','背景音乐','轻柔田园乐 · 仅在关卡内播放',P.musicEnabled!==false)+audioSettingRow('settingVillagers','村民声音','村庄交谈、通关鼓掌与欢呼',P.villagersEnabled!==false)+audioSettingRow('settingAmbience','自然环境','村庄鸟鸣、鸡鸣、风声与田间虫鸣',P.ambienceEnabled!==false)+'<div class="settings-line"><div><strong>减少动效</strong><small>关闭村庄光影、牌组、道具与铺渠特效，放水直接结算</small></div><button id="settingMotion" class="subbtn '+(P.reduceMotion?'primary':'')+'">'+(P.reduceMotion?'已开启':'已关闭')+'</button></div><div class="settings-line"><div><strong>玩法说明</strong><small>查看灌溉、星级和道具规则</small></div><button id="settingHelp" class="subbtn">查看</button></div><p class="ad-note">游戏进度自动保存在本地。原型音效可离线播放，真实广告与联网排行暂未接入。</p><div class="modal-actions"><button id="settingsHome" class="subbtn primary">回到村庄</button></div>','home-settings');
+ $('settingSound').onclick=()=>{P.soundEnabled=P.soundEnabled===false;saveEconomy();SFX.applySetting();if(P.soundEnabled)SFX.play('select');showSettings()};
+  $('settingEffects').onclick=()=>{P.effectsEnabled=P.effectsEnabled===false;saveEconomy();SFX.applySetting();if(P.effectsEnabled)SFX.play('select');showSettings()};
+  $('settingVillagers').onclick=()=>{P.villagersEnabled=P.villagersEnabled===false;saveEconomy();SFX.applySetting();showSettings();if(P.villagersEnabled)SFX.play('select')};
+  $('settingMusic').onclick=()=>{P.musicEnabled=P.musicEnabled===false;saveEconomy();SFX.applySetting();showSettings()};
+  $('settingAmbience').onclick=()=>{P.ambienceEnabled=P.ambienceEnabled===false;saveEconomy();SFX.applySetting();showSettings();if(P.ambienceEnabled)SFX.sprout(false)};
+ $('settingMotion').onclick=()=>{P.reduceMotion=!P.reduceMotion;saveEconomy();$('homeScreen').classList.toggle('reduce-motion',P.reduceMotion);$('gameScreen').classList.toggle('reduce-motion',P.reduceMotion);showSettings()};
+ $('settingHelp').onclick=()=>{help();$('helpOK').onclick=showSettings};$('settingsHome').onclick=()=>showHome('home');
+}
+
+const MOCK_RANK=[{name:'青禾',clear:10,stars:27,score:910,time:32},{name:'南山',clear:8,stars:22,score:860,time:39},{name:'麦芽',clear:6,stars:16,score:780,time:44},{name:'溪边',clear:4,stars:10,score:740,time:48}];
+function recordBest(a){
+ if(!a.passed)return;
+ const record=P.best[S.level.id]||{stars:0,score:0,standard:null};
+ record.stars=Math.max(record.stars,a.stars);record.score=Math.max(record.score,a.points);
+ const old=record.standard,cur={score:a.points,time:Math.ceil(S.elapsed),stars:a.stars,revives:S.revives};
+ if(!S.assisted&&(!old||cur.score>old.score||cur.score===old.score&&cur.time<old.time))record.standard=cur;
+ P.best[S.level.id]=record;
+}
+function showRank(from='home'){
+ if(!rankOpen())return;
+ rankFrom=from;
+ const all=Object.values(P.best),me={name:'我',clear:P.rewards.length,stars:all.reduce((sum,v)=>sum+v.stars,0),score:all.reduce((sum,v)=>sum+v.score,0),me:true};
+ let rows;
+ if(rankTab==='progress'){rows=[...MOCK_RANK,me].sort((a,b)=>b.clear-a.clear||b.stars-a.stars||b.score-a.score).map((r,i)=>'<div class="rank-row '+(r.me?'mine':'')+'"><b>'+ (i+1)+'</b><span>'+r.name+(r.me?' · 本地':'')+'</span><strong>'+r.clear+' 关</strong><strong>★ '+r.stars+'</strong></div>').join('')}
+ else{const best=P.best[rankLevel]?.standard;const ranks=MOCK_RANK.filter(r=>r.clear>=rankLevel).map((r,i)=>({...r,score:r.score-(rankLevel-1)*20,time:r.time+(rankLevel-1)*9,revives:i===1?1:0}));
+ if(best)ranks.push({name:'我',me:true,...best});
+ rows=ranks.sort((a,b)=>b.score-a.score||a.time-b.time).map((r,i)=>'<div class="rank-row '+(r.me?'mine':'')+'"><b>'+(i+1)+'</b><span>'+r.name+(r.revives?'<small>续建 '+r.revives+' 次</small>':'')+'</span><strong>'+r.score+' 分</strong><strong>'+r.time+'s</strong></div>').join('')+(!best?'<div class="rank-row mine"><b>—</b><span>我 · 尚无标准成绩</span><strong>—</strong><strong>—</strong></div>':'')}
+ openModal('村庄排行榜','<p class="rank-note">演示对手为模拟数据；我的成绩来自本地实际通关记录。</p><div class="rank-tabs"><button id="rankProgress" class="subbtn '+(rankTab==='progress'?'primary':'')+'">闯关排行</button><button id="rankSingle" class="subbtn '+(rankTab==='single'?'primary':'')+'">单关挑战</button></div>'+(rankTab==='single'?'<div class="rank-levels">'+LEVELS.map(l=>'<button data-ranklevel="'+l.id+'" class="subbtn '+(rankLevel===l.id?'primary':'')+'">第 '+l.id+' 关</button>').join('')+'</div>':'')+'<div class="rank-board"><div class="rank-row rank-head"><span>名次</span><span>玩家</span><span>'+(rankTab==='progress'?'通关':'积分')+'</span><span>'+(rankTab==='progress'?'累计星':'用时')+'</span></div>'+rows+'</div><p class="rank-note">'+(rankTab==='progress'?'通关数优先，其次累计最佳星数；保护模式通关计入进度。':'积分高者优先，同分用时短者优先。复活最高两星，积分和用时仍正常参与排行；保护模式不进入单关榜。')+' 旧存档无历史星级明细时只统计可验证成绩。</p>'+adPlaceholder()+'<div class="modal-actions"><button id="rankBack" class="subbtn">返回</button></div>','rank');
+ $('rankProgress').onclick=()=>{rankTab='progress';showRank(from)};$('rankSingle').onclick=()=>{rankTab='single';showRank(from)};
+ for(const b of $('modalContent').querySelectorAll('[data-ranklevel]'))b.onclick=()=>{rankLevel=Number(b.dataset.ranklevel);showRank(from)};
+ $('rankBack').onclick=backRank;
+}
+function backRank(){if(rankFrom==='shop'&&shopCtx)renderShop();else if(rankFrom==='levels')levelsModal();else showHome(homeFrom)}
+
+function initItems(){
+ $('items').innerHTML='';
+ for(let i=0;i<6;i++){const b=document.createElement('button');b.id='bag_'+i;b.className='item';b.onclick=()=>{const it=getItem(S.bag?.[i]);if(it)item(it,i)};$('items').append(b)}
+}
+function updateBagSlots(){
+ const bag=homeActive||S.ended&&!S.awaitingRevive?P.bag:S.bag;
+ for(let i=0;i<6;i++){
+  const b=$('bag_'+i),locked=i>=P.capacity,it=getItem(bag[i]),used=it?.once&&!!S.used[it.id],active=!!it&&S.mode?.kind==='item'&&S.mode.slot===i;
+  b.classList.toggle('locked',locked);b.classList.toggle('unpacked',!locked&&!it);b.classList.toggle('active',active);
+  const lesson=wrenchLessonActive(),teachWrench=lesson&&S.wrenchLesson.phase==='repair'&&it?.id==='rotate';
+  b.classList.toggle('wrench-lesson-item',teachWrench&&!S.mode);
+  b.disabled=locked||!it||!itemPlayable(S.level,it?.id)||used||S.ended||S.flowing||!!S.repair||roleLessonActive()||lesson&&!teachWrench;
+  const html=locked?'<span class="bag-hud-mark">🔒</span><small>未扩容</small>':it?'<img src="'+itemArt(it)+'" alt=""><small><span class="item-name-text">'+(it.id==='cross'?'十字<wbr>水渠':it.name)+'</span></small>'+(used?'<span class="qty">限用</span>':''):'<span class="bag-hud-mark">+</span><small>空位</small>';
+  if(b.innerHTML!==html)b.innerHTML=html;
+  b.title=locked?'未扩容':it?it.name+'：'+it.desc+(used?'（本关已用过一次）':''):'空道具格';b.setAttribute('aria-label',b.title)
+ }
+}
+$('map').addEventListener('click',()=>{if(!S.ended&&!S.flowing&&!overlayType&&['bomb','shi'].includes(S.mode?.id))say('这是人家的东西，不能炸。水源、泉眼及蓄水池均为固定场景。')});
+$('skillButton').onclick=skill;$('stageButton').onclick=()=>{if(S.ended)levelsModal()};$('restartButton').onclick=requestRestart;$('helpButton').onclick=()=>{if(!S.flowing&&!S.awaitingRevive&&!overlayType&&!S.repair)help()};$('discardButton').onclick=discard;$('flowButton').onclick=beginFlow;$('closeModal').onclick=dismissModal;$('overlay').onclick=e=>{if(e.target===$('overlay'))dismissModal()};document.addEventListener('keydown',e=>{if(e.key==='Escape')dismissModal()});
+let drag=null;const current=$('currentSlot'),ghost=$('ghost');
+current.addEventListener('pointerdown',e=>{if(S.ended||S.flowing||overlayType||S.repair||roleLessonActive()&&!roleLessonPlacing()||wrenchLessonActive()&&S.wrenchLesson.phase==='repair'||!S.queue.length)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};current.setPointerCapture(e.pointerId);e.preventDefault()});
+current.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>6)drag.moved=true;if(drag.moved){thumb(ghost,S.queue[0]);ghost.style.display='block';ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px'}});
+current.addEventListener('pointerup',e=>{if(drag?.id!==e.pointerId)return;ghost.style.display='none';if(drag.moved){const cell=document.elementFromPoint(e.clientX,e.clientY)?.closest('.cellbtn');if(cell){clearMode();draw();operate(cell.dataset.k,true)}else say(roleLessonActive()?roleLessonPrompt():wrenchLessonActive()?wrenchLessonPrompt():'拖到田格内才会消耗当前材料。')}else{clearMode();update();draw();say(roleLessonActive()?roleLessonPrompt():wrenchLessonActive()?wrenchLessonPrompt():S.tutorialStep===1?'阿石：试试再次点击黄色 ↶ 标记的水渠。':'当前：'+NAMES[S.queue[0]]+'。点击田格或拖动材料。')}drag=null});
+current.addEventListener('pointercancel',()=>{drag=null;ghost.style.display='none'});
+// V35 first-use teaching is presentation state only. Legacy progress and gameplay state remain intact.
+const V35_LESSON_KEY='canal-v35-seen-lessons';
+let v35Seen=new Set();
+try{const a=JSON.parse(localStorage.getItem(V35_LESSON_KEY)||'[]');if(Array.isArray(a))v35Seen=new Set(a)}catch(e){}
+let v35Lesson=null,v35GuideJob=false;
+function v35Cell(k){return k==null?null:Array.from($('grid').children).find(b=>b.dataset.k===k)||null}
+function v35HideGuide(){$('v35Guide').style.display='none'}
+function v35CurrentPrompt(){
+ if(!S.level||!S.v35Teach||S.ended||S.flowing||homeActive)return null;
+ const id=S.level.id;
+ if(S.repair)return {key:'repair',title:'应急救援',body:'保留已经铺好的水渠。你有两次免费替换机会：点自铺水渠，选择新形状，再确认替换。维修期间不会扣时间。'};
+ if(P.rewards.includes(id))return null;
+ if(id===1){
+  if(S.tutorialStep===0&&!S.started)return {key:'first-place',title:'开始修第一条水渠',body:'点击黄色高亮的空田格，就能把当前材料铺进去。水渠方向固定，注意让接口彼此接上。'};
+  if(S.tutorialStep===1)return {key:'first-undo',title:'放错了？收回来！',body:'再点击刚放下、带黄色四角与 ↶ 标记的水渠，就能撤回最后一件。更早的水渠不能免费撤回。'};
+  if(S.tutorialStep===2&&Object.keys(S.pipes).length>=8)return {key:'first-flow',title:'试试引水',body:'水会沿着接通的接口流进田地。可以继续完善路线，准备好后点击「放水」查看实际灌溉成果。'};
+ }
+ if(id===5&&wrenchLessonActive()&&S.wrenchLesson.phase==='repair')return {key:'wrench-turn',title:'用扳手转向',body:'这段竖渠和左边接不上。先点道具栏里的扳手，再点橙色标记的水渠预览，最后再点一次确认旋转。'};
+ if(S.started)return null;
+ const p={
+  2:['分支水路','三通能分成两条去路，十字管可以向四方供水。注意接口，所有材料仍然是固定朝向。'],
+  3:['石块挡住去路','石块也计入灌溉目标！点击阿石的「爆破」，再点击石块清出田格，然后就能在这里铺水渠。'],
+  5:wrenchLessonActive()?['送你一把扳手','先按黄色提示铺两件材料。第二件朝向不合适时，可以用本关赠送的扳手旋转它。']:['水渠转向','扳手可以旋转自铺水渠。如果本局背包中有扳手，点击它再选择水渠。'],
+  6:['干裂的田地','干裂田也属于待灌溉目标。把水引过去，它会从干土慢慢恢复绿色，别把它当成障碍。'],
+  7:['绕开村民的屋子','树木、房屋属于固定地形，不可铺设或爆破，也不计入灌溉面积。请绕过它们。'],
+  8:['阿十的十字技能','点击阿十的「十字」技能，再选择一个空田格，就能额外铺上一件十字渠。不会消耗普通手牌。'],
+  10:['阿实的改道技能','先铺指定的水渠，再点「改道」，选中待搬的自铺水渠，最后点击新位置。管件的方向保持不变。'],
+  12:['阿市的囤积技能','手里材料暂时用不上？点击「囤积」把它暂存，铺好下一件后点击「取回」，再继续连接。'],
+  14:['两处水源','上下两块田地可以各自供水。泉眼自身就是水源，不需要把两套水路强行连在一起。']
+ }[id];
+ return p?{key:'level'+id,title:p[0],body:p[1]}:null;
+}
+function v35PresentLesson(p){
+ if(!p||homeActive||overlayType||S.ended||S.flowing||v35Seen.has(p.key))return;
+ v35HideGuide();v35Lesson={...p,attempt:S};
+ openModal(p.title,'<div class="v35-lesson-top"><img src="'+ASSET_DATA['role_'+role().id]+'" alt=""><div><strong>'+role().name+'</strong><small>教学 · 计时暂停</small></div></div><div class="v35-lesson-bubble"><p>'+p.body+'</p></div><div class="modal-actions"><button id="v35LessonOK" class="subbtn primary">我来试试</button></div>','lesson35');
+ $('overlay').classList.add('v35-lesson-mode');displayTime();$('v35LessonOK').onclick=v35AcceptLesson;
+ $('v35LessonOK').focus?.({preventScroll:true});
+}
+function v35AcceptLesson(){
+ if(overlayType!=='lesson35'||!v35Lesson)return;
+ const p=v35Lesson;v35Lesson=null;
+ if(p.attempt===S){v35Seen.add(p.key);try{localStorage.setItem(V35_LESSON_KEY,JSON.stringify([...v35Seen]))}catch(e){}if(p.key==='first-flow')S.v35FlowCue=true}
+ closeModal();displayTime();v35RefreshGuide();
+}
+function v35GuideTarget(){
+ if(!S.level||!S.v35Teach||homeActive||overlayType||S.ended||S.flowing)return null;
+ if(S.repair){
+  if(!S.repair.left)return $('repairFinish');
+  if(S.repair.mask)return $('repairConfirm');
+  if(S.repair.selected)return $('repairPieces').querySelector('.recommended:not(:disabled)')||$('repairPieces').querySelector('button:not(:disabled)');
+  const k=S.repair.hints[0]?.k||Object.keys(S.pipes).find(k=>selfPipe(S.pipes[k]));return k?v35Cell(k):$('repairFinish');
+ }
+ if(P.rewards.includes(S.level.id))return null;
+ if(S.level.id===1){
+  if(S.tutorialStep===1&&S.last)return v35Cell(S.last.k);
+  if(S.v35FlowCue)return $('flowButton');
+  return v35Cell(S.tutorialRoute.find(k=>!S.pipes[k]&&!S.terrain[k]));
+ }
+ if(wrenchLessonActive()){
+  if(S.wrenchLesson.phase==='repair'&&!S.mode){const slot=S.bag.indexOf('rotate');if(slot>=0)return $('bag_'+slot)}
+  return v35Cell(wrenchLessonTarget());
+ }
+ if(roleLessonActive()){
+  if(roleLessonSkillAllowed()&&!S.mode)return $('skillButton');
+  return v35Cell(roleLessonTarget());
+ }
+ if(S.level.id===2&&!S.started)return $('currentSlot');
+ if([3,8].includes(S.level.id)&&!S.skillUsed){
+  if(!S.mode)return $('skillButton');
+  if(S.level.id===3)return v35Cell(Object.keys(S.terrain).find(k=>S.terrain[k]==='rock'));
+  // Any highlighted empty cell is legal for the skill; no solution route is disclosed.
+  return null;
+ }
+ return null;
+}
+function v35PositionGuide(){
+ const el=v35GuideTarget(),g=$('v35Guide');
+ if(!el||el.hidden||el.disabled||!el.getClientRects().length){v35HideGuide();return}
+ const a=el.getBoundingClientRect();if(a.width<2||a.height<2){v35HideGuide();return}
+ Object.assign(g.style,{display:'block',left:(a.left-1)+'px',top:(a.top-1)+'px',width:(a.width+2)+'px',height:(a.height+2)+'px'});
+ g.classList.toggle('v35-no-motion',reducedFX());
+}
+function v35RefreshGuide(){
+ // Defer until the original state transition, hand motion and speech update finish.
+ if(v35GuideJob)return;v35GuideJob=true;
+ queueMicrotask(()=>{v35GuideJob=false;if(!S.level||!S.v35Teach||homeActive||S.ended||S.flowing||overlayType){v35HideGuide();return}
+ const p=v35CurrentPrompt();if(p&&!v35Seen.has(p.key)){v35PresentLesson(p);return}
+ v35PositionGuide();
+ });
+}
+function v35AnimateResult(fresh){
+ if(!fresh||reducedFX())return;
+ const root=$('modalContent'),attempt=S,nodes=[...root.querySelectorAll('[data-v35-count]')];
+ if(!nodes.length)return;const began=performance.now();for(const n of nodes)n.textContent='0'+(n.dataset.suffix||'');
+ function tick(now){if(S!==attempt||overlayType!=='result'||!nodes[0].isConnected)return;let alive=false;
+  for(const n of nodes){const delay=Number(n.dataset.delay||0),f=Math.max(0,Math.min(1,(now-began-delay)/620)),val=Math.round(Number(n.dataset.v35Count)*(1-Math.pow(1-f,3)));n.textContent=String(val)+(n.dataset.suffix||'');if(f<1)alive=true}
+  if(alive)requestAnimationFrame(tick);
+ }requestAnimationFrame(tick)
+}
+// Richer original pixel scenery: decorative paint only, never writes S.terrain or hit areas.
+function v35SceneDecoration(c,bio,p){
+ const n=S.level.n,random=rng(50321+S.level.id*997),occupied=[],pools=[];
+ for(let r=0;r<n;r++)for(let col=0;col<n;col++)if(S.terrain[key(r,col)]!=='void')occupied.push([bx+col*tile-5,by+r*tile-5,tile+10,tile+10]);
+ for(const src of sourceEntries(S.level).concat(S.level.bonusRow!=null?[{side:'E',row:S.level.bonusRow,col:n-1}]:[])){
+  const g=sourceGeometry(S.level,src);pools.push([Math.min(g.x-g.size/2,g.edgeX)-4,Math.min(g.y-g.size/2,g.edgeY)-4,Math.max(g.x+g.size/2,g.edgeX)-Math.min(g.x-g.size/2,g.edgeX)+8,Math.max(g.y+g.size/2,g.edgeY)-Math.min(g.y-g.size/2,g.edgeY)+8]);
+ }
+ if(bio==='lake')pools.push([bx+2*tile-2,by+2*tile-2,4*tile+4,4*tile+4]);
+ if(bio==='creek')pools.push(S.level.horizontalRiver?[0,by+2*tile-2,W,2*tile+4]:[bx+3*tile-3,0,tile+6,H]);
+ const overlaps=(a,b)=>a[0]<b[0]+b[2]&&a[0]+a[2]>b[0]&&a[1]<b[1]+b[3]&&a[1]+a[3]>b[1];
+ const used=[],safe=(x,y,w,h)=>x>=1&&y>=34&&x+w<=W-1&&y+h<=H-1&&![...occupied,...pools,...used].some(b=>overlaps([x,y,w,h],b));
+ function f(col,x,y,w,h){fill(c,col,Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+ // Low, irregular grass banks along the true footprint, not a rectangular frame.
+ for(let rr=0;rr<n;rr++)for(let cc=0;cc<n;cc++){if(S.terrain[key(rr,cc)]==='void')continue;const x=bx+cc*tile,y=by+rr*tile;
+  const outside=(r,q)=>r<0||q<0||r>=n||q>=n||S.terrain[key(r,q)]==='void';
+  if(outside(rr+1,cc)){f('#586849',x-2,y+tile+2,tile+4,4);f(p.rim,x-1,y+tile+2,tile+2,2);f('#9d8052',x,y+tile+2,tile,1)}
+  if(outside(rr,cc+1)){f('#5d7047',x+tile+2,y-1,3,tile+3);f('#91704a',x+tile+2,y,1,tile)}
+  if(outside(rr-1,cc)){f('#d6b97a',x,y-4,tile,2);f('#a28b58',x,y-5,tile,1)}
+  if(outside(rr,cc-1)){f('#c3a16b',x-4,y,2,tile);f('#7c754c',x-5,y,1,tile)}
+ }
+ // Place original sprites and compact hand-painted accents only in free scenery.
+ const types={garden:['flowers','basket','hedge','crate','flowers'],courtyard:['crate','basket','hedge','flowers','stone'],gorge:['stone','stone','scrub','cliff'],forest:['hedge','flowers','mushrooms','hedge','scrub'],drought:['scrub','stone','scrub','basket'],creek:['reeds','flowers','basket','reeds'],terrace:['stone','cliff','basket','scrub'],lake:['reeds','hedge','flowers','basket'],harvest:['basket','crate','flowers','hedge','flowers']}[bio]||['flowers','hedge'];
+ S.v35Plants=[];
+ const candidates=[];
+ for(let i=0;i<76;i++){let x=Math.round(5+random()*(W-24)),y=Math.round(35+random()*Math.max(1,H-56));candidates.push([x,y])}
+ let count=0;
+ for(const [x,y] of candidates){
+  if(count>=15)break;const t=types[count%types.length],w=t==='hedge'?23:t==='cliff'?23:18,h=t==='hedge'?18:15;
+  if(!safe(x,y,w,h))continue;used.push([x-2,y-2,w+4,h+4]);count++;
+  if(t==='hedge'){groveTree(c,x+2,y,18,bio==='harvest');continue}
+  if(t==='cliff'){cliffFace(c,x,y+2,w,h);continue}
+  if(t==='stone'){rock(c,x+2,y+2,10);rock(c,x+11,y+7,5);continue}
+  if(t==='crate'){f('#685038',x+2,y+9,13,4);f('#865d38',x+3,y+3,11,10);f('#c4995e',x+4,y+2,9,4);f('#b88d55',x+4,y+7,9,4);f('#725036',x+8,y+6,1,6);continue}
+  if(t==='basket'){f('#826140',x+3,y+8,11,6);f('#b18c51',x+4,y+7,9,5);f('#d7b66e',x+5,y+8,2,4);f('#b87c3a',x+8,y+4,4,4);f('#d8bc6e',x+4,y+5,4,3);continue}
+  if(t==='mushrooms'){for(let i=0;i<3;i++){f('#e7d7a6',x+3+i*5,y+7+(i%2)*2,1,4);f('#b87e4e',x+1+i*5,y+5+(i%2)*2,5,3)}continue}
+  for(let i=0;i<3;i++){let xx=x+3+i*5,yy=y+8+(i%2)*3;
+   if(t==='flowers'){pixelPlant(c,xx,yy,'#547849');f(i%2?'#f0b47c':'#f5d381',xx-1,yy-4,3,2)}
+   else if(t==='reeds'){f('#52754d',xx,yy-5,1,9);f('#a9bd73',xx+1,yy-3,1,7);f('#bc995d',xx-1,yy-6,3,2)}
+   else{pixelPlant(c,xx,yy,bio==='drought'?'#a39757':'#779b51')}
+  }
+  S.v35Plants.push({x:x+8,y:y+4,kind:t,phase:random()*6.28});
+ }
+}
+let v35AmbientFrame=0;
+function v35AmbientLoop(now){
+ requestAnimationFrame(v35AmbientLoop);
+ if(now-v35AmbientFrame<95)return;v35AmbientFrame=now;
+ const a=$('v35Ambient');if(!a)return;
+ if(a.width!==W||a.height!==H){a.width=W;a.height=H}
+ const c=a.getContext('2d');if(!c)return;c.clearRect(0,0,W,H);
+ if(!S.level||homeActive||S.ended||S.flowing||overlayType||document.hidden||reducedFX())return;
+ const f=now/1000;c.imageSmoothingEnabled=false;
+ for(const src of sourceEntries(S.level)){
+  const g=sourceGeometry(S.level,src),t=(f*.28+src.row*.19+src.col*.11)%1,sz=Math.round(g.size*(.10+.17*t));
+  c.globalAlpha=.45*Math.sin(t*Math.PI);fill(c,'#e2f6d7',Math.round(g.x-sz),Math.round(g.y+2),2*sz,1);fill(c,'#a7dbcb',Math.round(g.x-sz*.6),Math.round(g.y+5),Math.max(2,Math.round(sz*1.2)),1);
+ }
+ for(const p of S.v35Plants||[]){const dx=Math.round(Math.sin(f*1.45+p.phase)),dy=Math.round(Math.sin(f*1.1+p.phase)*.5);c.globalAlpha=.36;fill(c,p.kind==='flowers'?'#f6d68c':'#c2d384',p.x+dx,p.y+dy,2,1)}
+ c.globalAlpha=1;
+}
+
+function tickClock(){
+ if(!S.level)return false;const now=performance.now(),delta=Math.max(0,(now-S.lastTick)/1000);S.lastTick=now;
+ if(homeActive||S.ended||S.flowing||overlayType||S.repair)return false;
+ if(S.remaining<=0){beginFlow();return false}
+ if(!S.started||S.tutorialStep===1||wrenchLessonActive()||roleLessonActive()||document.hidden)return true;
+ const beforeSeconds=Math.ceil(S.remaining);S.elapsed+=Math.min(delta,S.remaining);S.remaining=Math.max(0,S.remaining-delta);displayTime();const afterSeconds=Math.ceil(S.remaining);if(afterSeconds>=1&&afterSeconds<=5&&afterSeconds<beforeSeconds)SFX.play('clock');
+ if(S.remaining<=0){beginFlow();return false}return true;
+}
+setInterval(tickClock,100);requestAnimationFrame(v35AmbientLoop);window.addEventListener("resize",v35PositionGuide);window.addEventListener("scroll",v35PositionGuide,{passive:true});
+document.addEventListener('visibilitychange',()=>{if(S.level)S.lastTick=performance.now()});
+imagesReady.then(()=>{initItems();restoreProgress();if(typeof window!=='undefined'){let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(S.level){getLayout();buildGrid();buildBase();update();draw()}},100)})}});

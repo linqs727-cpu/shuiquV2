@@ -1,0 +1,1438 @@
+{
+  "version": "V36-ui-complete",
+  "targetCount": 74,
+  "groups": {
+    "landmark": 5,
+    "button": 9,
+    "pipe": 44,
+    "terrain": 1,
+    "v36_ui": 15
+  },
+  "reference": "原地标/管件/按钮/岩石与V34对应原字节一致；新增V36 CSS派生参考。最终CSS、Canvas绘制与实际运行优先。",
+  "landmarks": {
+    "canvasSize": [
+      320,
+      500
+    ],
+    "position": [
+      0,
+      0
+    ],
+    "note": "层是完整透明画布，不裁切，按与村庄背景相同变换叠加，仅在热点高亮/选中时使用alpha。禁止用外接矩形描边或按各自bbox拉伸。",
+    "mapping": {
+      "homeShop": "杂货铺",
+      "homeBag": "仓库",
+      "homeRank": "排行榜公告板",
+      "homeLevels": "农田关卡入口",
+      "homeSupply": "水井/免费补给"
+    }
+  },
+  "buttons": {
+    "sourcePixelSize": [
+      88,
+      34
+    ],
+    "states": [
+      "normal",
+      "pressed",
+      "disabled"
+    ],
+    "themes": [
+      "green",
+      "water",
+      "wood"
+    ],
+    "suggestedNineSliceInsetsPx": {
+      "left": 12,
+      "top": 12,
+      "right": 12,
+      "bottom": 12
+    },
+    "note": "12px为基于导出贴图边缘的建议九宫格切分值，并非V34 CSS里的原始属性；优先横向拉伸中部，固定边角及按下偏移；文字、图标和交互命中框独立，不能拉伸文字。"
+  },
+  "pipes": {
+    "sourcePixelSize": [
+      64,
+      64
+    ],
+    "maskBits": {
+      "N": 1,
+      "E": 2,
+      "S": 4,
+      "W": 8
+    },
+    "states": {
+      "dry": "未通水自铺",
+      "wet": "已通水自铺",
+      "pre": "未通水预铺",
+      "pre_wet": "已通水预铺"
+    },
+    "mapping": {
+      "3": [
+        "N",
+        "E"
+      ],
+      "5": [
+        "N",
+        "S"
+      ],
+      "6": [
+        "E",
+        "S"
+      ],
+      "7": [
+        "N",
+        "E",
+        "S"
+      ],
+      "9": [
+        "N",
+        "W"
+      ],
+      "10": [
+        "E",
+        "W"
+      ],
+      "11": [
+        "N",
+        "E",
+        "W"
+      ],
+      "12": [
+        "S",
+        "W"
+      ],
+      "13": [
+        "N",
+        "S",
+        "W"
+      ],
+      "14": [
+        "E",
+        "S",
+        "W"
+      ],
+      "15": [
+        "N",
+        "E",
+        "S",
+        "W"
+      ]
+    },
+    "note": "状态直接选文件，不要二次旋转或把图片位图尺寸作为逻辑格尺寸。湿管是静态基帧；水流推进和高光动画仍由drawPipe动态逻辑负责。"
+  },
+  "rock": {
+    "file": "assets/terrain/rock.png",
+    "sourcePixelSize": [
+      64,
+      64
+    ],
+    "legacy": "assets/terrain/rock_generated.png",
+    "note": "更新加载映射，正式逻辑仍为rock。清石前石块须计灌溉率分母。"
+  },
+  "assets": [
+    {
+      "file": "assets/scenes/landmarks/homeShop.png",
+      "bytes": 10915,
+      "sha256": "7ee39992f69e3c298796eb7d14f3a2c26af9e231de25818cbbc85cf57049c8a3",
+      "width": 320,
+      "height": 500,
+      "transparent": true,
+      "alphaBounds": [
+        36,
+        94,
+        129,
+        171
+      ],
+      "kind": "landmark",
+      "usage": "杂货铺地标透明层",
+      "source": "V34 paintVillage / landmark 实际离屏绘制导出；完整村庄画布坐标"
+    },
+    {
+      "file": "assets/scenes/landmarks/homeBag.png",
+      "bytes": 4768,
+      "sha256": "7b3b7249543bba59c993eda59b2461fe0cd49542ed56f4a8a66312a7455488df",
+      "width": 320,
+      "height": 500,
+      "transparent": true,
+      "alphaBounds": [
+        207,
+        93,
+        294,
+        176
+      ],
+      "kind": "landmark",
+      "usage": "仓库地标透明层",
+      "source": "V34 paintVillage / landmark 实际离屏绘制导出；完整村庄画布坐标"
+    },
+    {
+      "file": "assets/scenes/landmarks/homeRank.png",
+      "bytes": 1345,
+      "sha256": "365f830c2910cd2444973ab74741e4307c8e45803d5b3728b5ae8b9029961bca",
+      "width": 320,
+      "height": 500,
+      "transparent": true,
+      "alphaBounds": [
+        211,
+        217,
+        285,
+        269
+      ],
+      "kind": "landmark",
+      "usage": "排行榜公告板地标透明层",
+      "source": "V34 paintVillage / landmark 实际离屏绘制导出；完整村庄画布坐标"
+    },
+    {
+      "file": "assets/scenes/landmarks/homeLevels.png",
+      "bytes": 9268,
+      "sha256": "c49ed4ecd6ef32af5a696eb51fb6d6c85597b7658125ec5690b6ba51ef02f23a",
+      "width": 320,
+      "height": 500,
+      "transparent": true,
+      "alphaBounds": [
+        13,
+        200,
+        166,
+        321
+      ],
+      "kind": "landmark",
+      "usage": "农田关卡入口地标透明层",
+      "source": "V34 paintVillage / landmark 实际离屏绘制导出；完整村庄画布坐标"
+    },
+    {
+      "file": "assets/scenes/landmarks/homeSupply.png",
+      "bytes": 6195,
+      "sha256": "ede8c3bef4929cede02a07c6403470056c2ee15e3182fc790d096006bc68a76c",
+      "width": 320,
+      "height": 500,
+      "transparent": true,
+      "alphaBounds": [
+        216,
+        321,
+        285,
+        364
+      ],
+      "kind": "landmark",
+      "usage": "水井/免费补给地标透明层",
+      "source": "V34 paintVillage / landmark 实际离屏绘制导出；完整村庄画布坐标"
+    },
+    {
+      "file": "assets/ui/buttons/green_normal.png",
+      "bytes": 336,
+      "sha256": "41f2f795a3fcffa194a033e5302b4769ca1b59feb36f7ab394d7e0a635d4e36b",
+      "width": 88,
+      "height": 34,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        88,
+        32
+      ],
+      "kind": "button",
+      "theme": "green",
+      "state": "normal",
+      "usage": "绿色主操作 · 默认",
+      "source": "V34素材包按原CSS派生的88×34像素按钮底纹参考，非HTML截图原图"
+    },
+    {
+      "file": "assets/ui/buttons/green_pressed.png",
+      "bytes": 338,
+      "sha256": "9bfc3c478b209a8084dc604fb4e3fb2313fc3fe38386d13fd887460bb30c8e38",
+      "width": 88,
+      "height": 34,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        2,
+        88,
+        32
+      ],
+      "kind": "button",
+      "theme": "green",
+      "state": "pressed",
+      "usage": "绿色主操作 · 按下",
+      "source": "V34素材包按原CSS派生的88×34像素按钮底纹参考，非HTML截图原图"
+    },
+    {
+      "file": "assets/ui/buttons/green_disabled.png",
+      "bytes": 350,
+      "sha256": "4fcc87c3e8e50bc93d6e24aed9dc6b8547ad71ae2056c7bdf74cdad7ed448254",
+      "width": 88,
+      "height": 34,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        88,
+        32
+      ],
+      "kind": "button",
+      "theme": "green",
+      "state": "disabled",
+      "usage": "绿色主操作 · 禁用",
+      "source": "V34素材包按原CSS派生的88×34像素按钮底纹参考，非HTML截图原图"
+    },
+    {
+      "file": "assets/ui/buttons/water_normal.png",
+      "bytes": 343,
+      "sha256": "ac8465c19d2611dd2d29027fce518973e27795a1e6d48312d7a9b90a5ab1fa95",
+      "width": 88,
+      "height": 34,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        88,
+        32
+      ],
+      "kind": "button",
+      "theme": "water",
+      "state": "normal",
+      "usage": "蓝色水系操作 · 默认",
+      "source": "V34素材包按原CSS派生的88×34像素按钮底纹参考，非HTML截图原图"
+    },
+    {
+      "file": "assets/ui/buttons/water_pressed.png",
+      "bytes": 342,
+      "sha256": "1ab886f23f39b692e06b2989a16c15edac5109beb0ccf1428a375778e201d6ba",
+      "width": 88,
+      "height": 34,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        2,
+        88,
+        32
+      ],
+      "kind": "button",
+      "theme": "water",
+      "state": "pressed",
+      "usage": "蓝色水系操作 · 按下",
+      "source": "V34素材包按原CSS派生的88×34像素按钮底纹参考，非HTML截图原图"
+    },
+    {
+      "file": "assets/ui/buttons/water_disabled.png",
+      "bytes": 353,
+      "sha256": "3a0ad1291f5066e169ffc2948f026a4681cac94b0b733aff5ec9ae9778dd734a",
+      "width": 88,
+      "height": 34,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        88,
+        32
+      ],
+      "kind": "button",
+      "theme": "water",
+      "state": "disabled",
+      "usage": "蓝色水系操作 · 禁用",
+      "source": "V34素材包按原CSS派生的88×34像素按钮底纹参考，非HTML截图原图"
+    },
+    {
+      "file": "assets/ui/buttons/wood_normal.png",
+      "bytes": 338,
+      "sha256": "0849484c1e3285b8301042e3f601d39b094d63ee3784f84cae0c49b78b24b147",
+      "width": 88,
+      "height": 34,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        88,
+        32
+      ],
+      "kind": "button",
+      "theme": "wood",
+      "state": "normal",
+      "usage": "木质通用操作 · 默认",
+      "source": "V34素材包按原CSS派生的88×34像素按钮底纹参考，非HTML截图原图"
+    },
+    {
+      "file": "assets/ui/buttons/wood_pressed.png",
+      "bytes": 337,
+      "sha256": "8f905fa68cf8b129589796d9dbf27465e2c922eea1230d0b678b11ad87c9a86a",
+      "width": 88,
+      "height": 34,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        2,
+        88,
+        32
+      ],
+      "kind": "button",
+      "theme": "wood",
+      "state": "pressed",
+      "usage": "木质通用操作 · 按下",
+      "source": "V34素材包按原CSS派生的88×34像素按钮底纹参考，非HTML截图原图"
+    },
+    {
+      "file": "assets/ui/buttons/wood_disabled.png",
+      "bytes": 345,
+      "sha256": "5f879a889aa874b5379eb0a8090f63865ad641245197fac0a0885eb382631c2c",
+      "width": 88,
+      "height": 34,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        88,
+        32
+      ],
+      "kind": "button",
+      "theme": "wood",
+      "state": "disabled",
+      "usage": "木质通用操作 · 禁用",
+      "source": "V34素材包按原CSS派生的88×34像素按钮底纹参考，非HTML截图原图"
+    },
+    {
+      "file": "assets/pipes/mask_3_dry.png",
+      "bytes": 355,
+      "sha256": "9b58b2c458dcc45fe8333d7f7f6b83e7fc749fd14cfc333176b27efa9c38c4a5",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        0,
+        64,
+        46
+      ],
+      "kind": "pipe",
+      "mask": 3,
+      "ports": "NE",
+      "state": "dry",
+      "usage": "NE · 未通水自铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_3_wet.png",
+      "bytes": 416,
+      "sha256": "e95fd42d5f1054e9dbb89fba610fa9544dcd3f1f82d30546c33de197d5280d11",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        0,
+        64,
+        46
+      ],
+      "kind": "pipe",
+      "mask": 3,
+      "ports": "NE",
+      "state": "wet",
+      "usage": "NE · 已通水自铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_3_pre.png",
+      "bytes": 396,
+      "sha256": "6a461976ac6ac81fe959c0be863af9f2980cbc130772cba3a25af22fc484da3c",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        0,
+        64,
+        46
+      ],
+      "kind": "pipe",
+      "mask": 3,
+      "ports": "NE",
+      "state": "pre",
+      "usage": "NE · 未通水预铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_3_pre_wet.png",
+      "bytes": 463,
+      "sha256": "fbd5beb6961fc1a3ee9d39ad2594a983bfcfa9c9e647fb0bd96d25dfd1061e6a",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        0,
+        64,
+        46
+      ],
+      "kind": "pipe",
+      "mask": 3,
+      "ports": "NE",
+      "state": "pre_wet",
+      "usage": "NE · 已通水预铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_5_dry.png",
+      "bytes": 312,
+      "sha256": "0f3bd43e48c5390cdbd66f69f89eeb9b99aeddba9c25fc822814617b574d5119",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        0,
+        46,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 5,
+      "ports": "NS",
+      "state": "dry",
+      "usage": "NS · 未通水自铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_5_wet.png",
+      "bytes": 346,
+      "sha256": "cd202b080a584a8a5ad0d24f31a47587188861f26d17dc48be6910437596e0de",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        0,
+        46,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 5,
+      "ports": "NS",
+      "state": "wet",
+      "usage": "NS · 已通水自铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_5_pre.png",
+      "bytes": 360,
+      "sha256": "b428de21b5fd551d9ca7e8a95ec3f194e2cc20405577abcbeafa06f1653fa439",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        0,
+        62,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 5,
+      "ports": "NS",
+      "state": "pre",
+      "usage": "NS · 未通水预铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_5_pre_wet.png",
+      "bytes": 394,
+      "sha256": "cc55d6fba3589133124489772bcb94b289c67fc1f6d77f8ac8a1bf778f1b9b50",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        0,
+        62,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 5,
+      "ports": "NS",
+      "state": "pre_wet",
+      "usage": "NS · 已通水预铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_6_dry.png",
+      "bytes": 336,
+      "sha256": "86255f51e5d4e4f3df9d20ae148915d4164c529e6d28065a94fe2001b82779c9",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        18,
+        64,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 6,
+      "ports": "ES",
+      "state": "dry",
+      "usage": "ES · 未通水自铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_6_wet.png",
+      "bytes": 394,
+      "sha256": "cb894139a70dbd87c324f0919792ffb6eb331d4c09dd1ddac09e00015b276d9f",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        18,
+        64,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 6,
+      "ports": "ES",
+      "state": "wet",
+      "usage": "ES · 已通水自铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_6_pre.png",
+      "bytes": 381,
+      "sha256": "84a38747bb927cad22080fcb8c34aa814073ae3b63905af338f8284e2b30fc74",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        2,
+        64,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 6,
+      "ports": "ES",
+      "state": "pre",
+      "usage": "ES · 未通水预铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_6_pre_wet.png",
+      "bytes": 434,
+      "sha256": "f4b7edc166dbcaa7eb6de7dab9891e85a1a4b69f0fed001db573031978f00f08",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        2,
+        64,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 6,
+      "ports": "ES",
+      "state": "pre_wet",
+      "usage": "ES · 已通水预铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_7_dry.png",
+      "bytes": 386,
+      "sha256": "a23ab8b6419b41954480e71b7ec1159b4d8cff649d9d054b15c66013ee585ff8",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        0,
+        64,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 7,
+      "ports": "NES",
+      "state": "dry",
+      "usage": "NES · 未通水自铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_7_wet.png",
+      "bytes": 458,
+      "sha256": "d60ec8886539dd08b996f2a23e568ea27e63f3d3b0d3d8a6c0171da73dad8541",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        0,
+        64,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 7,
+      "ports": "NES",
+      "state": "wet",
+      "usage": "NES · 已通水自铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_7_pre.png",
+      "bytes": 430,
+      "sha256": "330061ca309304fc118fed52bcdc6a19fa39a11980dc09f00e682c1d52061c84",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        0,
+        64,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 7,
+      "ports": "NES",
+      "state": "pre",
+      "usage": "NES · 未通水预铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_7_pre_wet.png",
+      "bytes": 502,
+      "sha256": "6f9cd6a85436dafafbbc8739e44c433bbcd30328700366e40a8901acab2803fe",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        18,
+        0,
+        64,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 7,
+      "ports": "NES",
+      "state": "pre_wet",
+      "usage": "NES · 已通水预铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_9_dry.png",
+      "bytes": 327,
+      "sha256": "66156bb1ec0d13544bf0b7df7c57323830a4aec426f3676a0659704b502b39a1",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        46,
+        46
+      ],
+      "kind": "pipe",
+      "mask": 9,
+      "ports": "NW",
+      "state": "dry",
+      "usage": "NW · 未通水自铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_9_wet.png",
+      "bytes": 386,
+      "sha256": "6be4e983a42baba38b79d21b4141b558d2fde42aa0070f86166f7344cb662117",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        46,
+        46
+      ],
+      "kind": "pipe",
+      "mask": 9,
+      "ports": "NW",
+      "state": "wet",
+      "usage": "NW · 已通水自铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_9_pre.png",
+      "bytes": 372,
+      "sha256": "018515fd7785000d8c8851f17e8c2575bf32096aff8e7bd02ca510940d8b6379",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        62,
+        46
+      ],
+      "kind": "pipe",
+      "mask": 9,
+      "ports": "NW",
+      "state": "pre",
+      "usage": "NW · 未通水预铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_9_pre_wet.png",
+      "bytes": 432,
+      "sha256": "da04bc25380c36c891f9f8cf720645ab38ede1f0e0cbf8d3b1b303df8622f0be",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        62,
+        46
+      ],
+      "kind": "pipe",
+      "mask": 9,
+      "ports": "NW",
+      "state": "pre_wet",
+      "usage": "NW · 已通水预铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_10_dry.png",
+      "bytes": 252,
+      "sha256": "b2cc3abc42f6dcd259e1357bbf80d47ae9751f4efbfeab46367c67d8edd42151",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        18,
+        64,
+        46
+      ],
+      "kind": "pipe",
+      "mask": 10,
+      "ports": "EW",
+      "state": "dry",
+      "usage": "EW · 未通水自铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_10_wet.png",
+      "bytes": 278,
+      "sha256": "f11154c5d8336cf52687b99df139cee4a93f0824c48f026431bf4db27c72ffbc",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        18,
+        64,
+        46
+      ],
+      "kind": "pipe",
+      "mask": 10,
+      "ports": "EW",
+      "state": "wet",
+      "usage": "EW · 已通水自铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_10_pre.png",
+      "bytes": 302,
+      "sha256": "bbd60fb20ec6f6c99dfa6d728280991672b18bba95fe8daf490be2c768d27fbc",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        2,
+        64,
+        46
+      ],
+      "kind": "pipe",
+      "mask": 10,
+      "ports": "EW",
+      "state": "pre",
+      "usage": "EW · 未通水预铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_10_pre_wet.png",
+      "bytes": 329,
+      "sha256": "074ef2b1a3e3e7c3fd1dac9f0298340c07bfda0fde892d6af62bb684f5ce78ec",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        2,
+        64,
+        46
+      ],
+      "kind": "pipe",
+      "mask": 10,
+      "ports": "EW",
+      "state": "pre_wet",
+      "usage": "EW · 已通水预铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_11_dry.png",
+      "bytes": 354,
+      "sha256": "9624b6a1bc44f9efa74eb050cb9e5db80adc950b1de2ac2c549b6d4f9cd77239",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        64,
+        46
+      ],
+      "kind": "pipe",
+      "mask": 11,
+      "ports": "NEW",
+      "state": "dry",
+      "usage": "NEW · 未通水自铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_11_wet.png",
+      "bytes": 415,
+      "sha256": "1f0a860e627d127fcd87c99ae5f16b08571c66e4020c2063ceada1e36d6f8c35",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        64,
+        46
+      ],
+      "kind": "pipe",
+      "mask": 11,
+      "ports": "NEW",
+      "state": "wet",
+      "usage": "NEW · 已通水自铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_11_pre.png",
+      "bytes": 392,
+      "sha256": "b444427378a25eaedc82d0937ce5bb99c93561883d59faf56e74587c10d5dce2",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        64,
+        46
+      ],
+      "kind": "pipe",
+      "mask": 11,
+      "ports": "NEW",
+      "state": "pre",
+      "usage": "NEW · 未通水预铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_11_pre_wet.png",
+      "bytes": 457,
+      "sha256": "7c9fe48f741f3b15915c1f90e8ffa697e054c4ba164047a8c8b63586e474929d",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        64,
+        46
+      ],
+      "kind": "pipe",
+      "mask": 11,
+      "ports": "NEW",
+      "state": "pre_wet",
+      "usage": "NEW · 已通水预铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_12_dry.png",
+      "bytes": 334,
+      "sha256": "51cee215eec2f5122fc343a0b2fc75cd314c5cd722c0bbb34abf863935411731",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        18,
+        46,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 12,
+      "ports": "SW",
+      "state": "dry",
+      "usage": "SW · 未通水自铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_12_wet.png",
+      "bytes": 386,
+      "sha256": "7e1193dc2ef3fc627bdf4f20287e9a5d86e47a9f50829d5957be62b08e935589",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        18,
+        46,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 12,
+      "ports": "SW",
+      "state": "wet",
+      "usage": "SW · 已通水自铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_12_pre.png",
+      "bytes": 384,
+      "sha256": "c6cf2bd812b171b02724a3c6561141930f0d5db7657a3d9c5e49a685b71ed9cd",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        2,
+        62,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 12,
+      "ports": "SW",
+      "state": "pre",
+      "usage": "SW · 未通水预铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_12_pre_wet.png",
+      "bytes": 434,
+      "sha256": "038c208edf2fcb17c6d58be266bcbeec4403150238956604d14b444d1fac603c",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        2,
+        62,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 12,
+      "ports": "SW",
+      "state": "pre_wet",
+      "usage": "SW · 已通水预铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_13_dry.png",
+      "bytes": 378,
+      "sha256": "94537c7768d4c1cb1820d7f991520e1076ab9ec54a9c4403e65f5817dff0513b",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        46,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 13,
+      "ports": "NSW",
+      "state": "dry",
+      "usage": "NSW · 未通水自铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_13_wet.png",
+      "bytes": 446,
+      "sha256": "485c5c7811a2ab3e0c8d17737afb95f0bdc8cf2508455ae083d2b85dbc33b362",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        46,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 13,
+      "ports": "NSW",
+      "state": "wet",
+      "usage": "NSW · 已通水自铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_13_pre.png",
+      "bytes": 422,
+      "sha256": "c9fdc1071f58b91695879aafe5e41d58aaf35889c183e03d3623d7cdeeb43ac6",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        62,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 13,
+      "ports": "NSW",
+      "state": "pre",
+      "usage": "NSW · 未通水预铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_13_pre_wet.png",
+      "bytes": 489,
+      "sha256": "1a65ea39c160b57deb3fbca4ea1f4dfbb5a5c0363044f85d7d8b7e2e201bbe75",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        62,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 13,
+      "ports": "NSW",
+      "state": "pre_wet",
+      "usage": "NSW · 已通水预铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_14_dry.png",
+      "bytes": 321,
+      "sha256": "61648854c9f05e0c96393caa970a0087daad99578640390f1b7bbf219f21d94c",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        18,
+        64,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 14,
+      "ports": "ESW",
+      "state": "dry",
+      "usage": "ESW · 未通水自铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_14_wet.png",
+      "bytes": 385,
+      "sha256": "3a085979bcdadd5c79f6479f72b562c5d1c815374d202a69f5aafe5218a28b54",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        18,
+        64,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 14,
+      "ports": "ESW",
+      "state": "wet",
+      "usage": "ESW · 已通水自铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_14_pre.png",
+      "bytes": 371,
+      "sha256": "d35e6c0a28ee6f617bf6891c86132e4e134471b7b7b4b7b6ce2c58f47fba1368",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        2,
+        64,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 14,
+      "ports": "ESW",
+      "state": "pre",
+      "usage": "ESW · 未通水预铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_14_pre_wet.png",
+      "bytes": 428,
+      "sha256": "660cc1bdad40fcd2ea65d233024e28a8d9e9da8d26cf9853314b2120ab5ba682",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        2,
+        64,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 14,
+      "ports": "ESW",
+      "state": "pre_wet",
+      "usage": "ESW · 已通水预铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_15_dry.png",
+      "bytes": 401,
+      "sha256": "f567c724314f6606f5ffde64bc23c3085aed68ae2e30410fa630125549d604ca",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 15,
+      "ports": "NESW",
+      "state": "dry",
+      "usage": "NESW · 未通水自铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_15_wet.png",
+      "bytes": 474,
+      "sha256": "b4e8789455a9e9891950071126770d395d35416d9dc2d0a88001e2d86903ed18",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 15,
+      "ports": "NESW",
+      "state": "wet",
+      "usage": "NESW · 已通水自铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_15_pre.png",
+      "bytes": 447,
+      "sha256": "f90ac1aa21bb2c01e4c245dda9aceb8ea0458f3a4f56c89506f20083d36d0188",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 15,
+      "ports": "NESW",
+      "state": "pre",
+      "usage": "NESW · 未通水预铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/pipes/mask_15_pre_wet.png",
+      "bytes": 516,
+      "sha256": "136e780c1d59be868b11a71f97d13e6452705972e230c4515cd97ca302810113",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "kind": "pipe",
+      "mask": 15,
+      "ports": "NESW",
+      "state": "pre_wet",
+      "usage": "NESW · 已通水预铺",
+      "source": "V34 drawPipe 实际离屏绘制静态帧，64×64，水流相位0"
+    },
+    {
+      "file": "assets/terrain/rock.png",
+      "bytes": 2135,
+      "sha256": "1a46e43410a011a94b747c0313a29ef010476fce7169a95eaff6e7240f9d6f22",
+      "width": 64,
+      "height": 64,
+      "transparent": true,
+      "alphaBounds": [
+        7,
+        8,
+        59,
+        58
+      ],
+      "kind": "terrain",
+      "usage": "石块地形",
+      "source": "V34程序绘制石块静态导出 PNG"
+    },
+    {
+      "file": "assets/ui/v36/guide_arrow.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 305,
+      "sha256": "4495582a9d147bfd7ef84d259458a1ef49589f7dc2cac414a27e6f1fbb732e7e",
+      "width": 14,
+      "height": 14,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准",
+      "kind": "v36_ui"
+    },
+    {
+      "file": "assets/ui/v36/help_discard.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 238,
+      "sha256": "4a50a1003b5649879adab460d84851fecbfd3546bccf81fce7a7c9da58abdaf2",
+      "width": 32,
+      "height": 32,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准",
+      "kind": "v36_ui"
+    },
+    {
+      "file": "assets/ui/v36/help_flow.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 238,
+      "sha256": "4a50a1003b5649879adab460d84851fecbfd3546bccf81fce7a7c9da58abdaf2",
+      "width": 32,
+      "height": 32,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准",
+      "kind": "v36_ui"
+    },
+    {
+      "file": "assets/ui/v36/help_pipe.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 304,
+      "sha256": "0a5a49828900559dca7bb5cee9bcba4471e956c9caa37e1b4963f8bb54abbaee",
+      "width": 32,
+      "height": 32,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准",
+      "kind": "v36_ui"
+    },
+    {
+      "file": "assets/ui/v36/help_star_panel_reference.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 326,
+      "sha256": "2339a2259cb4b5d92f3cb0bfdcc983bfab40ce1e51d06527df783e358a4f5b84",
+      "width": 180,
+      "height": 62,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准",
+      "kind": "v36_ui"
+    },
+    {
+      "file": "assets/ui/v36/help_undo.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 238,
+      "sha256": "4a50a1003b5649879adab460d84851fecbfd3546bccf81fce7a7c9da58abdaf2",
+      "width": 32,
+      "height": 32,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准",
+      "kind": "v36_ui"
+    },
+    {
+      "file": "assets/ui/v36/help_water.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 2415,
+      "sha256": "dd694d7b4bde4bbb28e5f36625a77e0edc1366be4e8aa718c293227108f5bc55",
+      "width": 32,
+      "height": 32,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准",
+      "kind": "v36_ui"
+    },
+    {
+      "file": "assets/ui/v36/result_statline_reference.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 300,
+      "sha256": "ab10b3223f67e15a9266bd1332bc72914dcd25102f67b86b48aa7042a682250c",
+      "width": 180,
+      "height": 56,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准",
+      "kind": "v36_ui"
+    },
+    {
+      "file": "assets/ui/v36/reward_spark_3.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 247,
+      "sha256": "5416bf3b792c6b2d8ea3ca417a4d27268cc01e14929b8f487633624e971e0292",
+      "width": 7,
+      "height": 7,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准",
+      "kind": "v36_ui"
+    },
+    {
+      "file": "assets/ui/v36/reward_spark_5.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 252,
+      "sha256": "5c6ab889437d1e93c4ceaf88ade85cb4250839a0dbb714011ead8d288527b558",
+      "width": 9,
+      "height": 9,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准",
+      "kind": "v36_ui"
+    },
+    {
+      "file": "assets/ui/v36/star_empty_58.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 2174,
+      "sha256": "78545b6cd4ecf01d639b7c7f9606f136e73496c5aabf6b51ab1f86fd33f48e9a",
+      "width": 58,
+      "height": 58,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准",
+      "kind": "v36_ui"
+    },
+    {
+      "file": "assets/ui/v36/star_empty_73.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 2769,
+      "sha256": "05fb93db339baafba10deaebcc9be7362b982eec33b89a6c1a8242623862b33b",
+      "width": 73,
+      "height": 73,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准",
+      "kind": "v36_ui"
+    },
+    {
+      "file": "assets/ui/v36/star_lit_58.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 2783,
+      "sha256": "7057bdc09295e7f5b8861d17800f4059b7d109a9c5d13b5dce048602c48eabbd",
+      "width": 58,
+      "height": 58,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准",
+      "kind": "v36_ui"
+    },
+    {
+      "file": "assets/ui/v36/star_lit_73.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 3505,
+      "sha256": "fdc3fd26435f4df47af72d9a03c0710fca4187c2e21fa252a5e714ec760c9c64",
+      "width": 73,
+      "height": 73,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准",
+      "kind": "v36_ui"
+    },
+    {
+      "file": "assets/ui/v36/tutorial_bubble_reference.png",
+      "source": "V36 CSS 派生静态参考（非实际浏览器截图）；最终以原CSS绘制为准",
+      "bytes": 719,
+      "sha256": "b095e8802bf3ef0ec827bd4531f252bbdb716fe3058d399a684f004ed1f7b42a",
+      "width": 180,
+      "height": 76,
+      "usage": "结算、奖励、居中教学或帮助界面视觉派生参考；文字/实际动态轮廓以原CSS和原素材运行结果为准",
+      "kind": "v36_ui"
+    }
+  ]
+}

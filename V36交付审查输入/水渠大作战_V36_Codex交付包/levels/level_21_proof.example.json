@@ -1,0 +1,141 @@
+{
+  "levelId": 21,
+  "levelRevision": 1,
+  "mode": "standard",
+  "role": "shi",
+  "bag": [],
+  "revives": 0,
+  "estimatedElapsedSeconds": 45,
+  "timeNote": "示例假定用时45秒，仅供校验评分，不是真人实测",
+  "actions": [
+    {
+      "op": "place",
+      "row": 0,
+      "col": 1,
+      "mask": 10
+    },
+    {
+      "op": "place",
+      "row": 0,
+      "col": 2,
+      "mask": 12
+    },
+    {
+      "op": "place",
+      "row": 1,
+      "col": 2,
+      "mask": 3
+    },
+    {
+      "op": "place",
+      "row": 1,
+      "col": 3,
+      "mask": 12
+    },
+    {
+      "op": "place",
+      "row": 2,
+      "col": 3,
+      "mask": 3
+    },
+    {
+      "op": "place",
+      "row": 2,
+      "col": 4,
+      "mask": 12
+    },
+    {
+      "op": "place",
+      "row": 3,
+      "col": 4,
+      "mask": 3
+    },
+    {
+      "op": "place",
+      "row": 3,
+      "col": 5,
+      "mask": 12
+    },
+    {
+      "op": "place",
+      "row": 4,
+      "col": 5,
+      "mask": 5
+    },
+    {
+      "op": "place",
+      "row": 5,
+      "col": 5,
+      "mask": 9
+    },
+    {
+      "op": "place",
+      "row": 5,
+      "col": 4,
+      "mask": 10
+    },
+    {
+      "op": "place",
+      "row": 5,
+      "col": 3,
+      "mask": 3
+    },
+    {
+      "op": "place",
+      "row": 4,
+      "col": 3,
+      "mask": 7
+    },
+    {
+      "op": "place",
+      "row": 4,
+      "col": 4,
+      "mask": 9
+    },
+    {
+      "op": "place",
+      "row": 3,
+      "col": 3,
+      "mask": 12
+    },
+    {
+      "op": "place",
+      "row": 3,
+      "col": 2,
+      "mask": 10
+    },
+    {
+      "op": "place",
+      "row": 3,
+      "col": 1,
+      "mask": 3
+    },
+    {
+      "op": "place",
+      "row": 2,
+      "col": 1,
+      "mask": 7
+    },
+    {
+      "op": "place",
+      "row": 2,
+      "col": 2,
+      "mask": 9
+    },
+    {
+      "op": "place",
+      "row": 1,
+      "col": 1,
+      "mask": 12
+    },
+    {
+      "op": "place",
+      "row": 1,
+      "col": 0,
+      "mask": 10
+    },
+    {
+      "op": "flow"
+    }
+  ]
+}
