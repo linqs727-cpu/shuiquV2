@@ -96,6 +96,8 @@ function createWechat(wx) {
     wx.onTouchCancel(()=>{active.clear();handlers.cancel();});
     wx.onHide(()=>{active.clear();handlers.visibility(true);});
     wx.onShow(()=>handlers.visibility(false));
+    if(typeof wx.onAudioInterruptionBegin==='function')wx.onAudioInterruptionBegin(()=>handlers.audioInterruption?.(true));
+    if(typeof wx.onAudioInterruptionEnd==='function')wx.onAudioInterruptionEnd(()=>handlers.audioInterruption?.(false));
     if(typeof wx.onWheel==='function')wx.onWheel(({x,y,deltaY})=>handlers.wheel?.(x,y,deltaY));
     if(typeof wx.onWindowResize==='function')wx.onWindowResize(()=>{
       active.clear();handlers.cancel();handlers.resize();

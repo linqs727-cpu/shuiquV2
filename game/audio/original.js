@@ -9,33 +9,66 @@ function createSound(host,state,P) {
  let S,homeActive,overlayType;
  const CELEBRATION_PCM = {};
 const SFX=(()=>{
- let audio=null,master=null,noiseBuffer=null,water=null,muted=false,resuming=null,generation=0;
+ let audio=null,master=null,noiseBuffer=null,water=null,muted=false,resuming=null,generation=0,interrupted=false;
  const active=new Set(),recent=new Map(),channels=new Map(),epochs={effects:0,villager:0,ambience:0,music:0};
  const buses={};let route='effects',ambientMode='',ambientNext=0,ambientWind=null,villageNext=0,crowdUntil=0;
  let musicBuffer=null,musicLoading=null,musicFailed=false,music=null,musicOffset=0;const musicTails=new Set();
  const channelOn=ch=>ch==='effects'?P.effectsEnabled!==false:ch==='villager'?P.villagersEnabled!==false:ch==='music'?P.musicEnabled!==false:P.ambienceEnabled!==false;
- const available=()=>typeof P!=='undefined'&&P.soundEnabled!==false&&!state().hidden;
+ const available=()=>P.soundEnabled!==false&&!state().hidden&&!interrupted;
  const PLAY_VOLUME=.45;
- function unlock(){
+ function connectOutput(context,gain){
+  let limiter;
+  try{
+   limiter=context.createDynamicsCompressor();
+   limiter.threshold.value=-16;limiter.knee.value=12;limiter.ratio.value=4;limiter.attack.value=.004;limiter.release.value=.15;
+   limiter.connect(context.destination);gain.connect(limiter);
+  }catch(error){
+   try{limiter?.disconnect()}catch(e){}
+   gain.connect(context.destination);
+   host.report('audio limiter unavailable',error);
+  }
+ }
+ function initialize(){
+  const context=host.createAudioContext?.();
+  if(!context)return;
+  try{
+   const gain=context.createGain();gain.gain.value=PLAY_VOLUME;
+   const inputs={};
+   for(const ch of Object.keys(epochs)){
+    const bus=context.createGain();bus.gain.value=channelOn(ch)?1:0;bus.connect(gain);inputs[ch]=bus;
+   }
+   const buffer=context.createBuffer(1,Math.ceil(context.sampleRate*2),context.sampleRate);
+   const data=buffer.getChannelData(0);let seed=9137;
+   for(let i=0;i<data.length;i++){seed=(seed*1664525+1013904223)>>>0;data[i]=(seed/4294967296)*2-1}
+   connectOutput(context,gain);
+   Object.assign(buses,inputs);audio=context;master=gain;noiseBuffer=buffer;
+  }catch(error){
+   try{Promise.resolve(context.close?.()).catch(()=>{})}catch(e){}
+   throw error;
+  }
+ }
+ function unlock(retry=false){
   if(!available())return;
   try{
-   if(!audio){
-    const AC=host.createAudioContext;
-    if(!AC)return;
-    audio=AC();if(!audio)return;master=audio.createGain();master.gain.value=PLAY_VOLUME;
-    const limiter=audio.createDynamicsCompressor();
-    limiter.threshold.value=-16;limiter.knee.value=12;limiter.ratio.value=4;limiter.attack.value=.004;limiter.release.value=.15;
-    master.connect(limiter);limiter.connect(audio.destination);
-    for(const ch of ['effects','villager','ambience','music']){const bus=audio.createGain();bus.gain.value=channelOn(ch)?1:0;bus.connect(master);buses[ch]=bus}
-    noiseBuffer=audio.createBuffer(1,Math.ceil(audio.sampleRate*2),audio.sampleRate);
-    const data=noiseBuffer.getChannelData(0);let seed=9137;
-    for(let i=0;i<data.length;i++){seed=(seed*1664525+1013904223)>>>0;data[i]=(seed/4294967296)*2-1}
-   }
-   if((audio.state==='suspended'||audio.state==='interrupted')&&!resuming){
-    resuming=audio.resume().catch(()=>{}).finally(()=>{resuming=null;syncAmbience()});
+   if(!audio)initialize();
+   if(!audio)return;
+   if((audio.state==='suspended'||audio.state==='interrupted')&&(!resuming||retry)){
+    // Touch start can leave a native resume pending. Touch end is another
+    // activation opportunity, so it can retry without waiting for that promise.
+    const pending=Promise.resolve(audio.resume()).catch(error=>{if(retry)host.report('audio resume',error)}).then(()=>{
+     if(resuming!==pending)return;
+     resuming=null;
+     try{syncAmbience()}catch(error){host.report('audio resume',error)}
+    });
+    resuming=pending;
    }
    else if(audio.state==='running')syncAmbience();
   }catch(e){host.report('audio initialization',e);}
+ }
+ function restore(){if(audio)unlock()}
+ function interruption(value){
+  interrupted=value;
+  if(value)halt();else restore();
  }
  function ready(){return !!audio&&!!master&&!muted&&available()&&audio.state==='running'}
  function source(node){active.add(node);channels.set(node,route);node.onended=()=>{active.delete(node);channels.delete(node);try{node.disconnect()}catch(e){}};return node}
@@ -150,7 +183,7 @@ const SFX=(()=>{
   try{const t=audio.currentTime;w.g.gain.cancelScheduledValues(t);w.g.gain.setTargetAtTime(.0001,t,.018);w.n.stop(t+.065);w.lfo.stop(t+.065)}catch(e){}
  }
  function halt(){
-  generation++;stopWater();for(const ch of Object.keys(epochs))stopChannel(ch);active.clear();channels.clear();recent.clear();
+  generation++;resuming=null;stopWater();for(const ch of Object.keys(epochs))stopChannel(ch);active.clear();channels.clear();recent.clear();
  }
  function applySetting(){
   muted=P.soundEnabled===false;
@@ -308,7 +341,7 @@ const SFX=(()=>{
    n.start(start,offset);
   }catch(e){if(music)stopMusic(true)}
  }
- return {unlock,play,startWater,stopWater,halt,applySetting,villagers,syncAmbience,sprout,stopChannel};
+ return {unlock,restore,interruption,play,startWater,stopWater,halt,applySetting,villagers,syncAmbience,sprout,stopChannel};
 })();
 
  const names = ['一星_鼓掌','二星_欢呼鼓掌','三星_多人欢呼鼓掌'];

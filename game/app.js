@@ -160,6 +160,7 @@ async function buildGame(host, observer={}) {
   function cancel(){finger=null;ui.drag=null;}
   function up(id,x,y){
     if(finger?.id!==id)return;
+    tracing.unlock(true);
     move(id,x,y);
     const touch=finger, drag=ui.drag;
     cancel();
@@ -211,9 +212,9 @@ async function buildGame(host, observer={}) {
     host.requestFrame(frame);
   }
   render(host.now());
-  host.events({down,move,up,cancel,wheel,resize:()=>{resize();render(host.now());},
+  host.events({down,move,up,cancel,wheel,audioInterruption:tracing.interruption,resize:()=>{resize();render(host.now());},
     visibility:value=>{cancel();session.hidden(value);if(value)host.services?.setBanner?.(false,viewport);
-      else{resize();render(host.now());}}});
+      else{tracing.restore();resize();render(host.now());}}});
   host.requestFrame(frame);
 }
 
