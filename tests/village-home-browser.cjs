@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const { run, shim, game, project } = require('./stage-one-browser.cjs');
+const { LEVELS } = require('../game/shared/rules');
 
 const before = process.argv.includes('--before');
 const output = process.env.VILLAGE_TEST_OUTPUT || path.join(project, '阶段一验收', '村庄首页改版');
@@ -15,6 +16,22 @@ async function main() {
   const context = await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,locale:'zh-CN'});
   const page = await context.newPage();
   page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => {
+    const fillText = CanvasRenderingContext2D.prototype.fillText;
+    let frame, labels = [];
+    CanvasRenderingContext2D.prototype.fillText = function(value,x,y,...rest) {
+      if (this.canvas.parentElement === document.body) labels.push({value,x,y});
+      return fillText.call(this,value,x,y,...rest);
+    };
+    Object.defineProperty(window,'v36',{
+      get: () => frame,
+      set(value) {
+        frame = value;
+        window.villageLabels = labels;
+        labels = [];
+      },
+    });
+  });
   const html = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <style>html,body{margin:0;overflow:hidden}canvas{display:block;width:100vw;height:100vh;touch-action:none}</style>
     <body><script>(${shim.toString()})()</script><script src="/native.js"></script>`;
@@ -27,6 +44,17 @@ async function main() {
   });
   const sees = overlay => page.waitForFunction(overlay => window.v36?.state.overlay === overlay, overlay);
   const getHits = () => page.evaluate(() => Object.fromEntries(v36.ui.hits.map(({action,b}) => [action,b])));
+  async function checkHomeText(stars, width, safeTop) {
+    const labels = await page.evaluate(() => window.villageLabels);
+    const starLabel = labels.find(({value}) => value==='累计星数');
+    assert.ok(starLabel && starLabel.y>=safeTop && starLabel.y<safeTop+50);
+    const counts = labels.filter(({value}) => value===`${stars} / ${LEVELS.length*3}`);
+    assert.equal(counts.length,1);
+    assert.equal(counts[0].x,starLabel.x);
+    assert.ok(counts[0].y>starLabel.y && counts[0].y<safeTop+50);
+    assert.ok(labels.some(({value,x}) => value==='连通水渠，灌溉农田' && x===width/2));
+    assert.ok(!labels.some(({value}) => /^★ \d+\/\d+$|^(水渠建造者|青禾村)$/.test(value)));
+  }
   async function tap(action) {
     const hit = (await getHits())[action];
     assert.ok(hit, action);
@@ -35,8 +63,9 @@ async function main() {
   async function load(count) {
     await page.evaluate(count => {
       const rewards = Array.from({length:count}, (_,i) => i+1);
+      const bestByLevel = Object.fromEntries(rewards.map((id,i) => [id,{stars:i%4===0?3:2,score:700,standard:null}]));
       localStorage.setItem('canal-battle-v36-stage-one', JSON.stringify({
-        rewards, introSeen:count>0, gold:count?220:0, capacity:4, bag:count?['rotate','time',null,null]:[],
+        rewards, bestByLevel, introSeen:count>0, gold:count?220:0, capacity:4, bag:count?['rotate','time',null,null]:[],
         gifted:['rotate','time','bomb'], reduceMotion:true,
       }));
     }, count);
@@ -57,6 +86,7 @@ async function main() {
       const hits = await getHits();
       results.push({width,height,top,bottom,hits});
       if (before) continue;
+      await checkHomeText(27,width,top);
       for (const label of [...locations,'settings','continue','preview','free-supply']) {
         const b = hits[label];
         assert.ok(b && b.w >= 40 && b.h >= 24, width+' '+label);
@@ -86,6 +116,7 @@ async function main() {
       await load(0);
       const fresh = await getHits();
       assert.ok(fresh.levels&&!fresh.shop&&!fresh.bag&&!fresh.rank&&!fresh['free-supply']);
+      await checkHomeText(0,520,0);
       await page.screenshot({path:path.join(output,'fresh.png')});
       await tap('continue');
       await sees('intro');

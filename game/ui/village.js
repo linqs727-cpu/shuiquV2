@@ -1,6 +1,5 @@
 const {rect,inset,centerX,shifted,craft,gear,octagon}=require('./paint');
 const {clamp,LEVELS}=require('../shared/rules');
-const {ROLES}=require('../shared/catalog');
 const {nextIndex,shopOpen,rankOpen}=require('../shared/progress');
 const {VILLAGE_WIDTH,VILLAGE_LANDMARKS}=require('../scenes/art');
 
@@ -60,7 +59,6 @@ function drawQuest(p,ui,state,{quest,small}){
   const {fill,image,text,plate,shape,gradient,rule}=p;
   const profile=state.profile;
   const target=nextIndex(profile),level=LEVELS[target];
-  const stars=Object.values(profile.bestByLevel).reduce((sum,record)=>sum+record.stars,0);
   shape(shifted(quest,0,4),craft,'#233e2eaa');
   shape(quest,craft,'#533a28');
   const wood=inset(quest,3);
@@ -70,7 +68,6 @@ function drawQuest(p,ui,state,{quest,small}){
   shape(inner,(w,h)=>octagon(w,h,3),'#513b29b0');
   const x=inner.x+8,right=inner.x+inner.w-8;
   text(level?'第 '+String(level.id).padStart(2,'0')+' 关 · '+level.name:'全部关卡已完成',x,inner.y+13,13,'#fff1c8',{weight:900});
-  text('★ '+stars+'/'+LEVELS.length*3,right,inner.y+13,12,'#f3cf85',{align:'right'});
   rule(x,inner.y+24,right-x,'#a8865766');
   const preview=rect(right-60,inner.y+28,60,24);
   const settlement=profile.checkpoint?rect(preview.x-66,preview.y,61,24):null;
@@ -92,7 +89,7 @@ function drawQuest(p,ui,state,{quest,small}){
 }
 
 function drawHome(p,art,m,state,ui,now){
-  const {ctx,fill,image,text,plate,portrait,shape,gradient,rule}=p;
+  const {ctx,fill,image,text,plate,shape,gradient,rule}=p;
   const profile=state.profile;
   const layout=homeLayout(m);
   const {b,header,titleY,small,mapScale,plots}=layout;
@@ -120,10 +117,15 @@ function drawHome(p,art,m,state,ui,now){
   }
   locations.forEach(args=>drawVillageSpot(p,ui,layout,...args));
 
-  const profileSize=38;
-  portrait(rect(header.x,header.y+1,profileSize,profileSize),'#eed3a2',octagon,ROLES[profile.lastRole].id);
-  text('水渠建造者',header.x+profileSize+7,header.y+13,12,'#fff0c4',{weight:900,shadow:'#253720'});
-  text('连续闯关',header.x+profileSize+7,header.y+29,10,'#ece0b9',{weight:650,shadow:'#253720'});
+  const stars=Object.values(profile.bestByLevel).reduce((sum,record)=>sum+record.stars,0);
+  const starBadge=rect(header.x,header.y+1,38,38);
+  shape(shifted(starBadge,0,2),octagon,'#233a2b');
+  shape(starBadge,octagon,'#c9a768');
+  shape(inset(starBadge,2),octagon,'#344933');
+  image('star_lit_58',inset(starBadge,4));
+  const starLabelX=starBadge.x+starBadge.w+7;
+  text('累计星数',starLabelX,header.y+11,12,'#fff0c4',{weight:800,shadow:'#253720'});
+  text(stars+' / '+LEVELS.length*3,starLabelX,header.y+29,15,'#f6d693',{weight:900,shadow:'#253720'});
   const settings=rect(header.x+header.w-40,header.y,40,40);
   const walletW=Math.max(64,p.width(String(profile.gold),14,900)+35);
   const wallet=rect(settings.x-8-walletW,header.y+3,walletW,34);
@@ -135,9 +137,12 @@ function drawHome(p,art,m,state,ui,now){
   text('水渠大作战',centerX(b),titleY,clamp(m.w*.096,28,43),'#fff1c7',{
     weight:900,align:'center',spacing:small?2:3,shadows:[[0,5,'#313e27'],[0,3,'#6f4f31'],[2,2,'#59422c'],[-1,1,'#59422c']],
   });
-  const subtitle=titleY+(small?24:29);
-  text('青禾村',centerX(b),subtitle,11,'#f7e5b9',{align:'center',shadow:'#34452a'});
-  rule(centerX(b)-52,subtitle,26,'#e4c484be');rule(centerX(b)+26,subtitle,26,'#e4c484be');
+  const subtitle='连通水渠，灌溉农田';
+  const subtitleY=titleY+(small?24:29),subtitleSize=12;
+  const subtitleEdge=p.width(subtitle,subtitleSize)/2+11;
+  text(subtitle,centerX(b),subtitleY,subtitleSize,'#f7e5b9',{align:'center',shadow:'#34452a'});
+  rule(centerX(b)-subtitleEdge-26,subtitleY,26,'#e4c484be');
+  rule(centerX(b)+subtitleEdge,subtitleY,26,'#e4c484be');
   drawQuest(p,ui,state,layout);
   ctx.restore();
 }
