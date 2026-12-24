@@ -1,4 +1,4 @@
-const {rect,inset,centerX,shifted,craft,gear,octagon}=require('./paint');
+const {rect,inset,centerX,shifted,craft,octagon}=require('./paint');
 const {clamp,LEVELS}=require('../shared/rules');
 const {nextIndex,shopOpen,rankOpen}=require('../shared/progress');
 const {VILLAGE_WIDTH,VILLAGE_LANDMARKS}=require('../scenes/art');
@@ -89,7 +89,7 @@ function drawQuest(p,ui,state,{quest,small}){
 }
 
 function drawHome(p,art,m,state,ui,now){
-  const {ctx,fill,image,text,plate,shape,gradient,rule}=p;
+  const {ctx,fill,image,text,shape,gradient,rule}=p;
   const profile=state.profile;
   const layout=homeLayout(m);
   const {b,header,titleY,small,mapScale,plots}=layout;
@@ -126,13 +126,23 @@ function drawHome(p,art,m,state,ui,now){
   const starLabelX=starBadge.x+starBadge.w+7;
   text('累计星数',starLabelX,header.y+11,12,'#fff0c4',{weight:800,shadow:'#253720'});
   text(stars+' / '+LEVELS.length*3,starLabelX,header.y+29,15,'#f6d693',{weight:900,shadow:'#253720'});
-  const settings=rect(header.x+header.w-40,header.y,40,40);
+  const settingsW=72;
+  const settings=rect(header.x+header.w-settingsW,header.y,settingsW,40);
   const walletW=Math.max(64,p.width(String(profile.gold),14,900)+35);
-  const wallet=rect(settings.x-8-walletW,header.y+3,walletW,34);
+  const wallet=rect(settings.x-10-walletW,header.y+3,walletW,34);
   shape(wallet,craft,'#aa995d');shape(inset(wallet,2),craft,'#263d30');
   image('coin',rect(wallet.x+7,wallet.y+8,18,18));
   text(profile.gold,wallet.x+wallet.w-9,wallet.y+16,14,'#f6d693',{weight:900,align:'right'});
-  plate(settings,'',{kind:'green',icon:icon(19),iconSize:23,cut:gear,pressed:ui.pressed==='settings'});
+
+  const settingsFace=ui.pressed==='settings'?shifted(settings,0,2):settings;
+  shape(shifted(settings,0,2),craft,'#233a2b');
+  shape(settingsFace,craft,'#c9a768');
+  const settingsInside=inset(settingsFace,2);
+  shape(settingsInside,craft,gradient(settingsInside,['#405c37','#2a422e']));
+  const settingsLabel='设置',labelSize=13,gearSize=20,labelGap=5;
+  const contentX=centerX(settingsFace)-(p.width(settingsLabel,labelSize,900)+gearSize+labelGap)/2;
+  image(icon(19),rect(contentX,settingsFace.y+(settingsFace.h-gearSize)/2,gearSize,gearSize));
+  text(settingsLabel,contentX+gearSize+labelGap,settingsFace.y+settingsFace.h/2,labelSize,'#fff0c4',{weight:900});
   ui.hit('settings',settings);
   text('水渠大作战',centerX(b),titleY,clamp(m.w*.096,28,43),'#fff1c7',{
     weight:900,align:'center',spacing:small?2:3,shadows:[[0,5,'#313e27'],[0,3,'#6f4f31'],[2,2,'#59422c'],[-1,1,'#59422c']],

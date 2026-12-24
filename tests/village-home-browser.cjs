@@ -20,7 +20,7 @@ async function main() {
     const fillText = CanvasRenderingContext2D.prototype.fillText;
     let frame, labels = [];
     CanvasRenderingContext2D.prototype.fillText = function(value,x,y,...rest) {
-      if (this.canvas.parentElement === document.body) labels.push({value,x,y});
+      if (this.canvas.parentElement === document.body) labels.push({value,x,y,width:this.measureText(value).width});
       return fillText.call(this,value,x,y,...rest);
     };
     Object.defineProperty(window,'v36',{
@@ -44,7 +44,7 @@ async function main() {
   });
   const sees = overlay => page.waitForFunction(overlay => window.v36?.state.overlay === overlay, overlay);
   const getHits = () => page.evaluate(() => Object.fromEntries(v36.ui.hits.map(({action,b}) => [action,b])));
-  async function checkHomeText(stars, width, safeTop) {
+  async function checkHomeHeader(stars, width, safeTop, gold, settings) {
     const labels = await page.evaluate(() => window.villageLabels);
     const starLabel = labels.find(({value}) => value==='累计星数');
     assert.ok(starLabel && starLabel.y>=safeTop && starLabel.y<safeTop+50);
@@ -54,21 +54,28 @@ async function main() {
     assert.ok(counts[0].y>starLabel.y && counts[0].y<safeTop+50);
     assert.ok(labels.some(({value,x}) => value==='连通水渠，灌溉农田' && x===width/2));
     assert.ok(!labels.some(({value}) => /^★ \d+\/\d+$|^(水渠建造者|青禾村)$/.test(value)));
+    const settingLabel = labels.find(({value}) => value==='设置');
+    const walletLabel = labels.find(({value}) => value===String(gold));
+    assert.ok(settingLabel && settingLabel.x>=settings.x+25 && settingLabel.x+settingLabel.width<=settings.x+settings.w-6);
+    assert.equal(settingLabel.y,settings.y+settings.h/2);
+    assert.ok(walletLabel && walletLabel.x<=settings.x-19, 'space between wallet and settings');
+    assert.ok(walletLabel.x-walletLabel.width-26>=starLabel.x+starLabel.width+8, 'space between stars and wallet');
+    return settingLabel;
   }
   async function tap(action) {
     const hit = (await getHits())[action];
     assert.ok(hit, action);
     await page.touchscreen.tap(hit.x+hit.w/2, hit.y+hit.h/2);
   }
-  async function load(count) {
-    await page.evaluate(count => {
+  async function load(count, gold=count?220:0) {
+    await page.evaluate(({count,gold}) => {
       const rewards = Array.from({length:count}, (_,i) => i+1);
       const bestByLevel = Object.fromEntries(rewards.map((id,i) => [id,{stars:i%4===0?3:2,score:700,standard:null}]));
       localStorage.setItem('canal-battle-v36-stage-one', JSON.stringify({
-        rewards, bestByLevel, introSeen:count>0, gold:count?220:0, capacity:4, bag:count?['rotate','time',null,null]:[],
+        rewards, bestByLevel, introSeen:count>0, gold, capacity:4, bag:count?['rotate','time',null,null]:[],
         gifted:['rotate','time','bomb'], reduceMotion:true,
       }));
-    }, count);
+    }, {count,gold});
     await page.reload();
     await sees('home');
   }
@@ -86,7 +93,7 @@ async function main() {
       const hits = await getHits();
       results.push({width,height,top,bottom,hits});
       if (before) continue;
-      await checkHomeText(27,width,top);
+      const settingLabel = await checkHomeHeader(27,width,top,220,hits.settings);
       for (const label of [...locations,'settings','continue','preview','free-supply']) {
         const b = hits[label];
         assert.ok(b && b.w >= 40 && b.h >= 24, width+' '+label);
@@ -101,6 +108,12 @@ async function main() {
       assert.ok(hits.levels.y+hits.levels.h>=height*.67,width+' lower farm');
       assert.ok(hits.rank.y+hits.rank.h>=height*.67,width+' lower rank');
       if (width===390 || width===320) {
+        for (const x of [hits.settings.x+16, settingLabel.x+settingLabel.width/2]) {
+          await page.touchscreen.tap(x,settingLabel.y);
+          await sees('settings');
+          await tap('close');
+          await sees('home');
+        }
         for (const [action,overlay] of [['shop','shop'],['bag','bag'],['levels','levels'],['rank','rank'],['free-supply','free-supply']]) {
           await tap(action);
           await sees(overlay);
@@ -113,10 +126,13 @@ async function main() {
       await load(5);
       const hits = await getHits();
       assert.ok(hits.shop&&hits.bag&&!hits.rank);
+      await page.setViewportSize({width:320,height:568});
+      await load(12,9876543);
+      await checkHomeHeader(27,320,0,9876543,(await getHits()).settings);
       await load(0);
       const fresh = await getHits();
       assert.ok(fresh.levels&&!fresh.shop&&!fresh.bag&&!fresh.rank&&!fresh['free-supply']);
-      await checkHomeText(0,520,0);
+      await checkHomeHeader(0,320,0,0,fresh.settings);
       await page.screenshot({path:path.join(output,'fresh.png')});
       await tap('continue');
       await sees('intro');
