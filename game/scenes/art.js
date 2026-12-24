@@ -3,6 +3,10 @@ const { DIRS, key, pos, rng, sourceEntries } = require('../shared/rules');
 const { rotateMask } = require('../shared/catalog');
 const VILLAGE_WIDTH = 320;
 const VILLAGE_HEIGHT = 500;
+// Native pixel bounds measured around each building's ground-level anchor.
+const VILLAGE_LANDMARKS = {
+ shop:[116,96], bag:[109,87], levels:[152,129], rank:[92,74], 'free-supply':[48,34],
+};
 
 function drawArt(host, img) {
  let S, now, reduced, placementFX, toolFX;
@@ -471,8 +475,8 @@ function draw(phase=0){
 
  drawFlowEffects();drawPlacementFeedback(now);drawToolEffects(now);
 }
-function paintVillage(c,irrigated,layers,height){
- const vw=VILLAGE_WIDTH,vh=VILLAGE_HEIGHT,rand=rng(84021);c.imageSmoothingEnabled=false;
+function paintVillage(c,irrigated,layers,height,plots){
+ const vw=VILLAGE_WIDTH,vh=Math.min(VILLAGE_HEIGHT,height),rand=rng(84021);c.imageSmoothingEnabled=false;
  const extra=height-vh;
  const foreground=rng(84022);
  function extend(paint){
@@ -483,13 +487,13 @@ function paintVillage(c,irrigated,layers,height){
   c.restore();
  }
  // Paint selectable scenery into transparent pixel layers, preserving its original silhouette.
- function landmark(id,paint){
-  if(!layers){paint();return}
-  const layer=host.createCanvas(vw,vh);
+ function landmark(id,originX,originY,paint){
+  const plot=plots[id],layer=host.createCanvas(vw,height);
   const main=c,sub=layer.getContext('2d');
-  if(!sub){paint();return}
+  if(!sub)return;
   c=sub;c.imageSmoothingEnabled=false;
-  try{paint()}finally{c=main}
+  c.save();c.translate(Math.round(plot.x),Math.round(plot.y));c.scale(plot.scale,plot.scale);c.translate(-originX,-originY);
+  try{paint()}finally{c.restore();c=main}
   main.drawImage(layer,0,0);layers[id]=layer;
  }
  const F=(col,x,y,w,h)=>fill(c,col,Math.round(x),Math.round(y),Math.round(w),Math.round(h));
@@ -525,48 +529,82 @@ function paintVillage(c,irrigated,layers,height){
  }
  streamGlints(0,vh,rand);
  extend(()=>streamGlints(vh,extra,foreground));
- for(let y=37;y<460;y+=19){const x=streamX(y)+17;pixelPlant(c,x,y,'#6a8b49');if(y%3===0)rock(c,x+2,y+2,5)}
+ for(let y=37;y<height;y+=19){const x=streamX(y)+17;pixelPlant(c,x,y,'#6a8b49');if(y%3===0)rock(c,x+2,y+2,5)}
  // Winding village path, side branches and small square, not a rectangular tile grid.
  function pathLine(points,width){for(let k=0;k<3;k++){const col=['#9c895a','#c4ab76','#d7be88'][k],ww=width-k*3;for(let j=1;j<points.length;j++){const [x0,y0]=points[j-1],[x1,y1]=points[j],steps=Math.ceil(Math.hypot(x1-x0,y1-y0));for(let t=0;t<=steps;t++){const f=t/steps,x=x0+(x1-x0)*f,y=y0+(y1-y0)*f;F(col,x-ww/2,y-ww/2,ww,ww)}}}}
- pathLine([[161,69],[153,95],[145,128],[162,157],[174,193],[164,225],[184,255],[178,293],[161,327],[178,356],[158,396],[160,500]],23);
- extend(()=>{
-  const bend=Math.min(22,extra*.17);
-  pathLine([[160,vh],[160+bend,vh+extra*.42],[160-bend*.5,height]],23);
- });
- pathLine([[153,146],[119,153],[89,157],[67,143],[29,142],[-8,142]],16);
- pathLine([[158,145],[205,151],[242,158],[266,149]],16);
- pathLine([[173,236],[205,249],[248,243],[286,230]],15);
- pathLine([[173,335],[218,349],[258,342]],15);
- pathLine([[161,327],[126,341],[99,331]],14);
+ const upper=plots.shop.y,lower=plots.levels.y,mid=plots['free-supply'].y;
+ pathLine([[158,0],[171,upper*.34],[162,upper-16],[172,upper+11],[167,mid+9],[179,lower-18],[165,lower+11],[174,height]],23);
+ function lane(id,x,k){
+  const {x:cx,y}=plots[id];
+  pathLine([[x,y+10],[(x+cx)/2,y+14],[cx,y+3]],k);
+ }
+ lane('shop',171,15);lane('bag',171,15);lane('levels',165,15);lane('rank',165,15);
+ const bridge=Math.round(upper+4),crossing=Math.max(26,Math.round(streamX(bridge)+20));
+ pathLine([[0,bridge],[crossing+5,bridge],[plots.shop.x,upper+4]],14);
  // Path gravel; soft, scattered pixels only in the main path vicinity.
- for(let i=0;i<220;i++){let y=95+rand()*307,x=165+12*Math.sin(y/41)+(rand()-.5)*17;F(i%3===0?'#b39b6c':'#d9c28c',x,y,1+rand()*2,1)}
+ for(let i=0;i<135;i++){let y=45+rand()*(height-45),x=167+6*Math.sin(y/37)+(rand()-.5)*12;F(i%3===0?'#b39b6c':'#d9c28c',x,y,1+rand()*2,1)}
  // Wooden bridge, planks and subtle shadow over the little stream.
- F('#374b39',0,132,43,21);F('#735534',0,129,43,20);
- for(let x=0;x<43;x+=5){F('#b88d55',x,130,4,18);F('#d3ad6b',x,130,1,17)}
- F('#75512e',0,129,43,2);F('#60482c',0,148,43,2);
- for(let x=3;x<43;x+=13){F('#5c4229',x,125,3,7);F('#b38b50',x,125,2,5);F('#5c4229',x,148,3,5)}
+ F('#374b39',0,bridge-7,crossing,20);F('#735534',0,bridge-9,crossing,18);
+ for(let x=0;x<crossing;x+=5){F('#b88d55',x,bridge-8,Math.min(4,crossing-x),16);F('#d3ad6b',x,bridge-8,1,15)}
+ F('#75512e',0,bridge-9,crossing,2);F('#60482c',0,bridge+8,crossing,2);
+ for(let x=3;x<crossing;x+=13){F('#5c4229',x,bridge-13,3,7);F('#b38b50',x,bridge-13,2,5);F('#5c4229',x,bridge+8,3,5)}
  // A grove behind the village and trees of different ages lining the paths.
- for(const [x,y,sz] of [[-15,-23,75],[32,-24,72],[79,-35,67],[126,-29,63],[205,-26,69],[259,-23,79],[-20,61,64],[272,66,55],[280,115,49],[115,93,31],[187,80,34],[280,185,46],[-13,287,50],[279,286,46],[-10,355,54],[40,355,38],[272,353,61],[225,382,44],[2,420,62],[269,437,73],[54,466,53]]){shade(x+4,y,sz-4,sz);imgFit(c,'tree',x,y,sz,sz)}
+ function byPlot(x,y,w,h){
+  return Object.entries(plots).some(([id,{x:cx,y:cy,scale}])=>{
+   const [pw,ph]=VILLAGE_LANDMARKS[id];
+   return x<cx+pw*scale/2+6&&x+w>cx-pw*scale/2-6&&y<cy+25&&y+h>cy-ph*scale-5;
+  });
+ }
+ for(const [x,y,sz] of [[-15,-23,75],[32,-24,72],[79,-35,67],[126,-29,63],[205,-26,69],[259,-23,79],
+  [-22,upper*.39,64],[275,upper*.42,54],[16,upper+14,43],[269,mid-26,60],[-21,mid-5,48],
+  [-10,lower+17,50],[272,lower+16,58],[42,height-52,49],[240,height-48,62]]){
+  if(byPlot(x,y,sz,sz))continue;
+  shade(x+4,y,sz-4,sz);imgFit(c,'tree',x,y,sz,sz);
+ }
  // Shop cottage: use the user's red tile roof above a timber facade.
  function windowAt(x,y){F('#694b32',x,y,12,13);F('#d3b06d',x+1,y+1,10,11);F('#3d6a65',x+3,y+3,6,7);F('#a7cabb',x+4,y+4,2,2);F('#ab8650',x+6,y+2,1,9);F('#ab8650',x+2,y+6,8,1)}
  function crate(x,y,s){F('#62472b',x,y,s,s-2);F('#b58d4e',x+1,y+1,s-2,s-4);F('#d4aa68',x+2,y+2,s-4,1);F('#8a6539',x+2,y+4,s-4,1);F('#795637',x+3,y+1,1,s-3);F('#e0c08a',x+s-4,y+2,1,s-4)}
  function fence(x,y,w){F('#6d5033',x,y+3,w,3);F('#ac8550',x,y+2,w,1);for(let xx=x;xx<x+w;xx+=11){F('#674b30',xx,y,3,9);F('#c29760',xx,y,2,7)}}
- shade(40,104,81,66);landmark('homeShop',()=>{F('#6b5032',44,123,76,35);F('#b99a61',46,122,71,33);
- for(let x=47;x<115;x+=12)F('#89693e',x,125,1,29);
- F('#684b32',45,146,73,9);windowAt(50,131);windowAt(101,131);F('#59412d',76,134,17,21);F('#785638',78,136,13,19);F('#b69c63',88,145,2,2);
- imgFit(c,'house',36,94,90,64);F('#593b2b',36,147,90,5);F('#a05e3e',38,147,86,2);
- // Linen awning and porch.
- F('#664c31',47,152,26,6);for(let x=48;x<74;x+=5)F(x%2===0?'#d7bd82':'#9e6840',x,152,4,6);
- F('#8e7043',52,158,59,4);F('#b59a61',53,157,57,2);crate(42,160,11);crate(111,161,12);crate(119,155,10);});
+ landmark('shop',82,181,()=>{
+  shade(27,110,111,71);
+  F('#694a30',42,129,79,43);F('#c29d66',45,129,73,37);F('#a47a49',45,158,73,8);
+  for(let x=52;x<116;x+=12)F('#947045',x,133,1,33);
+  windowAt(48,144);windowAt(102,144);
+  F('#573c28',74,142,17,25);F('#855936',76,144,13,23);F('#e3b369',85,152,2,2);
+  imgFit(c,'house',35,85,94,65);
+  F('#613d2b',36,143,92,5);F('#a96241',39,143,87,1);
+  // A striped awning, broad step and open crates identify the shop from the path.
+  F('#59432c',56,148,51,12);
+  for(let i=0;i<9;i++){
+   const x=58+i*5;
+   F(i%2?'#a85436':'#eed198',x,147,5,9);F(i%2?'#823b2a':'#c7a26d',x,156,5,3);
+  }
+  F('#64492e',54,168,56,8);F('#c79e63',55,168,54,4);F('#ac8151',57,173,50,3);
+  crate(35,166,15);crate(111,166,13);crate(119,170,13);
+  for(const x of [39,43,115,123,127])F(x%2?'#c1814c':'#879356',x,x<110?168:173,3,3);
+ });
  // Storage barn: original green/wood roof, bags and stacked supplies.
- shade(214,106,73,60);landmark('homeBag',()=>{F('#554a31',215,127,70,31);F('#997a4a',218,126,65,30);
- for(let x=221;x<281;x+=9){F('#b19762',x,131,3,23);F('#715638',x+3,130,1,26)}
- poly('#395945',[[207,128],[248,93],[293,127],[251,145]]);poly('#527751',[[210,126],[248,96],[248,141]]);poly('#45664a',[[248,96],[288,125],[251,141]]);
- for(let y=103;y<139;y+=5){let x=248+(y-96)*1.1;F('#729061',248,y,Math.max(1,x-248),1);F('#68815a',248-(y-96)*.9,y,Math.max(2,(y-96)*.9),1)}
- F('#293c2f',207,128,85,4);F('#58432d',240,137,25,21);F('#8e7049',242,138,10,18);F('#b49861',253,138,10,18);F('#4c3d2c',252,139,2,17);F('#d2ba7c',254,147,2,2);
- crate(213,159,13);crate(225,163,15);crate(278,161,12);imgFit(c,'cart',265,150,23,23);});
+ landmark('bag',248,180,()=>{
+  shade(197,115,104,65);
+  F('#62492f',207,129,82,44);F('#b69a67',211,132,74,36);
+  for(let x=214;x<284;x+=7){F('#c5aa72',x,136,1,31);F('#8f704a',x+4,136,1,31);}
+  F('#6a5438',212,162,72,6);
+  poly('#2f4a3a',[[196,132],[248,93],[300,132]]);
+  poly('#61805a',[[201,130],[248,96],[295,130]]);
+  poly('#4f6949',[[248,96],[295,130],[248,130]]);
+  for(let y=103;y<131;y+=5){
+   const half=(y-95)*1.35;
+   F('#899c67',248-half,y,half,1);F('#70875b',248,y,half,1);
+  }
+  F('#314738',196,130,104,5);F('#82945e',199,130,98,1);
+  F('#513b2a',231,142,34,29);F('#956f48',234,144,28,25);
+  F('#59432e',247,144,2,25);F('#6b4b31',234,151,28,2);F('#6b4b31',234,163,28,2);
+  F('#dfbb76',243,156,2,2);F('#dfbb76',251,156,2,2);
+  F('#789075',219,143,8,8);F('#d1b480',218,141,10,2);
+  crate(211,165,12);crate(218,158,12);crate(275,169,12);imgFit(c,'cart',264,153,23,23);
+ });
  // Fertile fields: two asymmetrical allotments, real crop rows and narrow irrigation channels.
- landmark('homeLevels',()=>{const fx=39,fy=207,fw=124,fh=104;
+ landmark('levels',89,321,()=>{const fx=39,fy=207,fw=124,fh=104;
  F('#63543a',fx-3,fy-4,fw+6,fh+9);F(irrigated?'#a58350':'#bf985d',fx,fy,fw,fh);
  for(let y=fy+5;y<fy+fh-7;y+=14){F(irrigated?'#775b37':'#987443',fx+3,y,fw-6,9);F(irrigated?'#94774a':'#ad8b53',fx+3,y+1,fw-6,2);F(irrigated?'#b29158':'#cda56a',fx+3,y+9,fw-6,3);for(let x=fx+9;x<fx+fw-3;x+=8){if(irrigated&&(x>57&&x<66||x>117&&x<126))continue;if(!irrigated&&(x+y)%3!==0)continue;const dy=y+5+Math.floor(rand()*4);pixelPlant(c,x,dy,irrigated?(y%3?'#6e9f54':'#92ac55'):'#ae954d');if(irrigated&&(x+y)%5===0){F('#d3ad56',x-1,dy-1,2,2);F('#e4c06a',x,dy-2,1,1)}}}
  // Narrow open irrigation troughs, reservoir feed, junctions and stone banks.
@@ -575,40 +613,36 @@ function paintVillage(c,irrigated,layers,height){
  F('#624a2f',61,298,63,9);F('#b48b54',62,299,61,7);F('#3c8493',63,301,60,4);F('#9ed6cc',64,301,57,1);}
  else {for(let y=fy+6;y<fy+fh-3;y+=12)for(let x=fx+7;x<fx+fw-9;x+=19){F('#86613a',x,y,4,1);F('#86613a',x+3,y+1,1,3);F('#d9b77b',x+1,y+3,3,1)}}
  imgFit(c,'pool',13,199,44,44);fence(37,202,128);fence(37,312,127);});
- // Small garden in front of the water board, not a UI card.
- F('#6c5635',224,281,59,19);F('#b08a54',226,283,55,15);for(let x=229;x<281;x+=8){pixelPlant(c,x,288,'#92aa58');F('#e5b45b',x,286,1,2)}
  // Village leaderboard notice board: timber posts, parchment, tiny pinned crowns and ledger.
- landmark('homeRank',()=>{F('#5e4933',216,228,64,5);F('#4c402b',219,218,5,51);F('#9d7544',220,220,3,46);F('#4c402b',274,218,5,51);F('#a87b43',275,220,3,46);
- F('#65482c',214,219,68,38);F('#ad8050',217,221,62,33);F('#d6b784',219,223,58,29);F('#947043',219,230,57,1);F('#8b6338',219,244,57,1);
- F('#e8d4a2',223,225,20,25);F('#af9161',224,227,18,1);for(let y=232;y<249;y+=4){F('#987a50',226,y,13,1)}
- F('#e7d19b',249,226,24,24);F('#7f6037',251,243,18,1);F('#b78937',254,230,14,7);F('#eed082',254,229,3,4);F('#eed082',260,227,3,6);F('#eed082',266,229,3,4);F('#d1a756',258,237,7,3);F('#f4d592',260,228,1,5);
- F('#5c422c',211,217,74,4);F('#d2a264',212,217,72,1);});
- // Well and free-supply supplies in the southeastern clearing.
- landmark('homeSupply',()=>{imgFit(c,'spring',231,321,43,43);crate(216,331,13);crate(274,338,11);});
- // Pondside tiny stones, flowers and garden tools; intentional gaps leave hotspots readable.
- for(const [x,y,s] of [[41,185,9],[158,182,8],[191,198,7],[191,286,10],[211,319,7],[103,349,8],[124,365,7],[211,377,8],[81,391,10],[252,402,8]])rock(c,x,y,s);
- for(let i=0;i<130;i++){let x=rand()*vw,y=rand()*vh;if(x>31&&x<166&&y>200&&y<318||x>125&&x<190&&y>85&&y<392||x>34&&x<126&&y>90&&y<170||x>207&&x<293&&y>90&&y<173||x>208&&x<287&&y>217&&y<265)continue;if(i%4===0){F('#e9d88d',x,y,2,2);F('#d39c53',x+1,y+1,1,1)}else pixelPlant(c,x,y,i%2?'#71994f':'#92a85d')}
- // A little footbridge and split rail fence on the foreground to frame the quest sign.
- fence(52,389,53);fence(205,389,63);F('#775431',155,389,15,3);F('#b99255',155,388,15,2);
- // Extend the same pixel terrain below the original village on tall displays.
- extend(()=>{
-  for(let y=vh+12;y<height;y+=19){
-   const x=streamX(y)+18;
-   pixelPlant(c,x,y,'#6a8b49');
-   if(y%3===0)rock(c,x+2,y+2,5);
+ landmark('rank',248,273,()=>{
+  shade(205,213,88,61);
+  for(const x of [213,275]){
+   F('#523d2b',x,221,8,49);F('#9d7544',x+2,224,3,42);
+   F('#7c7050',x-3,264,14,7);F('#ad9b70',x-2,265,12,2);
   }
-  for(let i=0;i<Math.ceil(extra/4);i++){
-   const x=43+foreground()*260,y=vh+foreground()*extra;
-   if(x>139&&x<192)continue;
-   pixelPlant(c,x,y,i%3?'#71994f':'#92a85d');
-   if(i%4===0)F('#e9d88d',x,y-4,2,2);
+  F('#563d2c',208,216,80,41);F('#ad8050',211,219,74,35);F('#d0ad74',213,221,70,29);
+  F('#efe0ae',220,223,45,27);F('#bb9b69',221,247,43,2);
+  for(const [y,col] of [[228,'#c59946'],[235,'#a49673'],[242,'#af7953']]){
+   F(col,225,y,4,4);F('#8e704e',233,y+1,24,2);
   }
-  for(const [x,y,size] of [[38,vh+33,47],[239,vh+28,58],[275,vh+98,53],[48,vh+124,55]]){
-   if(y>=height)continue;
-   shade(x+4,y,size-4,size);
-   imgFit(c,'tree',x,y,size,size);
-  }
+  F('#65482d',269,224,12,23);imgFit(c,'icon_07',266,224,18,20);
+  poly('#51634a',[[201,217],[211,205],[284,205],[295,217]]);
+  F('#81936b',215,207,66,1);F('#374a38',202,216,92,4);
+  pixelPlant(c,207,265,'#82a05a');pixelPlant(c,289,265,'#8fa05d');
  });
+ // Well and free-supply supplies in the southeastern clearing.
+ landmark('free-supply',248,357,()=>{shade(228,325,40,33);imgFit(c,'spring',233,328,30,29);crate(229,344,10);crate(261,346,9);});
+ // Pondside tiny stones, flowers and garden tools; intentional gaps leave hotspots readable.
+ for(const [x,y,s] of [[41,upper-90,9],[158,upper-24,8],[196,upper-25,7],[195,mid+43,10],[209,lower+25,7],[98,lower+28,8],[254,height-53,8]]){
+  if(y>0&&!byPlot(x,y,s,s))rock(c,x,y,s);
+ }
+ for(let i=0;i<Math.ceil(height*.28);i++){
+  const x=rand()*vw,y=rand()*height;
+  if(byPlot(x,y,4,4)||(x>147&&x<190)||x<streamX(y)+16)continue;
+  if(i%4===0){F('#e9d88d',x,y,2,2);F('#d39c53',x+1,y+1,1,1)}else pixelPlant(c,x,y,i%2?'#71994f':'#92a85d');
+ }
+ // A little footbridge and split rail fence on the foreground to frame the quest sign.
+ fence(49,lower+35,44);fence(220,lower+35,55);
 }
 function v35SceneDecoration(c,bio,p){
  const n=S.level.n,random=rng(50321+S.level.id*997),occupied=[],pools=[];
@@ -676,7 +710,7 @@ function v35AmbientLoop(now){
  let lastBoard;
  let desiredHeight;
  const scenes = new Map();
- let villageHeight;
+ let villageLayout;
  function field(view, height, timestamp) {
   state = view; S = view.round; now = timestamp; reduced = view.reduceMotion;
   placementFX = view.placement; toolFX = view.toolFX || [];
@@ -695,14 +729,15 @@ function v35AmbientLoop(now){
   } else v35AmbientLoop(now);
   return { board, geometry, ambient };
  }
- function village(irrigated,height) {
-  if(villageHeight!==height){
+ function village(irrigated,height,plots) {
+  const layout=JSON.stringify([height,plots]);
+  if(villageLayout!==layout){
    scenes.clear();
-   villageHeight=height;
+   villageLayout=layout;
   }
   if (!scenes.has(irrigated)) {
    const canvas = host.createCanvas(VILLAGE_WIDTH,height), layers = {};
-   paintVillage(canvas.getContext('2d'), irrigated, layers,height);
+   paintVillage(canvas.getContext('2d'), irrigated, layers,height,plots);
    scenes.set(irrigated, {canvas, layers});
   }
   return scenes.get(irrigated);
@@ -726,4 +761,4 @@ function v35AmbientLoop(now){
  }
  return { field, village, drawPipe, preview };
 }
-module.exports = { drawArt, VILLAGE_WIDTH, VILLAGE_HEIGHT };
+module.exports = { drawArt, VILLAGE_WIDTH, VILLAGE_LANDMARKS };

@@ -1,9 +1,8 @@
 const { rect, inset, centerX, shifted, craft, gear, octagon, actionCut, waterCut, speechCut } = require('./paint');
 const { key, pos, clamp, MASKS, LEVELS, sourceEntries, selfPipe } = require('../shared/rules');
 const { ROLES,getItem,itemArt,bagOpen,skillOpen } = require('../shared/catalog');
-const { nextIndex,shopOpen,rankOpen } = require('../shared/progress');
 const { teaching,wrenchTarget,roleTarget,roleSkillAllowed,canUseItem,eligibleMode } = require('../scenes/tools');
-const { VILLAGE_WIDTH, VILLAGE_HEIGHT } = require('../scenes/art');
+const { drawHome } = require('./village');
 
 function metrics(viewport,scroll=0,round=null) {
   const { width, height, safeTop, safeBottom, ratio }=viewport;
@@ -25,98 +24,6 @@ function metrics(viewport,scroll=0,round=null) {
 
 function icon(n) { return 'icon_'+String(n).padStart(2,'0'); }
 const bump=(period,now)=>.5-.5*Math.cos(Math.PI*(now% (2*period))/period);
-function drawHome(p,art,m,state,ui,now) {
-  const {ctx,fill,image,text,plate,portrait,shape,gradient,rule}=p;
-  const b=m.stage, profile=state.profile, cleared=profile.cleared;
-  const mapScale=b.w/VILLAGE_WIDTH;
-  const originalHeight=VILLAGE_HEIGHT*mapScale;
-  const artHeight=Math.max(VILLAGE_HEIGHT,Math.ceil(b.h/mapScale));
-  const {canvas,layers}=art.village(cleared,artHeight);
-  ctx.save();ctx.beginPath();ctx.rect(b.x,b.y,b.w,b.h);ctx.clip();
-  ctx.imageSmoothingEnabled=false;ctx.drawImage(canvas,b.x,b.y,b.w,artHeight*mapScale);
-  fill(b,gradient(b,[[0,'#172f2260'],[.17,'#293b2128'],[.25,'#0000'],[.7,'#0000'],[.85,'#263d2330'],[1,'#162c2470']]));
-  const light=ctx.createRadialGradient(b.x+b.w*.72,b.y+originalHeight*.13,0,b.x+b.w*.72,b.y+originalHeight*.13,b.w*.56);
-  light.addColorStop(0,'#fff2ad21');light.addColorStop(1,'#fff2ad00');
-  ctx.save();ctx.globalAlpha=state.reduceMotion?.65:.46+bump(8000,now)*.44;fill(b,light);ctx.restore();
-  ctx.save();ctx.globalAlpha=state.reduceMotion?.5:.35+bump(2300,now)*.4;
-  for(let i=3;i<originalHeight*.02;i+=6) rule(b.x+b.w*.06,b.y+originalHeight*.43+i,b.w*.09,'#ddf7dc66');
-  ctx.restore();
-  const landmarks=[
-    ['levels','homeLevels','农田关卡',8,.105,.396,.41,.254],
-  ];
-  if(shopOpen(profile)){
-    landmarks.push(['shop','homeShop','杂货铺',5,.10,.186,.315,.177],
-      ['bag','homeBag','仓库 '+profile.bag.filter(Boolean).length+'/'+profile.capacity,6,.633,.183,.31,.183]);
-    const free=['time','cross'].filter(id=>state.campaign.freeEligible(id)).length;
-    if(free)landmarks.push(['free-supply','homeSupply','免费补给 '+free,15,.657,.63,.255,.134]);
-  }
-  if(rankOpen(profile))landmarks.push(['rank','homeRank','排行榜',7,.653,.427,.263,.154]);
-  if (ui.hotspotAlpha>0) {
-    const selected=landmarks.find(point=>point[0]===ui.lastHotspot);
-    const layer=selected&&layers[selected[1]];
-    if(layer){
-      ctx.save();ctx.globalAlpha=ui.hotspotAlpha;ctx.imageSmoothingEnabled=false;
-      if(typeof ctx.filter==='string')ctx.filter='brightness(1.13) saturate(1.06) drop-shadow(0 0 1.5px #ffdf8d95)';
-      ctx.drawImage(layer,b.x,b.y,b.w,layer.height*mapScale);
-      ctx.restore();
-    }
-  }
-  for(const [action,,label,n,x,y,w,h] of landmarks){
-    const field=rect(b.x+b.w*x,b.y+originalHeight*y,b.w*w,originalHeight*h);
-    const selected=action===ui.lastHotspot,down=ui.pressed===action;
-    const width=Math.max(72,p.width(label,12,800)+25);
-    plate(rect(centerX(field)-width/2,field.y+field.h-26+(state.reduceMotion?0:down?1:selected?-3*ui.hotspotAlpha:0),width,26),
-      label,{kind:'plank',icon:icon(n),size:12,iconSize:15});
-    ui.hit(action,field);
-  }
-
-  const hx=m.x+m.w*.03, hy=b.y+m.safeTop+originalHeight*.017, hr=m.x+m.w*.97;
-  portrait(rect(hx,hy,40,40),'#eed3a2',octagon,ROLES[profile.lastRole].id);
-  text('水渠建造者',hx+45,hy+13,12,'#fff0c4',{weight:900,shadow:'#253720'});
-  text('连续闯关',hx+45,hy+28,10,'#e2d9b3',{weight:650,shadow:'#253720'});
-  const settings=rect(hr-40,hy,40,40);
-  const wallet=rect(settings.x-66,hy+2,60,36);
-  shape(wallet,craft,'#9f9b62');shape(inset(wallet,2),craft,'#263927e8');
-  image('coin',rect(wallet.x+8,wallet.y+7,17,17));
-  text(profile.gold,wallet.x+35,wallet.y+16,14,'#f4d38f',{weight:900});
-  plate(settings,'',{kind:'green',icon:icon(19),iconSize:24,cut:gear,pressed:ui.pressed==='settings'});
-  ui.hit('settings',settings);
-  const titleY=Math.max(b.y+originalHeight*.103+Math.min(43,Math.max(29,m.w*.09))*.56+4,hy+64);
-  text('水渠大作战',centerX(b),titleY,clamp(m.w*.09,29,43),'#fff0c4',
-    {weight:900,align:'center',shadows:[[0,5,'#343d28'],[0,3,'#72502f'],[2,2,'#59402c'],[-1,1,'#59402c']],spacing:m.w<=380?2:4});
-  text('村庄农田',centerX(b),titleY+28,10,'#f1e0b3',{align:'center',shadow:'#34452a'});
-  rule(centerX(b)-56,titleY+28,29,'#dec592a0');rule(centerX(b)+27,titleY+28,29,'#dec592a0');
-
-  const small=m.w<=350, questW=m.w*(small ? .84 : .8), qH=small?106:119;
-  const quest=rect(centerX(b)-questW/2,b.y+b.h-m.safeBottom-originalHeight*.03-qH,questW,qH);
-  fill(shifted(quest,0,3),'#465039');fill(quest,'#503a29');
-  fill(inset(quest,3),'#715033');rule(quest.x+3,quest.y+3,quest.w-6,'#ab8553');
-  fill(rect(quest.x-4,quest.y+9,4,quest.h-18),'#bc945b');
-  fill(rect(quest.x+quest.w,quest.y+9,4,quest.h-18),'#bc945b');
-  const qx=quest.x+13, qr=quest.x+quest.w-13;
-  const target=nextIndex(profile),level=LEVELS[target],stars=Object.values(profile.bestByLevel).reduce((n,b)=>n+b.stars,0);
-  text(level?'第 '+String(level.id).padStart(2,'0')+' 关 · '+level.name:'全部关卡已完成',qx,quest.y+19,13,'#f7e2b5',{weight:900});
-  text('★ '+stars+'/'+(LEVELS.length*3),qr,quest.y+19,12,'#f5d38a',{align:'right'});
-  rule(qx,quest.y+28,qr-qx,'#a38256');
-  const progressY=quest.y+48, preview=rect(qr-51,progressY-8,51,17);
-  text(profile.rewards.length+' / '+LEVELS.length+' 关',qx,progressY,10,'#ead4a7');
-  const progress=rect(qx+50,progressY-3,Math.max(18,qr-qx-(profile.checkpoint?164:106)),7);
-  fill(progress,'#ad8956');fill(inset(progress,1),'#503d2c');
-  if (cleared)fill(rect(progress.x+1,progress.y+1,(progress.w-2)*profile.rewards.length/LEVELS.length,progress.h-2),'#9db76a');
-  fill(preview,'#b89461');fill(inset(preview,1),'#9c784a');text('地形预览',centerX(preview),progressY,10,'#fff0cc',{align:'center'});
-  ui.hit('preview',preview);
-  if (profile.checkpoint) {
-    const last=rect(preview.x-58,preview.y,54,17);
-    fill(last,'#896641');text('上局结算',centerX(last),progressY,10,'#f5deb0',{align:'center'});ui.hit('result',last);
-  }
-  const proceed=rect(qx,quest.y+quest.h-(small?49:55),quest.w-26,small?38:43);
-  plate(proceed,target==null?'选择复耕关卡':cleared?'继续闯关':profile.introSeen?'继续教学':'开始游戏',
-    {kind:'green',size:small?18:20,icon:icon(9),iconSize:24,shiftLabel:-10,spacing:1,pressed:ui.pressed==='continue'});
-  image(icon(10),rect(proceed.x+proceed.w-29,proceed.y+(proceed.h-20)/2,20,20));
-  ui.hit('continue',proceed);
-  ctx.restore();
-}
-
 // Cubic Bezier timing shared by the original card transitions.
 function ease(t,x1,y1,x2,y2) {
   const curve=(a,b,u)=>3*(1-u)**2*u*a+3*(1-u)*u*u*b+u**3;
