@@ -4,7 +4,7 @@ const path=require('node:path');
 const {chromium}=require('playwright');
 const {run,shim,game,project}=require('./stage-one-browser.cjs');
 const {LEVELS,levelTerrain,solution}=require('../game/shared/rules');
-const dest=path.join(project,'阶段二验收');
+const dest=process.env.V36_STAGE_TWO_OUTPUT||path.join(project,'阶段二验收');
 const candidate=path.join(dest,'候选');
 fs.mkdirSync(candidate,{recursive:true});
 
@@ -207,7 +207,13 @@ async function main(){
     await shot('27_rank','27_rank','正式工程仅显示当前玩家离线成绩，原型含示例对手。');
     await tap('rank-tab','single');await tap('rank-level',2);check('rank tab and level selector',await read(()=>[v36.state.rankTab,v36.state.rankLevel]),['single',2]);
     await tap('close');await tap('levels');await see('levels');await shot('29_levels','29_levels');
-    await tap('preview');await see('preview');await tap('preview-level',13);
+    await tap('preview');await see('preview');
+    const previewBox=await read(()=>v36.ui.scrollBox);
+    const previewX=previewBox.x+previewBox.w/2;
+    await device.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:previewX,y:previewBox.y+previewBox.h-12}]});
+    await device.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:previewX,y:previewBox.y+12}]});
+    await device.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await tap('preview-level',13);
     await shot('30_level_preview','30_level_preview','预览第 14 关，只能切换到已解锁地形。');
     await tap('close');await see('levels');await tap('close');await openNext();await see('');
     await shot('26_level20','26_level20');

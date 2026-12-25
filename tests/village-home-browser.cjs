@@ -15,6 +15,7 @@ async function main() {
   const errors = [], results = [];
   const context = await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,locale:'zh-CN'});
   const page = await context.newPage();
+  const device = await context.newCDPSession(page);
   page.on('pageerror', error => errors.push(error.message));
   await page.addInitScript(() => {
     const fillText = CanvasRenderingContext2D.prototype.fillText;
@@ -62,8 +63,9 @@ async function main() {
     assert.ok(walletLabel.x-walletLabel.width-26>=starLabel.x+starLabel.width+8, 'space between stars and wallet');
     return settingLabel;
   }
-  async function tap(action) {
-    const hit = (await getHits())[action];
+  async function tap(action, detail) {
+    const hit = detail === undefined ? (await getHits())[action] : await page.evaluate(({action,detail}) =>
+      v36.ui.hits.find(hit => hit.action===action && hit.detail===detail)?.b, {action,detail});
     assert.ok(hit, action);
     await page.touchscreen.tap(hit.x+hit.w/2, hit.y+hit.h/2);
   }
@@ -77,6 +79,45 @@ async function main() {
       }));
     }, {count,gold});
     await page.reload();
+    await sees('home');
+  }
+  async function checkPreview(width, expectedIndex) {
+    await tap('preview');
+    await sees('preview');
+    const { labels, box, index } = await page.evaluate(() => ({
+      labels:window.villageLabels, box:v36.ui.scrollBox, index:v36.state.previewIndex,
+    }));
+    assert.equal(index,expectedIndex);
+    assert.ok(labels.some(label => label.value==='地形预览'));
+    assert.ok(!labels.some(label => label.value.includes('青禾村')));
+    const mapName = labels.find(label => label.value===`第 ${String(index+1).padStart(2,'0')} 关  ${LEVELS[index].name}`);
+    assert.ok(mapName && mapName.y>=box.y && mapName.y<box.y+box.h);
+    assert.ok(labels.some(label => label.value==='水源' && label.y>mapName.y && label.y<box.y+box.h));
+    const challenge = labels.find(label => label.value.startsWith('三星挑战 · '));
+    const firstButton = labels.find(label => label.value==='01');
+    assert.ok(challenge && firstButton && challenge.y>mapName.y && firstButton.y>challenge.y && firstButton.y<box.y+box.h);
+    await page.screenshot({path:path.join(output,`preview-${width}.png`)});
+
+    const x=box.x+box.w/2, bottom=box.y+box.h-8;
+    for(let step=0; step<4; step++) {
+      if(await page.evaluate(() => v36.state.modalScroll>=v36.ui.scrollLimit)) break;
+      await device.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:bottom}]});
+      await device.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:box.y+8}]});
+      await device.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    }
+    const finalRow = await page.evaluate(() => ({
+      labels:window.villageLabels, hits:v36.ui.hits, atEnd:v36.state.modalScroll>=v36.ui.scrollLimit,
+    }));
+    assert.ok(finalRow.atEnd, 'last map row accessible by scrolling');
+    assert.ok(finalRow.labels.some(label => label.value==='50' && label.y>=box.y && label.y<box.y+box.h));
+    assert.equal(finalRow.hits.some(hit => hit.action==='preview-level' && hit.detail===49),expectedIndex===49);
+    if(expectedIndex===49) {
+      await tap('preview-level',48);
+      await page.waitForFunction(() => v36.state.previewIndex===48 && v36.state.modalScroll===0);
+      await tap('preview-level',49);
+      await page.waitForFunction(() => v36.state.previewIndex===49 && v36.state.modalScroll===0);
+    }
+    await tap('close');
     await sees('home');
   }
   try {
@@ -114,6 +155,7 @@ async function main() {
           await tap('close');
           await sees('home');
         }
+        if(width===390) await checkPreview(width,12);
         for (const [action,overlay] of [['shop','shop'],['bag','bag'],['levels','levels'],['rank','rank'],['free-supply','free-supply']]) {
           await tap(action);
           await sees(overlay);
@@ -129,6 +171,8 @@ async function main() {
       await page.setViewportSize({width:320,height:568});
       await load(12,9876543);
       await checkHomeHeader(27,320,0,9876543,(await getHits()).settings);
+      await load(49);
+      await checkPreview(320,49);
       await load(0);
       const fresh = await getHits();
       assert.ok(fresh.levels&&!fresh.shop&&!fresh.bag&&!fresh.rank&&!fresh['free-supply']);

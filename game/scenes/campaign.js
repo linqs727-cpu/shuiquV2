@@ -204,7 +204,11 @@ function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFail
         state.previewFrom=state.overlay==='levels'?'levels':stateBack();
         state.previewFromScroll=state.modalScroll;
         state.previewIndex=nextIndex(p)??p.unlocked;returnTo('preview');break;
-      case 'preview-level':if(Number.isInteger(detail)&&detail>=0&&detail<=p.unlocked)state.previewIndex=detail;break;
+      case 'preview-level':
+        if(state.overlay==='preview'&&Number.isInteger(detail)&&detail>=0&&detail<=p.unlocked){
+          state.previewIndex=detail;state.modalScroll=0;
+        }
+        break;
       case 'rank':rank(state.overlay==='shop'||state.overlay==='levels'?state.overlay:'home');break;
       case 'rank-more':if(state.overlay==='rank')refreshRanking(true);break;
       case 'rank-tab':

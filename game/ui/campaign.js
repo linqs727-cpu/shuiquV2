@@ -4,7 +4,7 @@ const {ROLES,unlockedItem,itemArt,getItem}=require('../shared/catalog');
 const {replacementNeed}=require('../shared/progress');
 const {reviveSeconds,todayKey}=require('../scenes/campaign');
 
-const TITLES={preview:'青禾村 · 地形预览',revive:'灌溉未完成',supply:'续建补给','free-supply':'每日免费补给',reward:'补给入包',ad:'正在加载广告'};
+const TITLES={preview:'地形预览',revive:'灌溉未完成',supply:'续建补给','free-supply':'每日免费补给',reward:'补给入包',ad:'正在加载广告'};
 const LEVEL_NAME=l=>'第 '+String(l.id).padStart(2,'0')+' 关  '+l.name;
 
 function drawCampaign(p,art,state,view,ui,{panel,heading,button,scroll}){
@@ -50,28 +50,43 @@ function drawCampaign(p,art,state,view,ui,{panel,heading,button,scroll}){
   }
 
   if(type==='preview'){
-    const i=state.previewIndex||0,l=LEVELS[i],view=art.preview(i),preview=view.canvas;
-    const size=Math.min(270,w-14),mapH=size*preview.height/preview.width;
-    scrolling(y+3,249+mapH,top=>{
+    const i=state.previewIndex||0,l=LEVELS[i],{canvas:preview,labels}=art.preview(i);
+    const start=y+3, end=bottom-48, mapY=60, noteLine=16;
+    const columns=5, rowHeight=31, buttonHeight=26;
+    const challenge='三星挑战 · '+l.challenge;
+    const tipHeight=p.wrap(l.tip,w,11,650).length*noteLine;
+    const challengeHeight=p.wrap(challenge,w,11,850).length*noteLine;
+    const belowMap=8+tipHeight+4+challengeHeight+12;
+    const mapSpace=end-start-mapY;
+    const maxMapHeight=Math.max(1,mapSpace*.6,mapSpace-belowMap-buttonHeight-4);
+    const aspect=preview.height/preview.width;
+    const size=Math.min(270,w-14,maxMapHeight/aspect),mapH=size*aspect;
+    const tipY=mapY+mapH+8;
+    const challengeY=tipY+tipHeight+4;
+    const gridY=mapY+mapH+belowMap;
+    const gridHeight=(Math.ceil(LEVELS.length/columns)-1)*rowHeight+buttonHeight;
+    scrolling(start,gridY+gridHeight+4,top=>{
       copy('查看已解锁地形与预置水渠。',top,{size:12});
-      for(const [j,level] of LEVELS.entries()){
-        button(split(top+25+Math.floor(j/5)*31,j%5,5,26,6),
-          'preview-level',String(level.id).padStart(2,'0'),i===j?'green':'wood',null,j>profile.unlocked,j);
-      }
-      const yName=top+164;
+      const yName=top+26;
       text(LEVEL_NAME(l),x,yName,16,'#664726',{weight:900});
       text(l.rows+'×'+l.cols+' · 目标田格 '+landCount(l,levelTerrain(l))+' 格 · '+sourceEntries(l).length+' 处水池入口',x,yName+19,11,'#795b3b');
-      const at=centerX(b)-size/2,mapTop=yName+34,f=size/preview.width;
+      const at=centerX(b)-size/2,mapTop=top+mapY,f=size/preview.width;
       ctx.imageSmoothingEnabled=false;
       fill(rect(at-1,mapTop-1,size+2,mapH+2),'#705333');ctx.drawImage(preview,at,mapTop,size,mapH);
-      for(const label of view.labels){
+      for(const label of labels){
         const tw=p.width(label.text,10,900)+6;
         fill(rect(at+label.x*f-tw/2,mapTop+label.y*f-7,tw,14),'#efd499');
         text(label.text,at+label.x*f,mapTop+label.y*f,10,'#51391f',{align:'center',weight:900});
       }
-      copy(l.tip,mapTop+mapH+7,{size:11,line:16});
-      copy('三星挑战 · '+l.challenge,mapTop+mapH+39,{size:11,weight:850});
-    });
+      copy(l.tip,top+tipY,{size:11,line:noteLine});
+      copy(challenge,top+challengeY,{size:11,line:noteLine,weight:850});
+      for(const [j,level] of LEVELS.entries()){
+        const buttonY=top+gridY+Math.floor(j/columns)*rowHeight;
+        if(buttonY+buttonHeight<start||buttonY>end)continue;
+        button(split(buttonY,j%columns,columns,buttonHeight,6),
+          'preview-level',String(level.id).padStart(2,'0'),i===j?'green':'wood',null,j>profile.unlocked,j);
+      }
+    },end);
     button(split(bottom-41,0,2),'close','返回','wood');
     button(split(bottom-41,1,2),'preview-level','下一张地图','green',null,i>=profile.unlocked,i+1);return;
   }
