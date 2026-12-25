@@ -31,7 +31,7 @@ function prepareHost(config){
     if(config.failImage){
       const src=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
       Object.defineProperty(image,'src',{set(value){
-        src.set.call(this,value.endsWith('/near.webp')?'assets/opening/unavailable.webp':value);
+        src.set.call(this,value.endsWith('/near.png')?'assets/opening/unavailable.png':value);
       },get(){return src.get.call(this)}});
     }
     return image;
@@ -64,6 +64,13 @@ function prepareHost(config){
   wx.createWebAudioContext=()=>{
     const context=create();
     eventsV39.push({type:'audio-context'});
+    if(config.nativeDefault){
+      const nativeState=Object.getOwnPropertyDescriptor(BaseAudioContext.prototype,'state').get;
+      const resume=context.resume.bind(context);
+      let resumeCalled=false;
+      Object.defineProperty(context,'state',{get(){return resumeCalled?nativeState.call(context):'default';}});
+      context.resume=()=>{resumeCalled=true;return resume();};
+    }
     if(config.holdAuthorization){
       const nativeState=Object.getOwnPropertyDescriptor(BaseAudioContext.prototype,'state').get;
       const resume=context.resume.bind(context);
@@ -145,7 +152,7 @@ async function main(){
           <script src="/game.js"></script></body>`});
       }
       if(resource==='/game.js')return route.fulfill({contentType:'text/javascript; charset=utf-8',body:bundle});
-      if(resource.startsWith('/assets/')&&!resource.includes('..')&&!resource.endsWith('unavailable.webp')){
+      if(resource.startsWith('/assets/')&&!resource.includes('..')&&!resource.endsWith('unavailable.png')){
         return route.fulfill({path:path.join(game,resource.slice(1))});
       }
       return route.fulfill({status:404});
@@ -239,7 +246,7 @@ async function main(){
         await load(config);
         if(config.holdPackage){
           await page.waitForFunction(()=>window.releaseV39);
-          await advance(1501);
+          await advance(6001);
           await finished();
           await evaluate(()=>releaseV39());
         }
@@ -261,6 +268,11 @@ async function main(){
       }
       assert.equal((await entries()).filter(e=>e.type==='subpackage').length,1);
       assert.equal(await evaluate(key=>wx.getStorageSync(key),legacySeenKey),null);
+    });
+    await test('opening starts all tracks from the WeChat native default state',async()=>{
+      await load({nativeDefault:true});await film();
+      await page.waitForFunction(()=>eventsV39.filter(e=>e.type==='play').length===3);
+      await skip();
     });
     for(const [flags,trackNames] of [
       [{},['birds.mp3','score.mp3','stream.mp3']],

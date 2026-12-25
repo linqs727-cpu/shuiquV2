@@ -11,6 +11,10 @@ assert.equal(previewConfig.appid,'touristappid');
 assert.ok(!fs.existsSync(path.join(game,'project.private.config.json')));
 const logo=path.join('assets','ui','village-title.png');
 assert.ok(fs.readFileSync(path.join(game,logo)).equals(fs.readFileSync(path.join(production,logo))));
+for(const file of ['near.png','high.png']){
+  const asset=path.join('assets','opening',file);
+  assert.deepEqual(fs.readFileSync(path.join(game,asset)),fs.readFileSync(path.join(production,asset)));
+}
 const preview=fs.readFileSync(path.join(game,'game.js'),'utf8');
 const source=fs.readFileSync(original,'utf8');
 assert.ok(run.includes(source));

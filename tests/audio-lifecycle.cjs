@@ -120,6 +120,16 @@ async function main() {
   assert.ok(gated.started.some(n => n.frequency));
   assert.equal(gated.started.filter(n => n.loop).length, 1);
 
+  const nativeDefault = context({ state: 'default' });
+  const firstUse = fixture(() => nativeDefault);
+  firstUse.sound.unlock();
+  firstUse.sound.play('click');
+  await flush();
+  assert.equal(nativeDefault.state, 'running', 'WeChat starts in default until explicitly resumed');
+  assert.equal(nativeDefault.resumeCount, 1);
+  assert.ok(nativeDefault.started.some(n => n.frequency));
+  assert.ok(nativeDefault.started.some(n => n.loop));
+
   const running = context();
   const gesture = fixture(() => running);
   gesture.sound.unlock();

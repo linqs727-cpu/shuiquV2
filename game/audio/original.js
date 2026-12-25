@@ -63,8 +63,8 @@ const SFX=(()=>{
   if(!audio)return;
   try{
    const status=audio.state;
-   // Confirm activation in a gesture even if the native context already reports running.
-   const needsResume=status==='suspended'||status==='interrupted'||(retry&&!gestureResumed&&status==='running');
+   // WeChat can report "default" before the native context has ever run.
+   const needsResume=status==='default'||status==='suspended'||status==='interrupted'||(retry&&!gestureResumed&&status==='running');
    if(needsResume&&(!resuming||retry)){
     const pending=Promise.resolve(audio.resume()).then(()=>{
      if(resuming===pending&&retry)gestureResumed=audio.state==='running';

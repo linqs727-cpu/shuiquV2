@@ -2,7 +2,7 @@ const {createOpening,DURATION_MS}=require('./opening');
 const {createOpeningAudio}=require('./audio');
 
 const SUBPACKAGE='v39-opening',ASSETS='assets/opening/';
-const WAIT_MS=1500, FRAME_MS=1000/45;
+const WAIT_MS=6000, FRAME_MS=1000/45;
 
 function createVillageOpening(host,state,sound){
   const audio=createOpeningAudio(host,sound,state.profile,ASSETS);
@@ -24,7 +24,7 @@ function createVillageOpening(host,state,sound){
     packageReady.then(()=>{
       if(attempt!==current)return null;
       audio.begin();
-      return Promise.all([host.loadImage(ASSETS+'near.webp'),host.loadImage(ASSETS+'high.webp')]);
+      return Promise.all([host.loadImage(ASSETS+'near.png'),host.loadImage(ASSETS+'high.png')]);
     }).then(images=>{
       if(attempt===current)current.images=images;
     }).catch(error=>{
