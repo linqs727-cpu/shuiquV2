@@ -35,14 +35,16 @@ function ease(t,x1,y1,x2,y2) {
 function drawGame(p,art,m,state,ui,now) {
   const {ctx,fill,image,text,plate,portrait,shape,gradient,rule,paragraph,wrap}=p;
   const r=state.round, {header,scene,dialogue,tray,compact}=m;
-  const {board,geometry:g,ambient}=art.field(state,m.logical,now);
+  const {board,geometry:g,ambient}=art.field(state,m.logical,now,Math.round(scene.w*m.ratio));
   const scale=scene.w/g.W;
   const cellBox=k=>{
     const [row,col]=pos(k);
     return rect(scene.x+(g.bx+col*g.tile)*scale,scene.y+(g.by+row*g.tile)*scale,g.tile*scale,g.tile*scale);
   };
-  ctx.imageSmoothingEnabled=false;ctx.drawImage(board,scene.x,scene.y,scene.w,scene.h);
-  ctx.drawImage(ambient,scene.x,scene.y,scene.w,scene.h);
+  const pixel=value=>Math.round(value*m.ratio)/m.ratio;
+  const raster=[pixel(scene.x),pixel(scene.y),pixel(scene.w),pixel(scene.h)];
+  ctx.imageSmoothingEnabled=false;ctx.drawImage(board,...raster);
+  ctx.drawImage(ambient,...raster);
   fill(header,gradient(header,['#405a38','#2a442f']));
   fill(rect(header.x,header.y+header.h-2,header.w,2),'#314a2e');
   const character=ROLES[r.role],withSkill=skillOpen(r.level),withBag=bagOpen(r.level);
@@ -233,7 +235,7 @@ function drawGame(p,art,m,state,ui,now) {
     if(current){
       shape(b,()=>[[0,0],[11,0],[0,11]],'#d5a658');
       shape(b,(w)=>[[w,0],[w-11,0],[w,11]],'#d5a658');
-      text('手里这段',centerX(b),b.y+b.h-11,compact?10:11,'#664628',{align:'center',weight:850});
+      text('当前',centerX(b),b.y+b.h-11,compact?10:11,'#664628',{align:'center',weight:850});
       if(!r.ended&&!r.flowing)ui.hit('hand',b);
     } else {
       text(i,centerX(b),b.y+b.h-7,10,'#4f3a26',{align:'center'});

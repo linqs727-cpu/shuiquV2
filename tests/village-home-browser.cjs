@@ -13,19 +13,25 @@ async function main() {
   fs.mkdirSync(output, {recursive:true});
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH, headless:true});
   const errors = [], results = [];
-  const context = await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,locale:'zh-CN'});
+  const context = await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,hasTouch:true,isMobile:true,locale:'zh-CN'});
   const page = await context.newPage();
   const device = await context.newCDPSession(page);
   page.on('pageerror', error => errors.push(error.message));
   await page.addInitScript(() => {
     const fillText = CanvasRenderingContext2D.prototype.fillText;
     const drawImage = CanvasRenderingContext2D.prototype.drawImage;
-    let frame, labels = [], walletCoin, villageTitle;
+    let frame, labels = [], walletCoin, villageTitle, villageRaster;
     CanvasRenderingContext2D.prototype.fillText = function(value,x,y,...rest) {
       if (this.canvas.parentElement === document.body) labels.push({value,x,y,width:this.measureText(value).width});
       return fillText.call(this,value,x,y,...rest);
     };
     CanvasRenderingContext2D.prototype.drawImage = function(source,...args) {
+      if(this.canvas.parentElement===document.body&&source instanceof HTMLCanvasElement&&args.length===4){
+        const [x,y,w,h]=args;
+        if(x===0&&y===0&&Math.abs(w-innerWidth)<1&&h>=innerHeight-.5){
+          villageRaster={width:source.width,height:source.height};
+        }
+      }
       if (this.canvas.parentElement===document.body && source.src?.endsWith('/ui/icons/coin.png') && args.length===4) {
         const [x,y,w,h] = args;
         walletCoin = {x,y,w,h};
@@ -44,9 +50,11 @@ async function main() {
         window.villageLabels = labels;
         window.walletCoin = walletCoin;
         window.villageTitle = villageTitle;
+        window.villageRaster = villageRaster;
         labels = [];
         walletCoin = undefined;
         villageTitle = undefined;
+        villageRaster = undefined;
       },
     });
   });
@@ -164,6 +172,8 @@ async function main() {
       const hits = await getHits();
       results.push({width,height,top,bottom,hits});
       if (before) continue;
+      const raster=await page.evaluate(() => window.villageRaster);
+      assert.ok(raster&&raster.width>=width*3&&raster.height>=height*3,width+' high-density village backdrop');
       const settingLabel = await checkHomeHeader(27,width,top,220,hits.settings);
       assert.ok(hits['daily-chest']);
       for (const label of [...locations,'settings','continue','preview']) {

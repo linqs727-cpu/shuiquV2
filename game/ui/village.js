@@ -17,9 +17,11 @@ function homeLayout(m){
   const titleY=header.y+(small?68:75);
   const margin=Math.max(12,m.w*.046);
   const panelH=small?112:124;
-  const quest=rect(m.x+margin,b.h-m.safeBottom-12-panelH,m.w-2*margin,panelH);
+  const questY=b.h-m.safeBottom-12-panelH;
+  const lift=clamp(Math.round((b.h-420)*.05),8,20);
+  const quest=rect(m.x+margin,questY-lift,m.w-2*margin,panelH);
   const top=titleY+(small?32:38);
-  const bottom=quest.y-15;
+  const bottom=questY-15;
   const span=Math.max(1,bottom-top);
   const signH=small?26:28;
   const upperY=top+span*.38;
@@ -29,8 +31,8 @@ function homeLayout(m){
   const positions={
     shop:[.284,upperY,top,.37],
     bag:[.743,upperY,top,.36],
-    levels:[.274,lowerY,lowerTop,.43],
-    rank:[.745,lowerY,lowerTop,.35],
+    levels:[.274,lowerY-lift,lowerTop,.43],
+    rank:[.745,lowerY-lift,lowerTop,.35],
     'free-supply':[.514,supplyY,upperY+signH+8,.18],
   };
   const plots={};
@@ -143,10 +145,18 @@ function drawHome(p,art,m,state,ui,now){
   const artHeight=Math.ceil(b.h/mapScale);
   const cleared=profile.rewards.length;
   const growth=cleared>=50?4:cleared>=30?3:cleared>=10?2:cleared>=1?1:0;
-  const {canvas,ground,layers}=art.village(growth,artHeight,plots);
+  const {ground,layers}=art.village(growth,artHeight,plots,Math.round(b.w*m.ratio));
+  const id=artId(ui.lastHotspot);
+  const lift=state.reduceMotion?0:Math.round(3*ui.hotspotAlpha);
+  const pixel=value=>Math.round(value*m.ratio)/m.ratio;
   ctx.save();ctx.beginPath();ctx.rect(0,0,b.w,b.h);ctx.clip();
-  ctx.imageSmoothingEnabled=false;ctx.drawImage(canvas,0,0,b.w,artHeight*mapScale);
-  fill(b,gradient(b,[[0,'#152e236e'],[.20,'#293b2120'],[.42,'#0000'],[.80,'#0000'],[1,'#172e25a0']]));
+  ctx.imageSmoothingEnabled=false;ctx.drawImage(ground,0,0,pixel(b.w),pixel(artHeight*mapScale));
+  for(const [key,{canvas,x,y,width,height}] of Object.entries(layers)){
+    const offset=key===id?lift:0;
+    const left=pixel(x*mapScale),top=pixel(y*mapScale-offset);
+    ctx.drawImage(canvas,left,top,pixel((x+width)*mapScale)-left,pixel((y+height)*mapScale-offset)-top);
+  }
+  fill(b,gradient(b,[[0,'#19331d58'],[.20,'#293b2118'],[.42,'#0000'],[.80,'#0000'],[1,'#19332178']]));
   const light=ctx.createRadialGradient(b.w*.67,titleY,0,b.w*.67,titleY,b.w*.53);
   light.addColorStop(0,'#ffe7a825');light.addColorStop(1,'#ffe7a800');
   ctx.save();ctx.globalAlpha=state.reduceMotion?.62:.40+bump(8000,now)*.45;fill(b,light);ctx.restore();
@@ -160,17 +170,9 @@ function drawHome(p,art,m,state,ui,now){
     ['rank','排行榜',7,'#c3984b',!rankOpen(profile)],
     ['daily-chest',supply==='ready'?'每日补给':supply==='claimed'?'今日已领':'免费领取',15,'#c68e43',supply==='locked'],
   ];
-  const id=artId(ui.lastHotspot);
   const active=locations.some(([action])=>action===ui.lastHotspot)?layers[id]:null;
   if(active&&ui.hotspotAlpha>0){
     const {x,y,scale}=plots[id], [w,h]=VILLAGE_LANDMARKS[id];
-    const lift=state.reduceMotion?0:Math.round(3*ui.hotspotAlpha);
-    if(lift){
-      ctx.save();ctx.beginPath();
-      ctx.rect((x-w*scale/2-5)*mapScale,(y-h*scale-6)*mapScale,(w*scale+10)*mapScale,(h*scale+11)*mapScale);
-      ctx.clip();ctx.drawImage(ground,0,0,b.w,artHeight*mapScale);
-      ctx.drawImage(active,0,-lift,b.w,artHeight*mapScale);ctx.restore();
-    }
     ctx.save();ctx.globalAlpha=ui.hotspotAlpha*.85;
     const glow=ctx.createRadialGradient(x*mapScale,(y-h*scale*.48)*mapScale,0,x*mapScale,
       (y-h*scale*.48)*mapScale,w*scale*mapScale*.54);

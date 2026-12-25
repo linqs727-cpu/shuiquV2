@@ -4,6 +4,8 @@ const { rotateMask } = require('../shared/catalog');
 const {paintFieldGround,paintFieldProps,paintHouseTile}=require('./field-scenery');
 const VILLAGE_WIDTH = 320;
 const VILLAGE_HEIGHT = 500;
+const MAX_RASTER_SCALE = 5;
+const rasterScale=(pixelWidth,logicalWidth)=>Math.min(MAX_RASTER_SCALE,Math.max(1,Math.ceil(pixelWidth/logicalWidth)));
 // Native pixel bounds measured around each building's ground-level anchor.
 const VILLAGE_LANDMARKS = {
  shop:[116,96], bag:[109,87], levels:[152,129], rank:[92,74], 'free-supply':[62,39],
@@ -12,7 +14,7 @@ const VILLAGE_LANDMARKS = {
 function drawArt(host, img) {
  let S, now, reduced, placementFX, toolFX;
  const W = 260;
- let H = 264, bx = 59, by = 36, tile = 30, boardW = 180;
+ let H = 264, bx = 59, by = 36, tile = 30, boardW = 180, fieldScale = 1;
  const baseCanvas = host.createCanvas(260, 264);
  const board = host.createCanvas(260, 264);
  const ctx = board.getContext('2d');
@@ -170,8 +172,10 @@ function buildSpatialBase(){
 
 function drawPipe(c,mask,x,y,s,wet=false,phase=0,pre=false){
  const cx=x+Math.floor(s/2),cy=y+Math.floor(s/2),outer=Math.max(7,Math.floor(s*.42)),inner=Math.max(3,Math.floor(s*.23)),o=Math.floor(outer/2),i=Math.floor(inner/2);
- function piece(w,color){let h=Math.floor(w/2);fill(c,color,cx-h,cy-h,w,w);if(mask&1)fill(c,color,cx-h,y,w,cy-y+1);if(mask&2)fill(c,color,cx,cy-h,x+s-cx,w);if(mask&4)fill(c,color,cx-h,cy,w,y+s-cy);if(mask&8)fill(c,color,x,cy-h,cx-x+1,w)}
- piece(outer+2,'#513d2b');piece(outer,'#966136');piece(outer-3,'#d4aa70');piece(inner+2,'#72502e');piece(inner,wet?'#369ab2':'#55442e');
+ function piece(w,color,h=Math.floor(w/2)){fill(c,color,cx-h,cy-h,w,w);if(mask&1)fill(c,color,cx-h,y,w,cy-y+1);if(mask&2)fill(c,color,cx,cy-h,x+s-cx,w);if(mask&4)fill(c,color,cx-h,cy,w,y+s-cy);if(mask&8)fill(c,color,x,cy-h,cx-x+1,w)}
+ piece(outer+2,'#513d2b');piece(outer,'#966136');piece(outer-3,'#d4aa70');piece(inner+2,'#72502e');
+ if(c===ctx&&fieldScale>1)piece(inner+1,'#966136',i+.5);
+ piece(inner,wet?'#369ab2':'#55442e');
  if(wet){piece(Math.max(1,inner-2),'#79d5e0');let t=phase%Math.max(1,Math.floor(s/2));if(mask&1)fill(c,'#c6f2e5',cx,Math.max(y,cy-i-t),1,3);if(mask&2)fill(c,'#d2f8ef',Math.min(x+s-3,cx+t),cy,3,1);if(mask&4)fill(c,'#c6f2e5',cx,Math.min(y+s-3,cy+t),1,3);if(mask&8)fill(c,'#d2f8ef',Math.max(x,cx-t),cy,3,1)}
  if(pre){fill(c,'#403c2b',x+s-6,y+2,4,4);fill(c,'#dad4ab',x+s-5,y+3,2,2)}
 }
@@ -369,7 +373,7 @@ function drawFlowEffects(){
  }
 }
 function draw(phase=0){
- if(!S.level)return;ctx.imageSmoothingEnabled=false;ctx.drawImage(baseCanvas,0,0);
+ if(!S.level)return;ctx.imageSmoothingEnabled=false;ctx.drawImage(baseCanvas,0,0,W,H);
  let n=S.level.n,rnd=rng(504+S.index);
  const landing=new Map();
  if(!S.flowing&&!S.ended&&!S.repair&&!reducedFX()){
@@ -439,7 +443,7 @@ function draw(phase=0){
 
  drawFlowEffects();drawPlacementFeedback(now);drawToolEffects(now);
 }
-function paintVillage(c,growth,layers,height,plots){
+function paintVillage(c,growth,layers,height,plots,raster){
  const irrigated=growth>0;
  const vw=VILLAGE_WIDTH,vh=Math.min(VILLAGE_HEIGHT,height),rand=rng(84021);c.imageSmoothingEnabled=false;
  const extra=height-vh;
@@ -451,22 +455,26 @@ function paintVillage(c,growth,layers,height,plots){
   paint();
   c.restore();
  }
- // Paint selectable scenery into transparent pixel layers, preserving its original silhouette.
+ // Keep each movable landmark in its own tight native-resolution layer.
  function landmark(id,originX,originY,paint){
-  const plot=plots[id],layer=host.createCanvas(vw,height);
+  const plot=plots[id],[w,h]=VILLAGE_LANDMARKS[id],pad=8;
+  const x=Math.floor(plot.x-w*plot.scale/2)-pad,y=Math.floor(plot.y-h*plot.scale)-pad;
+  const width=Math.ceil(plot.x+w*plot.scale/2)+pad-x,height=Math.ceil(plot.y)+pad-y;
+  const layer=host.createCanvas(width*raster,height*raster);
   const main=c,sub=layer.getContext('2d');
   if(!sub)return;
   c=sub;c.imageSmoothingEnabled=false;
+  c.setTransform(raster,0,0,raster,-x*raster,-y*raster);
   c.save();c.translate(Math.round(plot.x),Math.round(plot.y));c.scale(plot.scale,plot.scale);c.translate(-originX,-originY);
   try{paint()}finally{c.restore();c=main}
-  layers[id]=layer;
+  layers[id]={canvas:layer,x,y,width,height};
  }
  const F=(col,x,y,w,h)=>fill(c,col,Math.round(x),Math.round(y),Math.round(w),Math.round(h));
  const poly=(col,pts)=>{c.fillStyle=col;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(Math.round(x),Math.round(y)):c.moveTo(Math.round(x),Math.round(y)));c.closePath();c.fill()};
  const shade=(x,y,w,h)=>{F('#607945',x+3,y+h-4,w-6,5);F('#697f46',x+1,y+h-2,w-2,3)};
- F('#829b50',0,0,vw,height);
+ F('#829e43',0,0,vw,height);
  // Soft irregular meadows, layered pixel grass and flowers.
- const grass=['#748e46','#8da558','#78954a','#96ac5d','#6c8742','#85a050','#9aaf65'];
+ const grass=['#718e3b','#92ad47','#7c9a41','#a0b94e','#628132','#85a443','#a6bb57'];
  function meadow(top,length,random){
   for(let i=0;i<Math.ceil(36*length/vh);i++){
    const x=random()*vw,y=top+random()*length,rx=22+random()*38,ry=10+random()*35;
@@ -485,7 +493,7 @@ function paintVillage(c,growth,layers,height,plots){
  extend(()=>meadow(vh,extra,foreground));
  // Meandering stream edged with reed beds, stones and shallow water.
  function streamX(y){return 11+12*Math.sin(y/44)+6*Math.sin(y/18)}
- for(let y=0;y<height;y++){const x=streamX(y),r=14+3*Math.sin(y/26);F('#536d3f',x-r-5,y,2*r+10,1);F('#7d8c59',x-r-3,y,2*r+6,1);F('#315c65',x-r,y,2*r,1);F('#438d9a',x-r+2,y,2*r-4,1);F('#69b5b4',x-r+4,y,2*r-8,1)}
+ for(let y=0;y<height;y++){const x=streamX(y),r=14+3*Math.sin(y/26);F('#536d3f',x-r-5,y,2*r+10,1);F('#7d8c59',x-r-3,y,2*r+6,1);F('#2c5963',x-r,y,2*r,1);F('#3e98a3',x-r+2,y,2*r-4,1);F('#6ac4c2',x-r+4,y,2*r-8,1)}
  function streamGlints(top,length,random){
   for(let i=0;i<Math.ceil(260*length/vh);i++){
    const y=top+random()*length,x=streamX(y)+(random()-.5)*19;
@@ -496,7 +504,7 @@ function paintVillage(c,growth,layers,height,plots){
  extend(()=>streamGlints(vh,extra,foreground));
  for(let y=37;y<height;y+=19){const x=streamX(y)+17;pixelPlant(c,x,y,'#6a8b49');if(y%3===0)rock(c,x+2,y+2,5)}
  // Winding village path, side branches and small square, not a rectangular tile grid.
- function pathLine(points,width){for(let k=0;k<3;k++){const col=['#9c895a','#c4ab76','#d7be88'][k],ww=width-k*3;for(let j=1;j<points.length;j++){const [x0,y0]=points[j-1],[x1,y1]=points[j],steps=Math.ceil(Math.hypot(x1-x0,y1-y0));for(let t=0;t<=steps;t++){const f=t/steps,x=x0+(x1-x0)*f,y=y0+(y1-y0)*f;F(col,x-ww/2,y-ww/2,ww,ww)}}}}
+ function pathLine(points,width){for(let k=0;k<3;k++){const col=['#a18451','#d0a56d','#e6bc80'][k],ww=width-k*3;for(let j=1;j<points.length;j++){const [x0,y0]=points[j-1],[x1,y1]=points[j],steps=Math.ceil(Math.hypot(x1-x0,y1-y0));for(let t=0;t<=steps;t++){const f=t/steps,x=x0+(x1-x0)*f,y=y0+(y1-y0)*f;F(col,x-ww/2,y-ww/2,ww,ww)}}}}
  const upper=plots.shop.y,lower=plots.levels.y,mid=plots['free-supply'].y;
  pathLine([[158,0],[171,upper*.34],[162,upper-16],[172,upper+11],[167,mid+9],[179,lower-18],[165,lower+11],[174,height]],23);
  function lane(id,x,k){
@@ -507,7 +515,7 @@ function paintVillage(c,growth,layers,height,plots){
  const bridge=Math.round(upper+4),crossing=Math.max(26,Math.round(streamX(bridge)+20));
  pathLine([[0,bridge],[crossing+5,bridge],[plots.shop.x,upper+4]],14);
  // Path gravel; soft, scattered pixels only in the main path vicinity.
- for(let i=0;i<135;i++){let y=45+rand()*(height-45),x=167+6*Math.sin(y/37)+(rand()-.5)*12;F(i%3===0?'#b39b6c':'#d9c28c',x,y,1+rand()*2,1)}
+ for(let i=0;i<135;i++){let y=45+rand()*(height-45),x=167+6*Math.sin(y/37)+(rand()-.5)*12;F(i%3===0?'#b99564':'#eccc90',x,y,1+rand()*2,1)}
  // Wooden bridge, planks and subtle shadow over the little stream.
  F('#374b39',0,bridge-7,crossing,20);F('#735534',0,bridge-9,crossing,18);
  for(let x=0;x<crossing;x+=5){F('#b88d55',x,bridge-8,Math.min(4,crossing-x),16);F('#d3ad6b',x,bridge-8,1,15)}
@@ -656,9 +664,7 @@ let v35AmbientFrame=0;
 function v35AmbientLoop(now){
 
  if(now-v35AmbientFrame<95)return;v35AmbientFrame=now;
- const a=ambient;
- if(a.width!==W||a.height!==H){a.width=W;a.height=H}
- const c=a.getContext('2d');if(!c)return;c.clearRect(0,0,W,H);
+ const c=ambient.getContext('2d');if(!c)return;c.clearRect(0,0,W,H);
  if(!S.level||state.home||S.ended||S.flowing||state.overlay||state.hidden||reducedFX())return;
  const f=now/1000;c.imageSmoothingEnabled=false;
  for(const src of sourceEntries(S.level)){
@@ -677,15 +683,20 @@ function v35AmbientLoop(now){
  let desiredHeight;
  const scenes = new Map();
  let villageLayout;
- function field(view, height, timestamp) {
+ function field(view, height, timestamp, pixelWidth=W) {
   state = view; S = view.round; now = timestamp; reduced = view.reduceMotion;
   placementFX = view.placement; toolFX = view.toolFX || [];
-  if (!geometry || lastBoard!==S || desiredHeight!==height) {
-   lastBoard=S;desiredHeight=height;
+  // Integral backing scales keep the original pixel grid while retaining sprite detail.
+  const scale=rasterScale(pixelWidth,W);
+  if (!geometry || lastBoard!==S || desiredHeight!==height || fieldScale!==scale) {
+   lastBoard=S;desiredHeight=height;fieldScale=scale;
    layoutGeometry(S.level, height);
-   board.height = H;
-   baseCanvas.height = H;
-   ambient.height = H;
+   for(const layer of [baseCanvas,board,ambient]){
+    const width=W*scale;
+    if(layer.width!==width)layer.width=width;
+    layer.height=H*scale;
+    layer.getContext('2d').setTransform(scale,0,0,scale,0,0);
+   }
    buildSpatialBase();
    geometry = { W, H, bx, by, tile, boardW, labels: mapLabelSpecs(S.level) };
   }
@@ -695,21 +706,20 @@ function v35AmbientLoop(now){
   } else v35AmbientLoop(now);
   return { board, geometry, ambient };
  }
- function village(growth,height,plots) {
-  const layout=JSON.stringify([height,plots]);
+ function village(growth,height,plots,pixelWidth=VILLAGE_WIDTH) {
+  const scale=rasterScale(pixelWidth,VILLAGE_WIDTH);
+  const layout=JSON.stringify([height,plots,scale]);
   if(villageLayout!==layout){
    scenes.clear();
    villageLayout=layout;
   }
   if (!scenes.has(growth)) {
-   const ground=host.createCanvas(VILLAGE_WIDTH,height);
-   const canvas=host.createCanvas(VILLAGE_WIDTH,height), layers={};
-   const c=canvas.getContext('2d');
-   paintVillage(ground.getContext('2d'),growth,layers,height,plots);
-   c.drawImage(ground,0,0);
-   for(const layer of Object.values(layers))c.drawImage(layer,0,0);
+   const ground=host.createCanvas(VILLAGE_WIDTH*scale,height*scale),layers={};
+   const c=ground.getContext('2d');
+   c.setTransform(scale,0,0,scale,0,0);
+   paintVillage(c,growth,layers,height,plots,scale);
    scenes.clear();
-   scenes.set(growth,{canvas,ground,layers});
+   scenes.set(growth,{ground,layers});
   }
   return scenes.get(growth);
  }
