@@ -63,20 +63,20 @@ function paintProp(ctx,kind,box,image,palette){
   if(kind==='cottage'){
     contact(2,36,43);contact(5,38,38);
     // Original tiled roof over a plinth, timber facade, door and shuttered glass.
-    f('#5d503d',6,17,35,19);f('#bc9b70',8,19,31,15);
-    f('#e4c897',9,22,29,9);f('#9a754d',8,32,31,2);
+    f('#5d503d',6,17,35,19);f('#caa06e',8,19,31,15);
+    f('#edcd92',9,22,29,9);f('#a17a4c',8,32,31,2);
     for(const post of [8,18,28,37])f('#846046',post,22,2,12);
     f('#634939',20,23,8,12);f('#9e7952',21,24,6,10);f('#deb574',25,29,1,2);
     for(const side of [11,31]){
-      f('#866848',side,24,5,7);f('#618580',side+1,25,3,4);
-      f('#a8bab0',side+1,25,2,1);f('#c5a16b',side-1,30,7,1);
+      f('#866848',side,24,5,7);f('#64988e',side+1,25,3,4);
+      f('#b3cbb5',side+1,25,2,1);f('#cda46b',side-1,30,7,1);
     }
     f('#baa685',7,35,33,2);f('#756a55',13,36,1,1);f('#756a55',30,36,2,1);
     sprite('house',2,0,43,25);
-    f('#79533c',7,22,33,2);f('#b78960',9,22,29,1);
+    f('#85543b',7,22,33,2);f('#c48d5d',9,22,29,1);
     f('#a99a79',18,37,12,2);f('#7c775e',22,39,7,1);
     for(const x of [5,39]){
-      f('#8f7550',x,33,4,3);f('#778652',x,31,4,2);f('#c0a473',x+1,30,2,1);
+      f('#8f7550',x,33,4,3);f('#849750',x,31,4,2);f('#e0a278',x+1,30,2,1);
     }
     return;
   }
@@ -87,11 +87,11 @@ function paintProp(ctx,kind,box,image,palette){
       for(let i=3;i<w-3;i+=4)f(i%8===3?'#a7875b':'#bb9a6b',i,6,3,5);
     }
     for(const rail of [4,8]){
-      f('#79563e',3,rail,w-6,3);f('#b39666',3,rail,w-6,1);
+      f('#80583d',3,rail,w-6,3);f('#c2a06a',3,rail,w-6,1);
     }
     for(const post of [2,Math.floor(w/2)-1,w-5]){
       f('#6a4c36',post,2,4,10);f('#ab895c',post,2,2,8);
-      f('#ccab75',post,1,3,2);f('#664836',post+2,6,1,1);
+      f('#d9b77d',post,1,3,2);f('#664836',post+2,6,1,1);
     }
     return;
   }
@@ -118,9 +118,9 @@ function paintProp(ctx,kind,box,image,palette){
     contact(3,29,w-6);contact(1,31,w-2);
     sprite('tree',20,9,16,23);
     sprite('tree',1,0,29,33);
-    f('#627b48',1,25,7,4);f('#8b9b63',2,24,5,2);
-    f('#627b48',27,27,8,4);f('#8b9b63',28,26,5,2);
-    f('#aaad75',3,24,1,1);f('#aaad75',31,26,1,1);
+    f('#66874a',1,25,7,4);f('#93a964',2,24,5,2);
+    f('#66874a',27,27,8,4);f('#93a964',28,26,5,2);
+    f('#bec87b',3,24,1,1);f('#bec87b',31,26,1,1);
     return;
   }
   if(kind==='woodland'||kind==='hedgerow'){
@@ -148,8 +148,8 @@ function paintProp(ctx,kind,box,image,palette){
     contact(1,13,w-2);f('#82704c',1,3,w-2,11);f('#a4885c',2,4,w-4,8);
     for(let i=4;i<w-3;i+=4){
       const row=i%8===0?4:7;
-      f('#71834d',i,row+2,2,4);f(i%8===0?'#c4a363':'#c59776',i-1,row,3,2);
-      f('#dfc18c',i,row,1,1);
+      f('#778f4d',i,row+2,2,4);f(i%8===0?'#e1b665':'#df9a7e',i-1,row,3,2);
+      f('#f0ce91',i,row,1,1);
     }
     return;
   }
@@ -166,11 +166,11 @@ function paintProp(ctx,kind,box,image,palette){
   for(let i=0;i<3;i++){
     const px=2+i*4,py=3+i%2*2;
     if(kind==='mushrooms'){
-      f('#b7a07e',px,py+2,1,3);f('#a67b63',px-1,py+1,3,2);f('#c49c7b',px,py,2,1);
+      f('#c1aa82',px,py+2,1,3);f('#b77d61',px-1,py+1,3,2);f('#dcab80',px,py,2,1);
     }else{
       const leaf=kind==='scrub'?'#8b8358':palette.grass[2];
       f(leaf,px,py,1,4);f(leaf,px-1,py+2,3,1);
-      if(kind==='blooms'||kind==='reeds')f(kind==='blooms'?'#d3b888':'#aa9670',px-1,py,2,1);
+      if(kind==='blooms'||kind==='reeds')f(kind==='blooms'?'#edc286':'#baa171',px-1,py,2,1);
     }
   }
 }

@@ -7,17 +7,23 @@ const { LEVELS, key, levelTerrain } = require('../game/shared/rules');
 
 const output = process.env.V36_FIELD_SCENES_OUTPUT;
 const baseline = process.env.V36_FIELD_ART_BASELINE;
+const baselineDirectory = process.env.V36_FIELD_SCENES_BASELINE;
 const origin = 'http://field-scenes.test';
 
 async function main() {
   if (!output) throw new Error('Set V36_FIELD_SCENES_OUTPUT to the screenshot directory');
   fs.mkdirSync(output, { recursive:true });
-  const currentArt = fs.readFileSync(path.join(game,'scenes','art.js'),'utf8');
   const versions = { after:run };
-  if (baseline) {
-    const original = fs.readFileSync(baseline,'utf8');
-    versions.before = run.replace(currentArt,() => original);
-    assert.notEqual(versions.before,run,'the baseline scene module should replace the current one');
+  if (baselineDirectory||baseline) {
+    const modules=baselineDirectory?['art.js','field-scenery.js']:['art.js'];
+    versions.before=run;
+    for(const file of modules){
+      const current=fs.readFileSync(path.join(game,'scenes',file),'utf8');
+      const original=fs.readFileSync(baselineDirectory?path.join(baselineDirectory,file):baseline,'utf8');
+      assert.ok(versions.before.includes(current),file+' must be present in the browser bundle');
+      versions.before=versions.before.replace(current,()=>original);
+    }
+    assert.notEqual(versions.before,run,'at least one scene module should differ from the baseline');
   }
   const browser = await chromium.launch({ executablePath:process.env.CHROMIUM_PATH, headless:true });
   const page = await browser.newPage({ viewport:{width:390,height:844},hasTouch:true,isMobile:true,locale:'zh-CN' });
@@ -106,14 +112,15 @@ async function main() {
         const geometry=({id,b,terrain})=>({id,b,terrain});
         assert.deepEqual(after.cells.map(geometry),before.cells.map(geometry),`level ${after.id} cell geometry and terrain`);
         for(const [cellIndex,cell] of after.cells.entries()){
-          if(cell.terrain==='house')assert.notEqual(cell.pixels,before.cells[cellIndex].pixels,`level ${after.id} house artwork changed`);
+          if(!baselineDirectory&&cell.terrain==='house')assert.notEqual(cell.pixels,before.cells[cellIndex].pixels,`level ${after.id} house artwork changed`);
           else assert.equal(cell.pixels,before.cells[cellIndex].pixels,`level ${after.id} cell ${cell.id} artwork preserved`);
         }
         assert.notEqual(after.sceneDigest,before.sceneDigest,`level ${after.id} scenery changed`);
       }
     }
     fs.writeFileSync(path.join(output,'场景验证.json'),JSON.stringify(reports,null,2)+'\n');
-    console.log(`PASS ${reports.after.length} level screenshots and touch layouts${baseline?', cell pixels preserved outside the rebuilt house artwork':''}`);
+    const pixelCheck=baselineDirectory?', all playable cell pixels preserved':baseline?', cell pixels preserved outside the rebuilt house artwork':'';
+    console.log(`PASS ${reports.after.length} level screenshots and touch layouts${pixelCheck}`);
   } finally {
     await browser.close();
   }

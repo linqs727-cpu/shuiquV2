@@ -34,21 +34,21 @@ function fill(c,color,x,y,w,h){c.fillStyle=color;c.fillRect(x,y,w,h)}
 function pixelPlant(c,x,y,color='#66823e'){fill(c,'#435a35',x,y+2,1,3);fill(c,color,x-2,y,2,2);fill(c,color,x+1,y-1,2,2);fill(c,'#9bb255',x,y-2,1,3)}
 function rock(c,x,y,s){const p=(a,b)=>[x+Math.round(a*s),y+Math.round(b*s)];function poly(points,color){c.fillStyle=color;c.beginPath();points.forEach(([a,b],i)=>{let [px,py]=p(a,b);i?c.lineTo(px,py):c.moveTo(px,py)});c.closePath();c.fill()}poly([[.11,.69],[.14,.27],[.36,.12],[.72,.12],[.92,.36],[.86,.78],[.56,.91],[.25,.83]],'#4b4d43');poly([[.2,.6],[.22,.29],[.39,.18],[.67,.18],[.81,.36],[.72,.59],[.45,.7]],'#a39d87');poly([[.2,.6],[.45,.7],[.72,.59],[.81,.36],[.82,.73],[.55,.81],[.28,.75]],'#777669');poly([[.22,.29],[.39,.18],[.67,.18],[.55,.33],[.29,.42]],'#c1b8a0');fill(c,'#93977b',x+Math.floor(s*.48),y+Math.floor(s*.43),Math.max(1,Math.floor(s*.10)),2)}
 const BIOME_PALETTES={
- garden:{ground:'#8ca456',grass:['#8ca456','#9bb05f','#759248','#a8b86c'],path:'#cbb07b',soil:'#c39862',rim:'#855934'},
- courtyard:{ground:'#91a864',grass:['#91a864','#839b58','#9fb46b','#78934c'],path:'#c9b88a',soil:'#cfa572',rim:'#8b633d'},
- gorge:{ground:'#9b9b75',grass:['#969a75','#8c916b','#adb18a','#76865f'],path:'#c6b08b',soil:'#bf9b70',rim:'#816147'},
- forest:{ground:'#698849',grass:['#698849','#75964f','#577841','#8fa95b'],path:'#ae966e',soil:'#bc965e',rim:'#604c32'},
- drought:{ground:'#c2ab6a',grass:['#bda46a','#cdb873','#aa965b','#dcc486'],path:'#d5b882',soil:'#cc9b5e',rim:'#975b32'},
- creek:{ground:'#85a870',grass:['#85a870','#759863','#9cb877','#638c60'],path:'#c4b484',soil:'#bea56b',rim:'#80643f'},
- terrace:{ground:'#879466',grass:['#879466','#9ca17a','#74835b','#a6a786'],path:'#b8ac86',soil:'#b88d62',rim:'#76583f'},
- lake:{ground:'#82a663',grass:['#82a663','#91b274','#73965d','#9cb77a'],path:'#d1ba87',soil:'#c7a476',rim:'#82613d'},
- harvest:{ground:'#a5a05a',grass:['#a5a05a','#b4ae65','#93964f','#c5b96d'],path:'#d3b88a',soil:'#cb9d61',rim:'#895d35'}
+ garden:{ground:'#94ad57',grass:['#94ad57','#a5ba61','#7c9c49','#b0c16d'],path:'#d2b677',soil:'#c39862',rim:'#855934'},
+ courtyard:{ground:'#98b164',grass:['#98b164','#8aa457','#a8bc70','#809b50'],path:'#d3bf86',soil:'#cfa572',rim:'#8b633d'},
+ gorge:{ground:'#a1a27a',grass:['#9da47a','#909970','#b4b78c','#7f9064'],path:'#cfb58a',soil:'#bf9b70',rim:'#816147'},
+ forest:{ground:'#72974d',grass:['#72974d','#82a456','#608448','#9ab664'],path:'#b69d6d',soil:'#bc965e',rim:'#604c32'},
+ drought:{ground:'#c9af67',grass:['#c6ab66','#d6bd72','#b39a58','#e1c886'],path:'#ddbd7b',soil:'#cc9b5e',rim:'#975b32'},
+ creek:{ground:'#8ab177',grass:['#8ab177','#7ea367','#a4c17e','#6e9969'],path:'#cdb981',soil:'#bea56b',rim:'#80643f'},
+ terrace:{ground:'#8f9d67',grass:['#8f9d67','#a3aa7d','#7b8e5e','#aeb383'],path:'#c0b285',soil:'#b88d62',rim:'#76583f'},
+ lake:{ground:'#89b168',grass:['#89b168','#9cbd77','#7aa261','#a6c37c'],path:'#d8bd82',soil:'#c7a476',rim:'#82613d'},
+ harvest:{ground:'#afa85b',grass:['#afa85b','#c1b667','#9a9d52','#cebe70'],path:'#dbbd83',soil:'#cb9d61',rim:'#895d35'}
 };
 function spatialPalette(){return BIOME_PALETTES[S.level.biome]||BIOME_PALETTES.garden}
 function pixelWater(c,x,y,w,h,seed){
- const r=rng(seed);fill(c,'#537e73',x,y,w,h);fill(c,'#568f91',x+2,y+2,w-4,h-4);
- fill(c,'#6ca9a8',x+3,y+3,w-6,h-6);
- for(let i=0;i<Math.floor(w*h/45);i++){let a=x+2+Math.floor(r()*Math.max(1,w-5)),b=y+2+Math.floor(r()*Math.max(1,h-5));fill(c,i%3?'#78b2ae':'#95c9ba',a,b,Math.min(w-2-a+x,2+Math.floor(r()*5)),1)}
+ const r=rng(seed);fill(c,'#50867b',x,y,w,h);fill(c,'#559da4',x+2,y+2,w-4,h-4);
+ fill(c,'#6bb4b8',x+3,y+3,w-6,h-6);
+ for(let i=0;i<Math.floor(w*h/45);i++){let a=x+2+Math.floor(r()*Math.max(1,w-5)),b=y+2+Math.floor(r()*Math.max(1,h-5));fill(c,i%3?'#7fc4c4':'#a2d9ca',a,b,Math.min(w-2-a+x,2+Math.floor(r()*5)),1)}
 }
 function pixelLine(c,x1,y1,x2,y2,col,width){
  if(x1===x2)fill(c,col,Math.round(x1-width/2),Math.round(Math.min(y1,y2)),width,Math.max(1,Math.round(Math.abs(y2-y1))));
