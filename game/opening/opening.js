@@ -1,11 +1,6 @@
 'use strict';
 const {flightCamera,drawFlight}=require('./flight-core');
 const DURATION_MS=8120, STORY_DELAY_MS=450;
-function eligible(flags){
-  return !flags.sessionPlayed && !flags.villageOpeningSeen &&
-    !flags.introSeen && !flags.tutorialDone && !flags.hasExistingProgress &&
-    !flags.reducedMotion;
-}
 // 由宿主游戏驱动。没有 DOM、计时器、事件订阅、存储或主页组件依赖。
 function createOpening({near,high,makeSurface,onEnd=()=>{}}){
   if(!near||!high)throw new Error('Both decoded opening images are required');
@@ -54,4 +49,4 @@ function createOpening({near,high,makeSurface,onEnd=()=>{}}){
   }
   return {frame,skip:()=>finish('skip'),cancel:()=>finish('cancel'),get active(){return !closed}};
 }
-module.exports={eligible,createOpening,DURATION_MS,STORY_DELAY_MS};
+module.exports={createOpening,DURATION_MS,STORY_DELAY_MS};

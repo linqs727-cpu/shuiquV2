@@ -3,9 +3,9 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {chromium}=require('playwright');
 const {run,shim,game,project}=require('./stage-one-browser.cjs');
-const {SEEN_KEY}=require('../game/opening/village-opening');
 const output=process.env.V39_OUTPUT||path.join(project,'V39开场验收');
 const storage='canal-battle-v36-stage-one';
+const legacySeenKey='canal-battle-v39-opening-seen';
 const bundle=run.replace('frame(state,ui,m){',
   'opening(value){ window.opening=value; }, frame(state,ui,m){');
 
@@ -17,7 +17,7 @@ function prepareHost(config){
     Date.now=()=>1800000000000+timeV39;
   }
   testInsets={top:44,bottom:24};
-  wx.getMenuButtonBoundingClientRect=()=>({bottom:70});
+  wx.getMenuButtonBoundingClientRect=()=>config.noCapsule?null:{bottom:70};
   wx.onAudioInterruptionBegin=fn=>{window.interruptV39=fn;};
   wx.loadSubpackage=({name,success,fail})=>{
     eventsV39.push({type:'subpackage',name});
@@ -139,7 +139,7 @@ async function main(){
           <meta name="viewport" content="width=device-width,initial-scale=1">
           <style>html,body{margin:0;overflow:hidden}canvas{width:100vw;height:100vh;display:block;touch-action:none}</style>
           <body><script>(${shim.toString()})();(${prepareHost.toString()})(${JSON.stringify(options.config)});
-          ${options.save!==null?`localStorage.removeItem(${JSON.stringify(SEEN_KEY)});
+          ${options.save!==null?`localStorage.removeItem(${JSON.stringify(legacySeenKey)});
             localStorage.setItem(${JSON.stringify(storage)},JSON.stringify(${JSON.stringify(options.save)}));`:''}</script>
           <script src="/game.js"></script></body>`});
       }
@@ -171,19 +171,25 @@ async function main(){
     const test=async(name,fn)=>{await fn();checks.push(name);};
 
     for(const [width,height] of [[390,844],[320,568],[320,740],[768,1000]]){
-      await test(`viewport ${width}x${height}, skip below menu`,async()=>{
+      await test(`viewport ${width}x${height}, skip at upper right below menu`,async()=>{
         await page.setViewportSize({width,height});
         await load();await film();
         const [x,y]=await evaluate(()=>skipCenter);
-        assert.ok(x+38.5<width&&y-20>=78);
-        const settings=await evaluate(()=>v36.ui.hits.find(hit=>hit.action==='settings').b);
-        assert.ok(y-20>settings.y+settings.h);
+        assert.deepEqual([width-(x+38.5),y-20],[16,78]);
         await advance(4530);
         await page.screenshot({path:path.join(output,`开场-${width}x${height}.png`)});
         await skip();await finished();
       });
     }
     await page.setViewportSize({width:390,height:844});
+    await test('skip while the package loads, using the safe area without a menu capsule',async()=>{
+      await load({noCapsule:true,holdPackage:true});
+      await page.waitForFunction(()=>window.releaseV39&&window.skipCenter);
+      assert.deepEqual(await evaluate(()=>skipCenter),[335.5,72]);
+      await skip();await finished();
+      await evaluate(()=>releaseV39());
+      assert.equal(await evaluate(()=>v36.state.overlay),'home');
+    });
     for(const ms of [500,3100,4500,5500,7700]){
       await test('skip at '+ms+' ms, including duplicate taps',async()=>{
         await load();await film();
@@ -191,10 +197,10 @@ async function main(){
         await advance(ms);
         await skip();await skip();await finished();
         assert.equal(await evaluate(()=>v36.state.overlay),'home');
-        assert.ok(await evaluate(key=>wx.getStorageSync(key),SEEN_KEY));
+        assert.equal(await evaluate(key=>wx.getStorageSync(key),legacySeenKey),null);
       });
     }
-    await test('natural finish, single new-player story, and reload',async()=>{
+    await test('natural finish, new-player story, and opening on reload',async()=>{
       await load();await film();
       for(const ms of [0,1550,3120,4530,5490,6400,7350]){
         await advance(ms);
@@ -207,17 +213,24 @@ async function main(){
       await tap('continue');await page.waitForFunction(()=>v36.state.overlay==='intro');
       await tap('story');await page.waitForFunction(()=>v36.state.round?.level.id===1);
       await load({},null);
+      await film();
+      await skip();await finished();
+    });
+    for(const save of [{rewards:[1,2],gold:29,bag:['time']},{introSeen:true}]){
+      await test('opening with existing progress and a legacy seen flag '+JSON.stringify(save),async()=>{
+        await load({},save);
+        await evaluate(key=>wx.setStorageSync(key,true),legacySeenKey);
+        await load({},null);await film();
+        await skip();await finished();
+        assert.deepEqual(await evaluate(key=>wx.getStorageSync(key),storage),save);
+        assert.equal(await evaluate(key=>wx.getStorageSync(key),legacySeenKey),true);
+      });
+    }
+    await test('reduced motion bypasses the opening',async()=>{
+      await load({},{reduceMotion:true});
       assert.ok(!await evaluate(()=>opening.active));
       assert.deepEqual(await entries(),[]);
     });
-    for(const save of [{rewards:[1,2],gold:29,bag:['time']},{introSeen:true},{reduceMotion:true}]){
-      await test('bypass '+JSON.stringify(save),async()=>{
-        await load({},save);
-        assert.ok(!await evaluate(()=>opening.active));
-        assert.deepEqual(await entries(),[]);
-        assert.deepEqual(await evaluate(key=>wx.getStorageSync(key),storage),save);
-      });
-    }
     for(const config of [{failPackage:true},{failImage:true},{failCanvas:true},{holdPackage:true}]){
       await test('safe fallback '+JSON.stringify(config),async()=>{
         await load(config);
@@ -233,10 +246,10 @@ async function main(){
         assert.deepEqual((await entries()).filter(e=>e.type==='play'),[]);
       });
     }
-    await test('replay three times, hide, and resume without a replay',async()=>{
+    await test('startup and two manual replays, hiding and resuming without an automatic replay',async()=>{
       await load({}, {rewards:[1],gold:12});
       for(let i=0;i<3;i++){
-        await evaluate(()=>{filmVisible=false;if(!opening.replay())throw Error('replay refused');});
+        if(i>0)await evaluate(()=>{filmVisible=false;if(!opening.replay())throw Error('replay refused');});
         await film();
         await evaluate(()=>hostSignal('hide'));
         await finished();
@@ -244,7 +257,7 @@ async function main(){
         assert.ok(!await evaluate(()=>opening.active));
       }
       assert.equal((await entries()).filter(e=>e.type==='subpackage').length,1);
-      assert.equal(await evaluate(key=>wx.getStorageSync(key),SEEN_KEY),null);
+      assert.equal(await evaluate(key=>wx.getStorageSync(key),legacySeenKey),null);
     });
     for(const [flags,trackNames] of [
       [{},['birds.mp3','score.mp3','stream.mp3']],
