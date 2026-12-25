@@ -11,7 +11,7 @@ function homeLayout(m){
   const mapScale=b.w/VILLAGE_WIDTH;
   const small=m.w<=350;
   const header=rect(m.x+Math.max(12,m.w*.04),m.safeTop+10,m.w-Math.max(24,m.w*.08),40);
-  const titleY=header.y+(small?60:67);
+  const titleY=header.y+(small?68:75);
   const margin=Math.max(12,m.w*.046);
   const panelH=small?112:124;
   const quest=rect(m.x+margin,b.h-m.safeBottom-12-panelH,m.w-2*margin,panelH);
