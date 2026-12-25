@@ -53,8 +53,8 @@ function createWechat(wx) {
     catch(error) { report('read progress',error); return null; }
   }
   function save(key,value) {
-    try { wx.setStorageSync(key,value); }
-    catch(error) { report('write progress',error); }
+    try { wx.setStorageSync(key,value);return true; }
+    catch(error) { report('write progress',error);return false; }
   }
   function requestFrame(fn) {
     if(typeof requestAnimationFrame==='function')return requestAnimationFrame(fn);

@@ -138,7 +138,7 @@ async function buildGame(host, observer={}) {
     const rail=target?.action==='list-scroll'?ui.scrollRail:null;
     finger={id,x,y,target,moved:false,scroll,modalScroll:clamp(state.modalScroll,0,ui.scrollLimit),scrollOverlay,rail};
     if(target?.action==='hand')ui.drag={x,y,moved:false};
-    if(['levels','shop','bag','rank','free-supply'].includes(target?.action)&&state.home&&state.overlay==='home')tracing.play('villageHover');
+    if(['levels','shop','bag','rank','daily-chest'].includes(target?.action)&&state.home&&state.overlay==='home')tracing.play('villageHover');
   }
   function move(id,x,y) {
     if(finger?.id!==id)return;
@@ -193,7 +193,7 @@ async function buildGame(host, observer={}) {
     ui.hitClip=null;ui.scrollContains=null;ui.scrollRail=null;
     ui.pressed=finger&&!finger.moved?finger.target?.action:null;
     ui.pressedDetail=ui.pressed?finger.target.detail:undefined;
-    const hotspot=state.home&&state.overlay==='home'&&['levels','shop','bag','rank','free-supply'].includes(ui.pressed);
+    const hotspot=state.home&&state.overlay==='home'&&['levels','shop','bag','rank','daily-chest'].includes(ui.pressed);
     if(hotspot)ui.lastHotspot=ui.pressed;
     hotspotAlpha=clamp(hotspotAlpha+(hotspot?1:-1)*delta/130,0,1);
     ui.hotspotAlpha=state.reduceMotion?(hotspot?1:0):hotspotAlpha;

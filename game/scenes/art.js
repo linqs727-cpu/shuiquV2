@@ -190,16 +190,22 @@ function drawPlacementFeedback(now){
   const [r,c]=pos(e.k),cx=bx+c*tile+tile/2,cy=by+r*tile+tile/2;
   ctx.save();ctx.globalAlpha=1-f;
   // A little dust/settle pop, followed by flashes exactly at the matched joints.
-  const rise=Math.round(3+f*4),color=e.milestone?'#ffe09a':'#bcebd7';
+  const rise=Math.round(3+f*5),color=e.milestone?'#ffe09a':'#aefff4';
   for(const d of e.hits){
    let x=cx+d.dc*tile/2,y=cy+d.dr*tile/2;
    const edge=Math.max(2,Math.floor(tile*.12));
-   fill(ctx,e.milestone?'#ddac47':'#64c7a8',Math.round(x-edge),Math.round(y-edge),edge*2,edge*2);
+   fill(ctx,e.milestone?'#ddac47':'#459c9d',Math.round(x-edge),Math.round(y-edge),edge*2,edge*2);
    sparkle(ctx,x,y,Math.max(2,edge+1),color);
    sparkle(ctx,x-d.dr*rise,y+d.dc*rise,1,'#f8efc9');
    if(e.hits.length>1||e.milestone)sparkle(ctx,x+d.dr*rise,y-d.dc*rise,2,color);
   }
-  if(!e.hits.length&&f<.65){fill(ctx,'#e5c08a',cx-5,cy-6-f*3,2,2);fill(ctx,'#e5c08a',cx+5,cy+5+f*3,2,2)}
+  if(!e.hits.length&&f<.65){
+   for(const side of [-1,1]){
+    const dx=side*(5+Math.round(f*6));
+    fill(ctx,'#e5c08a',cx+dx,cy+side*5-2,2,2);
+    fill(ctx,'#f2d5a2',cx+dx+side*2,cy+side*5+1,1,1);
+   }
+  }
   if(e.milestone){
    for(let i=0;i<6;i++){const a=i*Math.PI/3;const dist=tile*(.27+f*.34);sparkle(ctx,cx+Math.cos(a)*dist,cy+Math.sin(a)*dist,2,i%2?'#fff2ae':'#e3b44c')}
   }
@@ -331,7 +337,8 @@ function drawWaterPipe(c,mask,x,y,s,age,phase,pre,k){
  c.clip();drawPipe(c,mask,x,y,s,true,phase,pre);c.restore();
 }
 function harvestTier(){
- return !S.repair&&(S.flowing||S.ended)&&S.result?.passed&&S.result.rate>=.8?(S.result.cnt===S.result.total?2:1):0;
+ if(S.repair||(!S.flowing&&!S.ended)||!S.result?.passed)return 0;
+ return S.result.stars===3?3:S.result.rate>=.8?2:1;
 }
 function drawFlowEffects(){
  const v=S.flowVisual;if(!S.flowing||!v||reducedFX())return;
@@ -343,18 +350,34 @@ function drawFlowEffects(){
   fill(ctx,'#b8f0dc',g.x-w,g.y-1,w*2,1);fill(ctx,'#e0f9df',g.x-w*.6,g.y+2,w*1.2,1);
   if(t<v.lead+350)sparkle(ctx,g.edgeX-g.dx*4,g.edgeY-g.dy*4,2,'#d1f7e7');ctx.restore();
  }
- if(t<v.harvestAt||!harvestTier())return;
+ const tier=harvestTier();
+ if(t<v.harvestAt||!tier)return;
  const f=Math.min(1,(t-v.harvestAt)/v.harvestHold);
  for(const k of S.wet){
   if(S.terrain[k]==='spring')continue;const [r,c]=pos(k),offset=((r*7+c*11)%9)/14,age=(f-offset)*1.8;if(age<0||age>1)continue;
   ctx.save();ctx.globalAlpha=Math.sin(age*Math.PI)*.9;
   const x=bx+c*tile+tile*(r%2?.24:.76),y=by+r*tile+tile*.29-age*6;
-  sparkle(ctx,x,y,harvestTier()===2?3:2,harvestTier()===2?'#ffdf86':'#e3edaf');ctx.restore();
+  sparkle(ctx,x,y,tier===3?3:2,tier===3?'#ffdd75':'#e3edaf');
+  if(tier>=2){
+   for(let i=0;i<(tier===3?3:2);i++){
+    const dx=(i-1)*age*tile*.35;
+    const dy=age*(6+i*3);
+    fill(ctx,tier===3?(i%2?'#fff1a4':'#efae36'):'#e4ef97',Math.round(x+dx),Math.round(y-dy),2,i%2?2:3);
+   }
+  }
+  ctx.restore();
  }
 }
 function draw(phase=0){
  if(!S.level)return;ctx.imageSmoothingEnabled=false;ctx.drawImage(baseCanvas,0,0);
  let n=S.level.n,rnd=rng(504+S.index);
+ const landing=new Map();
+ if(!S.flowing&&!S.ended&&!S.repair&&!reducedFX()){
+  for(const event of placementFX){
+   if(now-event.start<150)landing.set(event.k,event);
+  }
+ }
+ const tier=harvestTier();
  for(let r=0;r<n;r++)for(let col=0;col<n;col++){let k=key(r,col),x=bx+col*tile,y=by+r*tile,t=S.terrain[k],wet=S.wet.has(k);if(t==='void')continue;
   const age=wet?wetAge(k):-1,green=wet?Math.min(1,Math.max(0,(age-160)/(t==='dry'?500:330))):0;
   const damp=wet&&green<1,wetSoil=damp?mixHex(t==='dry'?'#74523c':'#705b3c','#7e9c57',green):'#7e9c57';
@@ -375,10 +398,14 @@ function draw(phase=0){
    // Cracks linger as the dry soil darkens, then fade out distinctly.
    if(t==='dry'&&green<1){ctx.save();ctx.globalAlpha=(1-green)*.65;imgFit(ctx,'dry',x+1,y+1,tile-2,tile-2);ctx.restore()}
    const growth=Math.min(1,Math.max(0,(age-(t==='dry'?400:250))/330));
-   const tier=harvestTier(),harvestGrowth=tier&&S.flowVisual?Math.max(0,Math.min(1,(S.flowVisual.elapsed-S.flowVisual.harvestAt-((r+col)%5)*45)/400)):tier?1:0;
+   const harvestGrowth=tier&&S.flowVisual?Math.max(0,Math.min(1,(S.flowVisual.elapsed-S.flowVisual.harvestAt-((r+col)%5)*35)/360)):tier?1:0;
    const px=x+Math.max(4,Math.floor(tile*.18)),py=y+Math.max(7,Math.floor(tile*.29)),qx=x+tile-5,qy=y+tile-5;
    if(growth>.1){
-    if(harvestGrowth>.05){drawCrop(ctx,px,py,.35+harvestGrowth*.65,tier===2);drawCrop(ctx,qx,qy,.35+harvestGrowth*.65,tier===2)}
+    if(harvestGrowth>.05){
+     drawCrop(ctx,px,py,.35+harvestGrowth*.65,tier===3);
+     if(tier>=2)drawCrop(ctx,qx,qy,.35+harvestGrowth*.65,tier===3);
+     if(tier===2&&harvestGrowth>.7)fill(ctx,'#f0d572',qx,Math.round(qy-5),2,2);
+    }
     else{drawCrop(ctx,px,py,growth*.54);if(growth>.5)drawCrop(ctx,qx,qy,growth*.54)}
    }
   }
@@ -387,7 +414,15 @@ function draw(phase=0){
    const rotating=activeRotation(k,p,now);
    if(rotating)drawRotatingPipe(ctx,rotating,x,y,tile,now);
    else if(wet&&S.flowing)drawWaterPipe(ctx,mask,x,y,tile,age,phase,p.source==='pre',k);
-   else drawPipe(ctx,mask,x,y,tile,wet,phase,p.source==='pre');
+   else{
+    const event=landing.get(k);
+    if(event?.mask===mask){
+     const age=Math.max(0,(now-event.start)/150),lift=Math.round(Math.sin(age*Math.PI)*Math.min(3,tile*.12));
+     ctx.save();ctx.beginPath();ctx.rect(x,y,tile,tile);ctx.clip();
+     drawPipe(ctx,mask,x,y-lift,tile,wet,phase,p.source==='pre');
+     ctx.restore();
+    }else drawPipe(ctx,mask,x,y,tile,wet,phase,p.source==='pre');
+   }
   }
  }
 
@@ -404,7 +439,8 @@ function draw(phase=0){
 
  drawFlowEffects();drawPlacementFeedback(now);drawToolEffects(now);
 }
-function paintVillage(c,irrigated,layers,height,plots){
+function paintVillage(c,growth,layers,height,plots){
+ const irrigated=growth>0;
  const vw=VILLAGE_WIDTH,vh=Math.min(VILLAGE_HEIGHT,height),rand=rng(84021);c.imageSmoothingEnabled=false;
  const extra=height-vh;
  const foreground=rng(84022);
@@ -423,7 +459,7 @@ function paintVillage(c,irrigated,layers,height,plots){
   c=sub;c.imageSmoothingEnabled=false;
   c.save();c.translate(Math.round(plot.x),Math.round(plot.y));c.scale(plot.scale,plot.scale);c.translate(-originX,-originY);
   try{paint()}finally{c.restore();c=main}
-  main.drawImage(layer,0,0);layers[id]=layer;
+  layers[id]=layer;
  }
  const F=(col,x,y,w,h)=>fill(c,col,Math.round(x),Math.round(y),Math.round(w),Math.round(h));
  const poly=(col,pts)=>{c.fillStyle=col;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(Math.round(x),Math.round(y)):c.moveTo(Math.round(x),Math.round(y)));c.closePath();c.fill()};
@@ -535,7 +571,22 @@ function paintVillage(c,irrigated,layers,height,plots){
  // Fertile fields: two asymmetrical allotments, real crop rows and narrow irrigation channels.
  landmark('levels',89,321,()=>{const fx=39,fy=207,fw=124,fh=104;
  F('#63543a',fx-3,fy-4,fw+6,fh+9);F(irrigated?'#a58350':'#bf985d',fx,fy,fw,fh);
- for(let y=fy+5;y<fy+fh-7;y+=14){F(irrigated?'#775b37':'#987443',fx+3,y,fw-6,9);F(irrigated?'#94774a':'#ad8b53',fx+3,y+1,fw-6,2);F(irrigated?'#b29158':'#cda56a',fx+3,y+9,fw-6,3);for(let x=fx+9;x<fx+fw-3;x+=8){if(irrigated&&(x>57&&x<66||x>117&&x<126))continue;if(!irrigated&&(x+y)%3!==0)continue;const dy=y+5+Math.floor(rand()*4);pixelPlant(c,x,dy,irrigated?(y%3?'#6e9f54':'#92ac55'):'#ae954d');if(irrigated&&(x+y)%5===0){F('#d3ad56',x-1,dy-1,2,2);F('#e4c06a',x,dy-2,1,1)}}}
+ for(let y=fy+5;y<fy+fh-7;y+=14){
+  F(irrigated?'#775b37':'#987443',fx+3,y,fw-6,9);
+  F(irrigated?'#94774a':'#ad8b53',fx+3,y+1,fw-6,2);
+  F(irrigated?'#b29158':'#cda56a',fx+3,y+9,fw-6,3);
+  for(let x=fx+9;x<fx+fw-3;x+=8){
+   if(irrigated&&(x>57&&x<66||x>117&&x<126))continue;
+   const dy=y+5+Math.floor(rand()*4);
+   if(!growth)continue;
+   if(growth===1&&(x+y)%3===0)continue;
+   const gold=growth===4||(growth===3&&(x<61||x>125));
+   if(growth>=2){
+    drawCrop(c,x,dy+3,growth>=3?.88:.68,gold);
+    if(!gold&&(x+y)%5===0)F('#ee8560',x,dy-2,2,2);
+   }else pixelPlant(c,x,dy,'#8ba751');
+  }
+ }
  // Narrow open irrigation troughs, reservoir feed, junctions and stone banks.
  if(irrigated){F('#5d4931',32,218,34,10);F('#ba9259',33,219,32,8);F('#33626e',34,221,30,5);F('#68c3c8',34,222,30,2);
  for(const x of [63,122]){F('#614b2f',x-5,211,10,94);F('#b18b53',x-4,212,8,92);F('#3d8495',x-2,213,4,90);F('#82cac9',x-1,214,1,87)}
@@ -585,6 +636,21 @@ function paintVillage(c,irrigated,layers,height,plots){
  }
  // A little footbridge and split rail fence on the foreground to frame the quest sign.
  fence(49,lower+35,44);fence(220,lower+35,55);
+ if(growth>=2){
+  function flowerBed(cx,cy){
+   for(let i=0;i<9;i++){
+    const x=cx+i*3+(i%2),y=cy+((i*13)%5);
+    pixelPlant(c,x,y,i%2?'#759c4d':'#587f44');
+    const petals=['#ff826a','#ffe16a','#e8a6e8','#fff1d1'];
+    F(petals[i%4],x-1,y-4,4,2);F(petals[i%4],x,y-5,2,4);F('#fff8bc',x,y-4,2,1);
+   }
+  }
+  for(const id of ['shop','bag','rank']){
+   const {x,y,scale}=plots[id],half=VILLAGE_LANDMARKS[id][0]*scale/2;
+   if(id!=='shop')flowerBed(x+half-9,y-9);
+   if(id==='shop'||(growth>=3&&id==='rank'))flowerBed(x-half-15,y-9);
+  }
+ }
 }
 let v35AmbientFrame=0;
 function v35AmbientLoop(now){
@@ -629,18 +695,23 @@ function v35AmbientLoop(now){
   } else v35AmbientLoop(now);
   return { board, geometry, ambient };
  }
- function village(irrigated,height,plots) {
+ function village(growth,height,plots) {
   const layout=JSON.stringify([height,plots]);
   if(villageLayout!==layout){
    scenes.clear();
    villageLayout=layout;
   }
-  if (!scenes.has(irrigated)) {
-   const canvas = host.createCanvas(VILLAGE_WIDTH,height), layers = {};
-   paintVillage(canvas.getContext('2d'), irrigated, layers,height,plots);
-   scenes.set(irrigated, {canvas, layers});
+  if (!scenes.has(growth)) {
+   const ground=host.createCanvas(VILLAGE_WIDTH,height);
+   const canvas=host.createCanvas(VILLAGE_WIDTH,height), layers={};
+   const c=canvas.getContext('2d');
+   paintVillage(ground.getContext('2d'),growth,layers,height,plots);
+   c.drawImage(ground,0,0);
+   for(const layer of Object.values(layers))c.drawImage(layer,0,0);
+   scenes.clear();
+   scenes.set(growth,{canvas,ground,layers});
   }
-  return scenes.get(irrigated);
+  return scenes.get(growth);
  }
  const previews=new Map();
  function preview(index=0){

@@ -5,7 +5,7 @@ const {chromium}=require('playwright');
 const {run,shim,game,project}=require('./stage-one-browser.cjs');
 const {LEVELS,levelTerrain,solution,MASKS}=require('../game/shared/rules');
 
-const output=path.join(project,'滚动与复活验收');
+const output=process.env.V36_SCROLL_OUTPUT||path.join(project,'滚动与复活验收');
 const fixture=fs.readFileSync(path.join(__dirname,'fixtures','revive-preview.js'),'utf8');
 const previewRun=run.replace(' const modules={',' const modules={"revive-preview.js":function(require,module,exports){\n'+fixture+'\n},')
   .replace(" evaluate('game.js');", " const native=evaluate('platform/wechat.js').createWechat(wx);\n app.buildGame(evaluate('revive-preview.js').createPreviewHost(wx,native));");
@@ -64,25 +64,27 @@ async function main(){
     await page.reload();await see('home');
     await tap('levels');await see('levels');
     const levelsBox=await read(()=>v36.ui.scrollBox);
+    const initial=(await metrics()).position;
+    assert.ok(initial>0&&await hit('level-enter',19),'open near the current level');
     await wheel(levelsBox.x+30,levelsBox.y+280,700);
-    await page.waitForFunction(()=>v36.state.modalScroll>600);
-    check('关卡列表鼠标滚轮移动',await read(()=>v36.state.modalScroll),700);
+    await page.waitForFunction(initial=>v36.state.modalScroll>initial,initial);
+    check('关卡列表鼠标滚轮移动',await read(()=>v36.state.modalScroll),initial+700);
     await page.screenshot({path:path.join(output,'关卡列表-滚动中.png')});
-    await wheel(levelsBox.x+30,levelsBox.y+280,2500);
+    await wheel(levelsBox.x+30,levelsBox.y+280,10000);
     await page.waitForFunction(()=>v36.state.modalScroll===v36.ui.scrollLimit);
-    assert.ok(await hit('level-enter',19));
+    assert.ok(!await hit('level-enter',49));
     check('关卡列表滚到底仍在列表内',await read(()=>v36.state.overlay),'levels');
     const levels=await metrics();
     await fallbackSwipe([levels.rail.thumb.x-30,500],[levels.rail.thumb.x-30,675]);
     check('触摸数据只带 touches 和 pageX/pageY 时仍能往回滑',await read(()=>v36.state.modalScroll),levels.limit-175);
-    await wheel(levelsBox.x+30,levelsBox.y+280,-4000);
+    await wheel(levelsBox.x+30,levelsBox.y+280,-10000);
     await page.waitForFunction(()=>v36.state.modalScroll===0);
     const rail=(await metrics()).rail;
     await page.touchscreen.tap(rail.track.x+2,rail.track.y+rail.track.h-5);
     await page.waitForFunction(()=>v36.state.modalScroll>900);
-    assert.ok(await hit('level-enter',19));
+    assert.ok(!await hit('level-enter',49));
     check('点击滚动条可跳到列表后段',await read(()=>v36.state.overlay),'levels');
-    await wheel(levelsBox.x+30,levelsBox.y+280,-4000);
+    await wheel(levelsBox.x+30,levelsBox.y+280,-10000);
     await page.waitForFunction(()=>v36.state.modalScroll===0);
     await tap('close');await see('home');
 

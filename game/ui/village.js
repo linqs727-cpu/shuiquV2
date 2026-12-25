@@ -5,6 +5,7 @@ const {VILLAGE_WIDTH,VILLAGE_LANDMARKS}=require('../scenes/art');
 
 const icon=n=>'icon_'+String(n).padStart(2,'0');
 const bump=(period,now)=>.5-.5*Math.cos(Math.PI*(now%(period*2))/period);
+const artId=action=>action==='daily-chest'?'free-supply':action;
 
 function homeLayout(m){
   const b=m.stage;
@@ -40,8 +41,8 @@ function homeLayout(m){
 }
 
 function drawVillageSpot(p,ui,{mapScale,signH,plots,small},action,label,symbol,accent,locked=false){
-  const {plate,shape}=p, plot=plots[action];
-  const [baseW,baseH]=VILLAGE_LANDMARKS[action],w=baseW*plot.scale*mapScale,h=baseH*plot.scale*mapScale;
+  const {plate,shape}=p, plot=plots[artId(action)];
+  const [baseW,baseH]=VILLAGE_LANDMARKS[artId(action)],w=baseW*plot.scale*mapScale,h=baseH*plot.scale*mapScale;
   const x=plot.x*mapScale,y=plot.y*mapScale;
   const labelSize=small?11:12, pressed=ui.pressed===action;
   const signW=Math.max(64,p.width(label,labelSize,800)+28);
@@ -54,6 +55,49 @@ function drawVillageSpot(p,ui,{mapScale,signH,plots,small},action,label,symbol,a
   p.fill(rect(sign.x+5,sign.y+7,2,signH-14),accent);
   const hitW=Math.max(w,signW);
   ui.hit(action,rect(x-hitW/2,y-h,hitW,h+signH+3));
+}
+
+function villageDetails(p,layout,state,now,supply){
+  const {ctx,fill}=p,{plots,mapScale:scale,b}=layout;
+  const x=plots.shop.x-20*plots.shop.scale;
+  const y=plots.shop.y-100*plots.shop.scale;
+  const t=state.reduceMotion||state.overlay!=='home'?1500:now;
+  const pixel=(px,py,w,h,color)=>fill(rect(Math.round(px*scale),Math.round(py*scale),
+    Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale))),color);
+  ctx.save();
+  for(let i=0;i<4;i++){
+    const age=((t+i*740)%3000)/3000, size=2+2*age;
+    const left=x-16*age,top=y-age*35;
+    ctx.globalAlpha=(.72-.57*age)*Math.min(1,age*14);
+    pixel(left,top,size*3,size*2,'#f4efd4');
+    pixel(left+size*.5,top-size*.7,size*2,size*3,'#fff6db');
+  }
+  for(let i=0;i<14;i++){
+    const streamY=(23+37*i+t*.019)%(b.h/scale),streamX=11+12*Math.sin(streamY/44)+6*Math.sin(streamY/18);
+    if(Math.abs(streamY-plots.shop.y-4)<13)continue;
+    ctx.globalAlpha=.35+.35*bump(620,t+i*230);
+    pixel(streamX-4+i%4,streamY,5+i%3,1,'#d5fff0');
+    pixel(streamX,streamY+3,4,1,'#91e1d8');
+  }
+  ctx.globalAlpha=1;
+  for(const [i,id] of ['shop','bag','rank'].entries()){
+    if(state.profile.rewards.length<5+i*5)continue;
+    const plot=plots[id],phase=t/1000+i*2,wing=1+Math.round(2*Math.abs(Math.sin(phase*6)));
+    const bx=plot.x+(i===1?-1:1)*(19+11*Math.cos(phase)), by=plot.y-(i===2?9:104)*plot.scale+7*Math.sin(phase*1.4);
+    const color=i%2?'#74e8dd':'#ffc057';
+    pixel(bx-1-wing,by,wing,3,color);pixel(bx+1,by,wing,3,color);
+    pixel(bx-wing,by-2,2,2,i%2?'#dbfff6':'#fff0b1');pixel(bx+wing-1,by-2,2,2,color);
+    pixel(bx,by,1,4,'#614730');
+  }
+  if(supply==='ready'){
+    const chest=plots['free-supply'];
+    for(const [dx,dy] of [[-34,-26],[33,-15],[22,-42]]){
+      const sx=chest.x+dx*chest.scale,sy=chest.y+dy*chest.scale;
+      ctx.globalAlpha=.62+.38*bump(700,t+dx*20);
+      pixel(sx-2,sy,5,1,'#fff097');pixel(sx,sy-2,1,5,'#fff9cf');
+    }
+  }
+  ctx.restore();
 }
 
 function drawQuest(p,ui,state,{quest,small}){
@@ -95,7 +139,9 @@ function drawHome(p,art,m,state,ui,now){
   const layout=homeLayout(m);
   const {b,header,titleY,small,mapScale,plots}=layout;
   const artHeight=Math.ceil(b.h/mapScale);
-  const {canvas,layers}=art.village(profile.cleared,artHeight,plots);
+  const cleared=profile.rewards.length;
+  const growth=cleared>=50?4:cleared>=30?3:cleared>=10?2:cleared>=1?1:0;
+  const {canvas,ground,layers}=art.village(growth,artHeight,plots);
   ctx.save();ctx.beginPath();ctx.rect(0,0,b.w,b.h);ctx.clip();
   ctx.imageSmoothingEnabled=false;ctx.drawImage(canvas,0,0,b.w,artHeight*mapScale);
   fill(b,gradient(b,[[0,'#152e236e'],[.20,'#293b2120'],[.42,'#0000'],[.80,'#0000'],[1,'#172e25a0']]));
@@ -104,20 +150,32 @@ function drawHome(p,art,m,state,ui,now){
   ctx.save();ctx.globalAlpha=state.reduceMotion?.62:.40+bump(8000,now)*.45;fill(b,light);ctx.restore();
 
   const shopUnlocked=shopOpen(profile);
-  const free=['time','cross'].filter(id=>state.campaign.freeEligible(id)).length;
+  const supply=state.campaign.dailyChestStatus();
   const locations=[
     ['levels','农田关卡',8,'#78974c'],
     ['shop','杂货铺',5,'#b76f43',!shopUnlocked],
     ['bag',shopUnlocked?'仓库 '+profile.bag.filter(Boolean).length+'/'+profile.capacity:'仓库',6,'#76956c',!shopUnlocked],
     ['rank','排行榜',7,'#c3984b',!rankOpen(profile)],
-    ['free-supply',free?'免费领取 '+free:'免费领取',15,'#568c9e',!free],
+    ['daily-chest',supply==='ready'?'每日补给':supply==='claimed'?'今日已领':'免费领取',15,'#c68e43',supply==='locked'],
   ];
-  const active=locations.some(([id])=>id===ui.lastHotspot)?layers[ui.lastHotspot]:null;
+  const id=artId(ui.lastHotspot);
+  const active=locations.some(([action])=>action===ui.lastHotspot)?layers[id]:null;
   if(active&&ui.hotspotAlpha>0){
-    ctx.save();ctx.globalAlpha=ui.hotspotAlpha;
-    if(typeof ctx.filter==='string')ctx.filter='brightness(1.14) drop-shadow(0 0 1.5px #f2d28999)';
-    ctx.drawImage(active,0,0,b.w,artHeight*mapScale);ctx.restore();
+    const {x,y,scale}=plots[id], [w,h]=VILLAGE_LANDMARKS[id];
+    const lift=state.reduceMotion?0:Math.round(3*ui.hotspotAlpha);
+    if(lift){
+      ctx.save();ctx.beginPath();
+      ctx.rect((x-w*scale/2-5)*mapScale,(y-h*scale-6)*mapScale,(w*scale+10)*mapScale,(h*scale+11)*mapScale);
+      ctx.clip();ctx.drawImage(ground,0,0,b.w,artHeight*mapScale);
+      ctx.drawImage(active,0,-lift,b.w,artHeight*mapScale);ctx.restore();
+    }
+    ctx.save();ctx.globalAlpha=ui.hotspotAlpha*.85;
+    const glow=ctx.createRadialGradient(x*mapScale,(y-h*scale*.48)*mapScale,0,x*mapScale,
+      (y-h*scale*.48)*mapScale,w*scale*mapScale*.54);
+    glow.addColorStop(0,'#fff2b830');glow.addColorStop(1,'#fff2b800');fill(b,glow);
+    ctx.restore();
   }
+  villageDetails(p,layout,state,now,supply);
   locations.forEach(args=>drawVillageSpot(p,ui,layout,...args));
 
   const stars=Object.values(profile.bestByLevel).reduce((sum,record)=>sum+record.stars,0);

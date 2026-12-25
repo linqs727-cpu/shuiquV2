@@ -94,11 +94,16 @@ function drawGame(p,art,m,state,ui,now) {
       const box=rect(slots.x+i*(w+5),y,w,55),item=getItem(r.bag[i]),canItem=canUseItem(r,i)&&!r.repair&&!r.ended&&!r.flowing;
       itemBoxes.push(box);
       if(r.mode?.slot===i||canItem)plate(box,'',{kind:r.mode?.slot===i?'green':'wood'});
-      else{shape(box,craft,'#8e78557f');shape(inset(box,1),craft,'#5c593a96');}
-      ctx.save();if(!canItem)ctx.globalAlpha=.5;
+      else{
+        shape(shifted(box,0,2),craft,'#d8af75');shape(box,craft,'#745033');
+        shape(inset(box,2),craft,gradient(box,['#976c43','#bf965f']));
+        for(let dy=9;dy<50;dy+=11)rule(box.x+5,box.y+dy,box.w-10,'#79432842');
+      }
+      ctx.save();if(item&&!canItem)ctx.globalAlpha=.66;
       if(item)image(itemArt(item),rect(centerX(box)-15,y+3,30,32));
-      else text(i>=state.profile.capacity?'锁':'空',centerX(box),y+23,11,'#795d3b',{align:'center'});
-      if(item)text(item.name,centerX(box),y+44,compact?8:9,canItem?'#53391f':'#fff2d0',{align:'center',weight:900});
+      else if(i>=state.profile.capacity)image('lock',rect(centerX(box)-9,y+18,18,19));
+      else text('空',centerX(box),y+27,13,'#593b25',{align:'center'});
+      if(item)text(item.name,centerX(box),y+44,compact?9:11,canItem?'#53391f':'#fff2d0',{align:'center',weight:900});
       ctx.restore();
       if(canItem)ui.hit('item',box,i);
       if(canItem&&item.id==='rotate'&&r.wrenchLesson?.phase==='repair'&&!r.mode)guide=box;
@@ -157,7 +162,12 @@ function drawGame(p,art,m,state,ui,now) {
           fill(rect(cx+(sx<0?-2:0),cy+(sy<0?-l:0),2,l),'#fff1a5');
         }
         ctx.restore();
-        if(r.tutorialStep===1){
+        if(!r.mode&&!r.repair&&r.index!==0){
+          const dim=14,tag=rect(b.x+b.w-dim,b.y,dim,dim);
+          shape(tag,(w,h)=>octagon(w,h,2),'#855d35');
+          shape(inset(tag,1),(w,h)=>octagon(w,h,2),'#ffe9ae');
+          text('↶',centerX(tag),tag.y+7,13,'#613418',{align:'center',weight:900});
+        }else if(r.tutorialStep===1){
           const dim=clamp(m.w*.034,13,19),tag=rect(b.x+b.w-dim-2,b.y+2,dim,dim);
           fill(shifted(tag,0,1),'#684e31');fill(tag,'#8b6538');fill(inset(tag,1),'#f5d88d');
           text('↶',centerX(tag),tag.y+tag.h/2,clamp(m.w*.03,11,16),'#6b4b2c',{align:'center',weight:900});
@@ -221,14 +231,14 @@ function drawGame(p,art,m,state,ui,now) {
     const motionAge=state.queueMotion?.kind==='return'&&!state.reduceMotion?now-state.queueMotion.time:Infinity;
     const body=current?inset(b,-2):b;
     fill(shifted(body,0,2),'#805832');
-    fill(body,current?(motionAge<320?'#d2b56f':'#805831'):'#89633e');
-    fill(inset(body,current?2:1),current?'#fce4a2':'#fae2aa');
-    fill(inset(body,current?4:2),current?gradient(b,['#ffe4a6','#edca88']):'#e5c58c');
+    fill(body,current?(motionAge<320?'#d2b56f':'#385438'):'#89633e');
+    fill(inset(body,current?2:1),current?'#fff6ae':'#fae2aa');
+    fill(inset(body,current?4:2),current?gradient(b,['#fff4c9','#f7d277']):'#e5c58c');
     rule(b.x+2,b.y+b.h-3,b.w-4,current?'#cb9952':'#c09a60');
     if(current){
       shape(b,()=>[[0,0],[11,0],[0,11]],'#d5a658');
       shape(b,(w)=>[[w,0],[w-11,0],[w,11]],'#d5a658');
-      text('当前可用',centerX(b),b.y+b.h-11,10,'#664628',{align:'center'});
+      text('当前可用',centerX(b),b.y+b.h-11,compact?10:11,'#664628',{align:'center',weight:850});
       if(!r.ended&&!r.flowing)ui.hit('hand',b);
     } else {
       text(i,centerX(b),b.y+b.h-7,10,'#4f3a26',{align:'center'});

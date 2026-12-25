@@ -38,7 +38,7 @@ function createSession(host) {
   const initialSpeech = '点闪烁的空田格，练习放置和撤回。先学会基础直管和弯管。';
   let sound,tools,campaign;
   let lastAmbient = 0;
-  function persist() { saveProgress(host,profile); }
+  function persist() { return saveProgress(host,profile); }
   function say(speech) {
     if (state.speech === speech) return;
     state.speech = speech;
@@ -269,6 +269,11 @@ function createSession(host) {
     r.flowing = true;
     r.wet = new Set();
     const { result, visual } = irrigation(r, now);
+    if(result.passed){
+      const hold=result.stars===3?1280:result.rate>=.8?1050:650;
+      visual.duration+=hold-visual.harvestHold;
+      visual.harvestHold=hold;
+    }
     r.result = result;
     r.flowVisual = visual;
     say('正在引水……清水顺着已连通的水渠向前流。');

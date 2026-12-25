@@ -158,16 +158,28 @@ function overlays(p, art, m, viewport, state, ui, now) {
   }
   if(result) {
     const r=state.round,a=r.result;
-    const height=a.passed?(a.rate>=.8?668:633):598;
-    const b=panel(compact?height-52:height);
+    const height=a.passed?722:603;
+    const b=panel(compact?height-48:height);
     const pad=18, cw=b.w-pad*2, cx=centerX(b);
     const y=heading(b,a.passed?'水到田间':'继续加油',{close:'home',home:true,pad,top:16});
     const footer=rect(b.x+pad,b.y+b.h-60,cw,43);
     const by=y+(compact?2:5);
     const body=rect(footer.x,by,footer.w,footer.y-by-10);
-    let py=scroll(body,(compact?503:529)-(a.passed?0:60)+(r.index?32:0));
     const elapsed=state.resultAt==null?Infinity:now-state.resultAt;
     const starSmall=compact?45:58,starBig=compact?57:73,starH=compact?63:93;
+    const challengeText=r.assisted?'保护局挑战已放宽':r.level.challenge;
+    const colWidth=(cw-18)/2, firstCol=body.x+11, secondCol=firstCol+colWidth;
+    const challengeLines=wrap(challengeText,colWidth-34,12,800,true);
+    const checkHeight=a.passed?74+Math.max(1,challengeLines.length)*15:49;
+    const quoteLines=a.quote?wrap(a.quote[1],cw-(compact?70:81),12,650,true):[];
+    const quoteH=a.quote?Math.max(compact?49:54,28+quoteLines.length*15):0;
+    const clearedAll=a.passed&&r.index===LEVELS.length-1;
+    const details=[r.revives?'已救援 '+r.revives+' 次 · 最高两星':'',
+      (a.bonusConnected||a.sim?.bonusConnected)?'蓄水槽 +80 分':''].filter(Boolean);
+    const detailLines=details.length+(clearedAll?1:0);
+    const readingH=compact?107:122;
+    const natural=starH+readingH+41+checkHeight+10+62+30+(quoteH?quoteH+8:0)+34+detailLines*18+4;
+    let py=scroll(body,natural);
     const startX=cx-(2*starSmall+starBig+16)/2;
     for(let i=0,j=startX;i<3;i++){
       const size=i===1?starBig:starSmall;
@@ -198,71 +210,96 @@ function overlays(p, art, m, viewport, state, ui, now) {
         fill(rect(-n*fsize/2,-n*fsize/2,n*fsize,n*fsize),'#d9a53e');ctx.restore();
       }
       ctx.restore();
+      for(const side of [-1,1]){
+        const edge=Math.min(cw/2-7,130);
+        for(let i=0;i<5;i++){
+          const x=cx+side*(edge-16+i*4), y=py+starH-14-i*(i+1);
+          fill(rect(x-1,y,3,8),'#ba8238');
+          fill(rect(x-4,y-3,4,5),'#dfa23c');
+          fill(rect(x+1,y-5,4,6),'#ffc953');
+          fill(rect(x+2,y-5,1,3),'#fff0a9');
+        }
+      }
     }
     const count=(value,delay)=>Math.round(value*(1-(1-clamp((elapsed-delay)/620,0,1))**3));
-    py+=starH+(compact?7:0);
-    text('本关灌溉率',cx,py+13,13,'#866944',{align:'center',weight:800,spacing:1});
-    text(count(Math.round(a.rate*100),140)+'%',cx,py+(compact?53:61),compact?44:clamp(m.w*.14,44,61),
-      a.passed?'#487349':'#9f7445',{align:'center',weight:900,spacing:-2,shadow:'#fff1c9'});
-    py+=compact?82:97;
-    text(a.cnt+' / '+a.total+' 格田地已灌溉',cx,py+4,12,'#83623d',{align:'center',weight:650});
-    const meter=rect(cx-Math.min(cw*.425,130),py+17,Math.min(cw*.85,260),10);
-    shape(meter,(w,h)=>octagon(w,h,2),'#a27e51');fill(inset(meter,2),'#d0b589');
-    if(a.rate)fill(rect(meter.x+2,meter.y+2,(meter.w-4)*a.rate,meter.h-4),'#688c52');
-    py+=34;
-    if(a.passed&&a.rate>=.8){
-      const label=rect(cx-87,py,174,25);
-      shape(label,(w,h)=>[[0,0],[w,0],[w-6,h/2],[w,h],[0,h],[6,h/2]],a.rate===1?'#efd68e':'#e4e8b5');
-      text(a.rate===1?'╫ 全田复苏 · 完美灌溉 ╫':'╫ 大片田地复苏 · 丰收在望 ╫',cx,py+13,12,
-        a.rate===1?'#9e691f':'#47653b',{align:'center',weight:800});
-      py+=34;
-    }else if(!a.passed){
-      text('水还没铺满，本关目标为 60%。',cx,py+9,12,'#786041',{align:'center',weight:500});
-      py+=37;
+    const green='#426739',amber='#9b4826',mid={align:'center',weight:850};
+    const exactTimeGoal=r.base*.7,timeGoal=Number(exactTimeGoal.toFixed(1));
+    const seconds=Math.ceil(r.elapsed),need=Math.ceil(a.total*.6);
+    const coverage=a.rate>=.9, quick=r.elapsed<=exactTimeGoal, noRevive=r.revives===0;
+    const missing=[!coverage,!quick,!a.challenge,!noRevive].filter(Boolean).length;
+    let message='还有 '+missing+' 项三星条件待完成';
+    if(!a.passed)message='再灌溉 '+Math.max(1,need-a.cnt)+' 格，就能通关';
+    else if(a.stars===3)message=a.cnt===a.total?'全田复苏，三星丰收！':'灌溉成功，三星丰收！';
+    else if(missing===1){
+      if(!coverage)message='再灌溉 '+(Math.ceil(a.total*.9)-a.cnt)+' 格可获三星';
+      else if(!quick)message='再快 '+Math.ceil(r.elapsed-exactTimeGoal)+' 秒，就能拿到三星';
+      else if(!a.challenge)message='完成本关挑战，就能拿到三星';
+      else message='未使用复活的通关局可获三星';
     }
-    const score=rect(body.x+7,py,cw-14,compact?61:67);
-    fill(score,'#f7e8c2');rule(score.x,score.y,score.w,'#d8bc89');rule(score.x,score.y+score.h-1,score.w,'#d8bc89');
-    fill(rect(cx,score.y+9,1,score.h-18),'#d6bd91');
-    text('本关积分',cx-score.w/4,score.y+17,12,'#90724d',{align:'center',weight:500});
-    text('本关金币',cx+score.w/4,score.y+17,12,'#90724d',{align:'center',weight:500});
-    text(count(a.points,380),cx-score.w/4,score.y+score.h-21,compact?21:26,'#634c31',{align:'center',weight:900});
-    image('coin',rect(cx+score.w/4-26,score.y+score.h-24,13,13));
-    const reward=clamp((elapsed-550)/550,0,1),change=reward<.65?reward/.65:(1-reward)/.35;
-    ctx.save();ctx.translate(cx+score.w/4+8,score.y+score.h-21+(reward<.65?5-6*change:-change));
-    ctx.scale(reward<.65?.9+.17*change:1+.07*change,reward<.65?.9+.17*change:1+.07*change);
-    ctx.globalAlpha=reward<.65?.35+.65*change:1;
-    text('+'+count(a.gold,540),0,0,compact?21:26,'#a77729',{align:'center',weight:900});ctx.restore();
-    py+=score.h;
-    text('用时 '+Math.ceil(r.elapsed)+' 秒',body.x+8,py+16,12,'#786041',{weight:500});
-    text(r.level.challenge,body.x+cw-50,py+16,r.index?10:12,'#786041',{align:'right',weight:500});
-    text(a.challenge?'✓ 达成':'未达成',body.x+cw-6,py+16,12,a.challenge?'#517740':'#895437',{align:'right'});
-    py+=compact?34:29;
-    text(a.firstClear?'首次通关奖励':a.passed?'本关金币奖励已领取':'失败无金币，已使用道具全部恢复',cx,py+11,11,'#80613e',{align:'center'});
-    py+=26;
+    py+=starH;
+    text('本关灌溉率',cx,py+10,13,'#735731',mid);
+    text(count(Math.round(a.rate*100),140)+'%',cx,py+(compact?43:49),compact?43:51,a.passed?green:amber,mid);
+    text('已灌溉 '+a.cnt+' / '+a.total+' 格',cx,py+(compact?73:83),13,'#684826',mid);
+    const meter=rect(body.x+22,py+readingH-21,cw-44,9);
+    fill(meter,'#a57d47');fill(inset(meter,1),'#d8ba84');
+    fill(rect(meter.x+1,meter.y+1,(meter.w-2)*a.rate,7),a.passed?'#789d48':'#d58938');
+    py+=readingH;
+    const ribbon=rect(body.x+6,py,cw-12,30);
+    const ends=(w,h)=>[[0,0],[w,0],[w-7,h/2],[w,h],[0,h],[7,h/2]];
+    shape(ribbon,ends,'#bd8b49');shape(inset(ribbon,1),ends,a.stars===3?'#ffe29a':'#f7dba6');
+    text(message,cx,py+15,compact?13:15,a.stars===3?'#765022':amber,mid);
+    py+=41;
+    const checks=rect(body.x+2,py,cw-4,checkHeight);
+    fill(checks,'#c79d63');fill(inset(checks,1),'#f9eac5');
+    text(a.passed?'三星条件':'通关目标',cx,py+15,14,'#704927',mid);
+    function check(x,y,labels,met){
+      shape(rect(x,y-8,15,15),(w,h)=>octagon(w,h,3),met?'#577842':'#a75534');
+      text(met?'✓':'×',x+7.5,y,11,'#fff5d8',mid);
+      labels.forEach((label,i)=>text(label,x+20,y+15*i,12,met?green:amber,{weight:800}));
+    }
+    if(a.passed){
+      check(firstCol,py+40,['灌溉率 ≥ 90%'],coverage);
+      check(secondCol,py+40,['用时 ≤ '+timeGoal+' 秒'],quick);
+      check(firstCol,py+66,challengeLines,a.challenge);
+      check(secondCol,py+66,['未使用复活'],noRevive);
+    }else{
+      check(firstCol,py+34,['灌溉率 ≥ 60%'],false);
+      text('需灌溉 '+need+' 格',secondCol,py+34,12,amber,{weight:800});
+    }
+    py+=checkHeight+10;
+    const score=rect(body.x+2,py,cw-4,62);
+    fill(score,'#f2dfb4');rule(score.x,score.y,score.w,'#c29b60');rule(score.x,score.y+61,score.w,'#c29b60');
+    const shownTime=!Number.isInteger(timeGoal)&&quick&&seconds>timeGoal?r.elapsed.toFixed(1):seconds;
+    const values=[shownTime+' 秒',count(a.points,380),'+'+count(a.gold,540)];
+    for(const [i,label] of ['本关用时','本关积分','本关金币'].entries()){
+      const x=score.x+score.w*(i+.5)/3;
+      if(i)fill(rect(score.x+score.w*i/3,py+11,1,39),'#d2b382');
+      text(label,x,py+15,12,'#805a32',mid);
+      if(i===2)image('coin',rect(x-16-width(values[i],20,850)/2,py+34,14,14));
+      text(values[i],x+(i===2?8:0),py+42,20,i===2?'#9a5e22':'#61442c',mid);
+    }
+    py+=62;
+    text(a.firstClear?'首次通关奖励已到账':a.passed?'本关金币奖励已领取':'本局使用的道具已退回背包',
+      cx,py+15,12,'#725032',mid);
+    py+=30;
     if(a.quote){
-      const [npc,line]=a.quote,nh=compact?43:58, f=clamp((elapsed-170)/500,0,1);
+      const [npc]=a.quote,nh=quoteH,f=clamp((elapsed-170)/500,0,1);
       ctx.save();ctx.globalAlpha=f;ctx.translate(0,6*(1-f));
-      image(npc,rect(body.x+4,py,47,nh));
-      const bubble=rect(body.x+59,py+3,cw-64,nh-9);
-      shape(bubble,(w,h)=>octagon(w,h,4),'#b99256');
-      shape(inset(bubble,1),(w,h)=>octagon(w,h,3),'#fff0c9');
-      shape(rect(bubble.x-5,bubble.y+bubble.h/2-4,6,8),()=>[[6,0],[6,8],[0,4]],'#fff0c9');
-      text(NPC[npc],bubble.x+8,bubble.y+15,10,'#886338',{weight:800});
-      paragraph(line,rect(bubble.x+8,bubble.y+24,bubble.w-14,0),12,'#584229',16.8,600);
-      ctx.restore();py+=nh+10;
+      image(npc,rect(body.x+4,py,compact?38:47,nh));
+      const bubble=rect(body.x+(compact?48:59),py,cw-(compact?53:64),nh);
+      shape(bubble,(w,h)=>octagon(w,h,4),'#b99256');shape(inset(bubble,1),(w,h)=>octagon(w,h,3),'#fff0c9');
+      text(NPC[npc],bubble.x+8,bubble.y+12,11,'#886338',{weight:800});
+      quoteLines.forEach((line,i)=>text(line,bubble.x+8,bubble.y+29+i*15,12,'#584229',{weight:650}));
+      ctx.restore();py+=nh+8;
     }
     const wallet=rect(body.x+3,py,cw-6,33);
     fill(wallet,'#354c32');fill(inset(wallet,2),'#4c6842');
     text('累计金币',wallet.x+9,py+17,13,'#f4e6ba',{weight:900});
-    image('coin',rect(wallet.x+wallet.w-47,py+7,18,18));
-    text(state.profile.gold,wallet.x+wallet.w-12,py+17,20,'#fff0c4',{align:'right',weight:900});
-    py+=43;
-    text(a.passed?r.index===LEVELS.length-1?'全部 '+LEVELS.length+' 关已通关。':'下一关继续学习新玩法。':'本局已使用的道具已退回背包。',body.x+2,py+9,12,'#695337',{weight:500});
-    if(r.index){
-      const info=[r.revives?'已救援 '+r.revives+' 次 · 最高两星':'',r.assisted?'保护局':'',
-        (a.bonusConnected||a.sim?.bonusConnected)?'蓄水槽 +80 分':''].filter(Boolean);
-      if(info.length)text(info.join('　'),body.x+2,py+29,12,'#597646',{weight:750});
-    }
+    const right=wallet.x+wallet.w-12,gold=String(state.profile.gold);
+    image('coin',rect(right-width(gold,20,900)-24,py+7,18,18));
+    text(gold,right,py+17,20,'#fff0c4',{align:'right',weight:900});
+    if(clearedAll)details.push('全部 '+LEVELS.length+' 关已通关。');
+    details.forEach((line,i)=>text(line,body.x+3,py+46+i*18,12,'#597646',{weight:750}));
     ctx.restore();
     rule(footer.x,footer.y-10,footer.w,'#b79a62',true);
     const bw=(footer.w-8)/2;

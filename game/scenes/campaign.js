@@ -1,6 +1,7 @@
 const { LEVELS, simulate, findRepairHints } = require('../shared/rules');
 const { ROLES, validRole, fixedRole, allowedRoles, unlockedItem, getItem } = require('../shared/catalog');
-const { shopOpen,rankOpen,nextIndex,pendingGifts,claimGifts,buy,expand,replacementNeed,rewardPlan,awardPlan,daily,progressRank }=require('../shared/progress');
+const { shopOpen,rankOpen,nextIndex,pendingGifts,claimGifts,buy,expand,replacementNeed,rewardPlan,awardPlan,daily,progressRank,
+  chestStatus,claimChest,DAILY_CHEST_GOLD }=require('../shared/progress');
 
 const reviveSeconds=round=>Math.max(10,Math.round(round.base*.5));
 const REVIVES_PER_ROUND=2;
@@ -8,6 +9,8 @@ const todayKey=id=>id==='time'?'freeTime':'freeCross';
 
 function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFailure,persist,say,sound,lessons}){
   const p=state.profile,platform=host.services;
+  const wallTime=()=>host.wallNow?.()??Date.now();
+  const dailyChestStatus=()=>chestStatus(p,wallTime());
   const dailyStatus=()=>daily(p,host.wallNow?.()??Date.now());
   const adAvailable=kind=>!!platform?.available(kind);
   const capped=()=>dailyStatus().exposures>=12;
@@ -26,6 +29,11 @@ function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFail
     state.notice=notice;
     if(type==='result')showResult();
     else overlay(type||stateBack());
+  }
+  function openLevels(){
+    state.levelFilter=false;
+    state.levelJump=nextIndex(p)??p.unlocked;
+    returnTo('levels');
   }
   function grants(){
     const received=claimGifts(p);
@@ -94,7 +102,7 @@ function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFail
     const r=state.round;
     if(!r?.result?.committed||!r.result.passed)return;
     if(r.index+1===LEVELS.length){
-      shopOpen(p)?shop(null,'result'):returnTo('levels');return;
+      shopOpen(p)?shop(null,'result'):openLevels();return;
     }
     const go=()=>enter(r.index+1,'result');
     const eligible=()=>state.round===r&&r.level.id>5&&r.result?.passed&&!r.assisted&&p.failStreak<3&&
@@ -155,7 +163,10 @@ function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFail
     switch(state.overlay){
       case 'shop':
         if(state.shopOrigin==='prepare')returnTo('prepare');
-        else returnTo(state.shopOrigin);
+        else {
+          returnTo(state.shopOrigin);
+          if(state.shopOrigin==='levels')state.modalScroll=state.levelReturnScroll||0;
+        }
         break;
       case 'prepare':shop(state.target,state.destinationFrom||stateBack());break;
       case 'rank':returnTo(state.rankFrom);state.modalScroll=state.rankFromScroll||0;break;
@@ -166,6 +177,7 @@ function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFail
       case 'revive':finalizeFailure();break;
       case 'supply':returnTo('result');break;
       case 'free-supply':returnTo(state.supplyFrom);break;
+      case 'daily-chest':returnTo('home');break;
       case 'ad':break;
       default:returnTo(stateBack());
     }
@@ -174,12 +186,26 @@ function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFail
     switch(action){
       case 'continue':{
         const target=nextIndex(p);
-        if(target==null)returnTo('levels');
+        if(target==null)openLevels();
         else enter(target,'home');
         break;
       }
-      case 'levels':returnTo('levels');break;
-      case 'level-enter':if(state.overlay==='levels')enter(detail,stateBack());break;
+      case 'levels':openLevels();break;
+      case 'level-enter':
+        if(state.overlay==='levels'){
+          state.levelReturnScroll=state.modalScroll;
+          enter(detail,'levels');
+        }
+        break;
+      case 'level-jump':
+        if(state.overlay==='levels'&&Number.isInteger(detail)&&detail>=0&&detail<LEVELS.length)state.levelJump=detail;
+        break;
+      case 'level-filter':
+        if(state.overlay==='levels'){
+          state.levelFilter=!state.levelFilter;
+          state.levelJump=nextIndex(p)??0;
+        }
+        break;
       case 'next':next();break;
       case 'shop':shop(state.overlay==='prepare'?state.target:nextIndex(p),
         ['prepare','bag'].includes(state.overlay)?state.overlay:stateBack());break;
@@ -196,7 +222,7 @@ function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFail
         break;
       case 'shop-continue':
         if(state.shopOrigin==='prepare'){returnTo('prepare');break;}
-        if(state.target==null){returnTo('levels');break;}
+        if(state.target==null){openLevels();break;}
         if(!state.home&&state.target===state.round?.index&&!state.round.result?.passed){start(state.target,state.round.role);break;}
         state.destinationFrom=state.shopOrigin;state.prepRole=validRole(LEVELS[state.target],p.lastRole);
         returnTo('prepare');
@@ -228,6 +254,27 @@ function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFail
       case 'revive-free':revive(false);break;
       case 'revive-skip':finalizeFailure();break;
       case 'free-supply':if(adAvailable('rewarded')&&shopOpen(p)){state.supplyFrom=state.overlay;returnTo('free-supply');}break;
+      case 'daily-chest':
+        if(state.overlay==='home'&&dailyChestStatus()!=='locked')returnTo('daily-chest');
+        break;
+      case 'chest-claim':{
+        if(state.overlay!=='daily-chest')break;
+        const {chestDay,gold}=p;
+        if(!claimChest(p,wallTime()))break;
+        if(persist()===false){
+          Object.assign(p,{chestDay,gold});
+          state.notice='暂时无法保存领取记录，请重试。';
+          break;
+        }
+        sound.play('gift');
+        state.notice='已领取 '+DAILY_CHEST_GOLD+' 金币';
+        break;
+      }
+      case 'chest-extra':
+        if(state.overlay==='daily-chest'&&adAvailable('rewarded')){
+          state.supplyFrom='daily-chest';returnTo('free-supply');
+        }
+        break;
       case 'supply':if(supplyEligible())returnTo('supply');break;
       case 'supply-choice':
         if(supplyEligible()&&['cross','bomb'].includes(detail))beginReward('supply',detail,'supply',2);
@@ -249,6 +296,7 @@ function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFail
     }
     return true;
   }
-  return {enter,grants,dispatch,reviveEligible,supplyEligible,adAvailable,dailyStatus,freeEligible,progressRank:()=>progressRank(p)};
+  return {enter,grants,dispatch,reviveEligible,supplyEligible,adAvailable,dailyStatus,freeEligible,dailyChestStatus,
+    progressRank:()=>progressRank(p)};
 }
 module.exports={createCampaign,reviveSeconds,REVIVES_PER_ROUND,todayKey};

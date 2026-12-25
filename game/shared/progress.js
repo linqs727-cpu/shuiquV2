@@ -3,6 +3,8 @@ const { getItem, unlockedItem, EXPAND_PRICES } = require('./catalog');
 const STORAGE='canal-battle-v36-stage-one';
 const giftIds=['rotate','time','bomb'];
 const freshDaily=()=>({exposures:0,revive:0,supply:0,freeTime:0,freeCross:0});
+const DAILY_CHEST_GOLD=3;
+const dayInChina=wall=>new Date(wall+8*3600000).toISOString().slice(0,10);
 
 function loadProgress(host) {
   const old=host.load(STORAGE)||{};
@@ -27,14 +29,25 @@ function loadProgress(host) {
     failStreak:Math.max(0,Math.floor(old.failStreak||0)),gamesSinceInterstitial:Math.max(0,old.gamesSinceInterstitial||0),
     lastFullscreen:Math.max(0,old.lastFullscreen||0),lastInterstitial:Math.max(0,old.lastInterstitial||0),
     adDay:typeof old.adDay==='string'?old.adDay:'',daily:{...freshDaily(),...old.daily},
+    chestDay:typeof old.chestDay==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(old.chestDay)?old.chestDay:'',
   };
   for(const key of ['soundEnabled','effectsEnabled','villagersEnabled','ambienceEnabled','musicEnabled'])profile[key]=old[key]!==false;
   profile.reduceMotion=!!old.reduceMotion;
   return profile;
 }
-function saveProgress(host,profile){host.save(STORAGE,profile);}
+function saveProgress(host,profile){return host.save(STORAGE,profile);}
 function shopOpen(p){return p.rewards.includes(5);}
 function rankOpen(p){return p.rewards.includes(12);}
+function chestStatus(p,wall){
+  if(!shopOpen(p))return 'locked';
+  return p.chestDay>=dayInChina(wall)?'claimed':'ready';
+}
+function claimChest(p,wall){
+  if(chestStatus(p,wall)!=='ready')return false;
+  p.chestDay=dayInChina(wall);
+  p.gold+=DAILY_CHEST_GOLD;
+  return true;
+}
 function nextIndex(p){
   const index=LEVELS.findIndex((level,i)=>i<=p.unlocked&&!p.rewards.includes(level.id));
   return index<0?null:index;
@@ -75,7 +88,7 @@ function awardPlan(p,plan){
   p.bag=copy;return true;
 }
 function daily(p,wall){
-  const day=new Date(wall+8*3600000).toISOString().slice(0,10);
+  const day=dayInChina(wall);
   if(p.adDay!==day){p.adDay=day;p.daily=freshDaily();}
   return p.daily;
 }
@@ -94,4 +107,4 @@ function progressRank(p){
     score:results.reduce((n,r)=>n+r.score,0),me:true};
 }
 module.exports={loadProgress,saveProgress,shopOpen,rankOpen,nextIndex,pendingGifts,claimGifts,buy,expand,replacementNeed,
-  rewardPlan,awardPlan,daily,recordBest,progressRank};
+  rewardPlan,awardPlan,daily,recordBest,progressRank,chestStatus,claimChest,DAILY_CHEST_GOLD};

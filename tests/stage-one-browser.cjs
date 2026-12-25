@@ -144,7 +144,8 @@ async function main() {
       audit.shots.push({name,baseline,...state});
     };
     const point=async (action,cell)=>{
-      const b=await page.evaluate(({action,cell})=>v36.ui.hits.find(hit=>hit.action===action&&(!cell||hit.detail.cell===cell))?.b,{action,cell});
+      const b=await page.evaluate(({action,cell})=>v36.ui.hits.find(hit=>hit.action===action&&
+        (cell===undefined||hit.detail===cell||hit.detail?.cell===cell))?.b,{action,cell});
       assert.ok(b,'Missing enabled target '+action+' '+cell);
       return {x:b.x+b.w/2,y:b.y+b.h/2};
     };
@@ -279,7 +280,7 @@ async function main() {
     await shot('09_full_layout','06_level01_completed_layout');
     await tap('flow');
     const flow=await value(()=>{const f=v36.state.round.flowVisual;return [f.lead,f.step,f.fill,f.harvestAt,f.duration];});
-    check('first-level native flow timeline',[240,180,160,2980,3800],flow);
+    check('first-level flow keeps the water timing and holds the three-star harvest',[240,180,160,2980,4260],flow);
     await page.waitForFunction(()=>v36.state.round.flowVisual?.elapsed>=590);
     await shot('10_flow','07_level01_flow');
     await page.waitForFunction(()=>v36.state.round.flowVisual?.elapsed>=3140);
@@ -343,7 +344,7 @@ async function main() {
     await tap('next');await see('lesson');
     check('next enters original level two teaching',2,await value(()=>v36.state.round.level.id));
     await page.reload();await see('home');await tap('levels');await see('levels');
-    await tap('level-enter');await see('');
+    await tap('level-jump',0);await tap('level-enter',0);await see('');
     await tap('cell',route[0]);await tap('cell',route[0]);
     await tap('cell',route[0]);await tap('cell',route[1]);await tap('cell',route[0]);
     check('older pipe click changes neither original placement nor queue',2,await value(()=>Object.keys(v36.state.round.pipes).length));

@@ -1,10 +1,11 @@
 const {rect,inset,centerX,craft,octagon}=require('./paint');
 const {LEVELS,sourceEntries,levelTerrain,landCount}=require('../shared/rules');
 const {ROLES,unlockedItem,itemArt,getItem}=require('../shared/catalog');
-const {replacementNeed}=require('../shared/progress');
+const {replacementNeed,DAILY_CHEST_GOLD}=require('../shared/progress');
 const {reviveSeconds,REVIVES_PER_ROUND,todayKey}=require('../scenes/campaign');
 
-const TITLES={preview:'地形预览',revive:'灌溉未完成',supply:'续建补给','free-supply':'每日免费补给',reward:'补给入包',ad:'正在加载广告'};
+const TITLES={preview:'地形预览',revive:'灌溉未完成',supply:'续建补给','free-supply':'额外补给',
+  'daily-chest':'每日补给',reward:'补给入包',ad:'正在加载广告'};
 const LEVEL_NAME=l=>'第 '+String(l.id).padStart(2,'0')+' 关  '+l.name;
 
 function drawCampaign(p,art,state,view,ui,{panel,heading,button,scroll}){
@@ -14,7 +15,7 @@ function drawCampaign(p,art,state,view,ui,{panel,heading,button,scroll}){
   const profile=state.profile,r=state.round,notice=state.notice;
   const available=kind=>view.adAvailable(kind);
   const h={preview:660,revive:available('rewarded')?474:390,
-    supply:420,'free-supply':390,reward:430,ad:190}[type];
+    supply:420,'free-supply':390,'daily-chest':306,reward:430,ad:190}[type];
   const b=panel(h), y=heading(b,title,{close:type==='ad'?null:'close'});
   const x=b.x+16,w=b.w-32,bottom=b.y+b.h-16;
   const row=(y,h=39)=>rect(x,y,w,h);
@@ -107,6 +108,20 @@ function drawCampaign(p,art,state,view,ui,{panel,heading,button,scroll}){
     },bottom-90);
     button(row(bottom-82,37),withAd?'revive-ad':'revive-free',withAd?'看广告 · 应急救援':'免费复活','green',null,!can);
     button(row(bottom-39,37),'revive-skip','不复活，查看结算','wood');return;
+  }
+  if(type==='daily-chest'){
+    const ready=view.dailyChestStatus()==='ready';
+    const extra=available('rewarded');
+    scrolling(y+4,140,top=>{
+      const card=row(top,130);
+      tile(card,ready);
+      image('coin',rect(centerX(card)-18,top+12,36,36));
+      text('金币 ×'+DAILY_CHEST_GOLD,centerX(card),top+68,21,'#824b25',{align:'center',weight:900});
+      copy(notice||(ready?'每天可免费领取一次。':'今日已领取，明天再来吧。'),top+87,{align:'center'});
+    },bottom-(extra?90:49));
+    if(extra)button(row(bottom-82,35),'chest-extra','额外补给','wood');
+    footer(ready?'领取补给':'返回村庄',ready?'chest-claim':'close');
+    return;
   }
   if(type==='free-supply'||type==='supply'){
     const free=type==='free-supply',can=available('rewarded'),ids=free?['time','cross']:['cross','bomb'];

@@ -21,7 +21,8 @@ function drawLobby(p,state,ui,viewport){
   if(!Object.prototype.hasOwnProperty.call(TITLES,type))return false;
   const {ctx,fill,shape,text,rule,image,gradient,plate,paper,wrap,width}=p;
   const {profile}=state, campaign=state.campaign;
-  const small=viewport.width<=380,fixed=type==='shop'||type==='prepare',shop=type==='shop';
+  const small=viewport.width<=380,levels=type==='levels',shop=type==='shop';
+  const fixed=shop||type==='prepare'||levels;
   const padding=small?16:22;
   const panelW=Math.min(460,viewport.width-(small?24:36)),w=panelW-padding*2;
   const title=type==='prepare'?'第 '+String(LEVELS[state.target].id).padStart(2,'0')+' 关 · 筹备':TITLES[type];
@@ -30,7 +31,7 @@ function drawLobby(p,state,ui,viewport){
   const {safeTop,safeBottom,height}=viewport;
   const available=height-safeTop-safeBottom,capped=Math.min(760,available*.9);
   const bagCount=profile.bag.filter(Boolean).length;
-  const start=shop?headH+58:fixed?headH:0;
+  const start=shop?headH+58:levels?headH+91:fixed?headH:0;
   const contentWidth=w-(fixed?4:0);
   const ink=(value,x,y,size,color=BODY,weight=400,align='left')=>text(value,x,y,size,color,{weight,align});
   const bodyWidth=contentWidth;
@@ -141,6 +142,7 @@ function drawLobby(p,state,ui,viewport){
   }
 
   let footer;
+  const levelOffsets=new Map();
   if(shop){
     gap(8);section('我的背包',bagCount+' / '+profile.capacity+' 格');bag();gap(8);
     const price=EXPAND_PRICES[profile.capacity],canBuySlot=!!price&&profile.gold>=price;
@@ -254,29 +256,37 @@ function drawLobby(p,state,ui,viewport){
     if(state.notice){gap(7);prose(state.notice,11,18.15,800,NOTE);}
     gap(16);buttons([['回到村庄','close',{icon:4}],['前往商店','shop',{icon:5,kind:'green'}]]);
   }else if(type==='levels'){
-    prose('通关后解锁下一关。前几关固定阿石，商店和角色随进度解锁。');gap(7);
-    buttons([['查看已解锁地形','preview',{}]]);gap(6);
-    const selected=state.home?nextIndex(profile):state.round?.index;
+    const selected=nextIndex(profile);
     for(const [i,l] of LEVELS.entries()){
-      const locked=i>profile.unlocked,active=i===selected,metadata=lines(farm(l)+' · '+theme(l)+' · '+(locked?'未解锁':l.challenge),
+      const locked=i>profile.unlocked,active=i===selected,best=profile.bestByLevel[l.id];
+      if(state.levelFilter&&(locked||best?.stars===3))continue;
+      const metadata=lines(farm(l)+' · '+theme(l)+(locked?'':'\n'+l.challenge),
         bodyWidth-52,11,21,400,locked?'#70654f':active?'#dce8b9':'#8a6949');
-      const height=43+metadata.rows.length*21;
+      const badge=active?'当前关卡':best?.stars===3?'★ 三星':best?.stars?'★'.repeat(best.stars):'';
+      const height=(badge?59:43)+metadata.rows.length*21;
+      levelOffsets.set(i,y);
       add(height,(x,top)=>{
         const b=rect(x,top,bodyWidth,height);
         plate(b,'',{kind:active?'green':'wood',disabled:locked,pressed:ui.pressed==='level-enter'&&ui.pressedDetail===i});
         ctx.save();if(locked)ctx.globalAlpha=.8;
         ink(levelName(l),x+12,top+21,15,locked?'#70654f':active?'#fff4d3':'#4c301a',800);
-        paragraph(metadata,x+12,top+31);
-        const best=profile.bestByLevel[l.id];
-        if(best?.stars)ink('★'.repeat(best.stars),x+bodyWidth-35,top+17,11,active?'#fff0be':'#79532a',800,'right');
-        image(locked?'lock':'next',rect(x+bodyWidth-31,top+(height-19)/2,19,19));
+        if(badge){
+          const tag=rect(x+12,top+31,width(badge,11,800)+15,16);
+          shape(tag,(w,h)=>octagon(w,h,3),active?'#f0d287':best?.stars===3?'#ffde83':'#e3c697');
+          ink(badge,centerX(tag),tag.y+8,11,'#684421',800,'center');
+        }
+        paragraph(metadata,x+12,top+(badge?48:31));
+        const markerY=top+(height-19)/2-(locked?8:0);
+        image(locked?'lock':'next',rect(x+bodyWidth-31,markerY,19,19));
+        if(locked)ink('未解锁',x+bodyWidth-21,markerY+27,10,'#594b36',800,'center');
         ctx.restore();
         if(!locked)ui.hit('level-enter',b,i);
       });
-      if(i+1<LEVELS.length)gap(8);
+      gap(8);
     }
-    gap(8);buttons([['村庄','home',{icon:4,size:14}],['排行榜','rank',{icon:7,size:14,disabled:!rankOpen(profile)}]],41);
-    gap(16);buttons([[state.home?'回到村庄':'返回结算','close',{icon:4,kind:'green'}]]);
+    if(!levelOffsets.size)prose('已解锁的关卡都拿到三星了。',13,25,750);
+    footer=[[state.home?'回到村庄':'返回结算','close',{icon:4,size:13}],
+      ['排行榜','rank',{icon:7,size:13,disabled:!rankOpen(profile)}]];
   }else if(type==='rank'){
     const progress=state.rankTab!=='single',index=state.rankLevel||1,remote=state.rankRows||[];
     const standard=profile.bestByLevel[index]?.standard;
@@ -329,7 +339,7 @@ function drawLobby(p,state,ui,viewport){
     return letters.join('')+'…';
   }
 
-  const desired=fixed?start+y+3+59+padding:y+padding;
+  const desired=levels?capped:fixed?start+y+3+59+padding:y+padding;
   const h=Math.min(capped,desired),b=rect((viewport.width-panelW)/2,safeTop+(available-h)/2,panelW,h);
   const x=b.x+padding;
   ui.panelContains=(px,py)=>contains(b,px,py);
@@ -338,6 +348,11 @@ function drawLobby(p,state,ui,viewport){
   const clip=rect(x,b.y+(fixed?start:5),w,Math.max(0,b.h-(fixed?start+59+padding:10)));
   const contentHeight=fixed?y+3:y+padding-5;
   ui.scrollBox=clip;ui.scrollLimit=Math.max(0,contentHeight-clip.h);
+  if(levels&&Number.isInteger(state.levelJump)){
+    const key=[...levelOffsets.keys()].find(i=>i>=state.levelJump);
+    state.modalScroll=clamp(levelOffsets.get(key)??0,0,ui.scrollLimit);
+    state.levelJump=null;
+  }
   const offset=clamp(state.modalScroll,0,ui.scrollLimit);
   const origin=b.y+start-offset;
   ctx.save();ctx.beginPath();ctx.rect(clip.x,clip.y,clip.w,clip.h);ctx.clip();
@@ -359,6 +374,22 @@ function drawLobby(p,state,ui,viewport){
   }
   if(fixed){
     heading(x,b.y+padding);
+    if(levels){
+      const top=b.y+headH+1;
+      const nav=cells(x,top,5,4,34);
+      const visible=[...levelOffsets].filter(([,top])=>top<=offset+1).at(-1)?.[0];
+      for(const [group,box] of nav.entries()){
+        const first=group*10,last=Math.min(LEVELS.length,first+10);
+        const destination=[...levelOffsets.keys()].find(i=>i>=first&&i<last);
+        button(box,(first+1)+'–'+last,'level-jump',{detail:destination,size:11,
+          kind:Math.floor(visible/10)===group?'green':'wood',disabled:destination==null});
+      }
+      const second=cells(x,top+42,2,8,36);
+      button(second[0],'地形预览','preview',{size:13});
+      button(second[1],state.levelFilter?'显示全部':'未满三星','level-filter',
+        {size:13,kind:state.levelFilter?'green':'wood'});
+      rule(x,top+85,w,'#b79a67');
+    }
     if(shop){
       const nav=rankOpen(profile),navGap=viewport.width<=350?4:6,homeW=viewport.width<=350?58:66;
       const rankW=nav?76:0,top=b.y+headH,purse=w-homeW-navGap-(nav?rankW+navGap:0);

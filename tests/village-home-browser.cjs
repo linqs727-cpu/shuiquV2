@@ -148,15 +148,16 @@ async function main() {
       results.push({width,height,top,bottom,hits});
       if (before) continue;
       const settingLabel = await checkHomeHeader(27,width,top,220,hits.settings);
-      assert.ok(!hits['free-supply']);
+      assert.ok(hits['daily-chest']);
       for (const label of [...locations,'settings','continue','preview']) {
         const b = hits[label];
         assert.ok(b && b.w >= 40 && b.h >= 24, width+' '+label);
         assert.ok(b.x >= 0 && b.x+b.w <= width && b.y >= top && b.y+b.h <= height-bottom, width+' '+label);
       }
       const intersects = (a,b) => a.x<b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y;
-      for (const [i,a] of locations.entries()) {
-        for (const b of [...locations.slice(i+1),'continue','preview']) {
+      const interactiveLocations=[...locations,'daily-chest'];
+      for (const [i,a] of interactiveLocations.entries()) {
+        for (const b of [...interactiveLocations.slice(i+1),'continue','preview']) {
           assert.equal(intersects(hits[a],hits[b]),false,`${width} ${a}/${b}`);
         }
       }
@@ -207,7 +208,7 @@ async function main() {
       await checkPreview(320,49);
       await load(0);
       const fresh = await getHits();
-      assert.ok(fresh.levels&&!fresh.shop&&!fresh.bag&&!fresh.rank&&!fresh['free-supply']);
+      assert.ok(fresh.levels&&!fresh.shop&&!fresh.bag&&!fresh.rank&&!fresh['daily-chest']);
       await checkHomeHeader(0,320,0,0,fresh.settings);
       const lockedLabels = await page.evaluate(() => window.villageLabels);
       for(const name of ['杂货铺','仓库','排行榜','免费领取']) {
