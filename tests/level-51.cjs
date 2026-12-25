@@ -80,6 +80,7 @@ fs.writeFileSync(batchFile, JSON.stringify(nextDraft));
 assert.throws(() => buildPreview({ appendFiles: [batchFile] }), /连续追加/);
 const app50 = gameAt(preview50, 49);
 const app51 = gameAt(preview51, 49);
+assert.equal(typeof require(path.join(preview51, 'app.js')).buildGame, 'function');
 assert.equal(app50.rules.LEVELS.length, 50);
 assert.equal(app51.rules.LEVELS.length, 51);
 assert.deepEqual(app51.rules.LEVELS.slice(0, 50), app50.rules.LEVELS);

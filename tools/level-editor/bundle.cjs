@@ -4,7 +4,7 @@ const { createHash } = require('node:crypto');
 
 const root = path.resolve(__dirname, '../..');
 const native = [
-  'game/shared/catalog.js', 'game/shared/levels.js', 'game/shared/level-config.js',
+  'game/shared/catalog.js', 'game/shared/levels.js', 'game/shared/level-config.js', 'game/shared/level-copy.js',
   'game/shared/level-pack.js', 'game/shared/rules.js', 'game/shared/progress.js',
   'game/scenes/session.js', 'game/scenes/campaign.js', 'game/scenes/tools.js',
 ];

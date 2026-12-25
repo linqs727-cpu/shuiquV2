@@ -8,7 +8,7 @@ const campaignPack = require('../../game/shared/level-pack');
 
 const project = path.resolve(__dirname, '../../game');
 const runtimeEntries = [
-  'assets', 'audio', 'platform', 'scenes', 'shared', 'ui',
+  'assets', 'audio', 'opening', 'platform', 'scenes', 'shared', 'ui',
   'app.js', 'game.js', 'game.json', 'project.config.json', 'service.config.js',
 ];
 

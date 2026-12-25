@@ -20,6 +20,7 @@ __pycache__/
 Thumbs.db
 
 # Generated/test release packages and acceptance captures
+.v39-preview/
 *.zip
 *.bundle
 /换机备份/
