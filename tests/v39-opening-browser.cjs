@@ -63,6 +63,7 @@ function prepareHost(config){
   const create=wx.createWebAudioContext;
   wx.createWebAudioContext=()=>{
     const context=create();
+    eventsV39.push({type:'audio-context'});
     if(config.holdAuthorization){
       const nativeState=Object.getOwnPropertyDescriptor(BaseAudioContext.prototype,'state').get;
       const resume=context.resume.bind(context);
@@ -186,7 +187,9 @@ async function main(){
       await load({noCapsule:true,holdPackage:true});
       await page.waitForFunction(()=>window.releaseV39&&window.skipCenter);
       assert.deepEqual(await evaluate(()=>skipCenter),[335.5,72]);
+      assert.ok(!(await entries()).some(event=>event.type==='audio-context'));
       await skip();await finished();
+      assert.ok((await entries()).some(event=>event.type==='audio-context'));
       await evaluate(()=>releaseV39());
       assert.equal(await evaluate(()=>v36.state.overlay),'home');
     });

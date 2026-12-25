@@ -13,7 +13,7 @@ function createWechat(wx) {
     return elapsed;
   }
   let audioUnavailable = false;
-  function report(scope, error) { console.warn('[V36] ' + scope, error?.message || error || ''); }
+  function report(scope, error) { console.warn('[V36] ' + scope, error?.message || error?.errMsg || error || ''); }
   function viewport() {
     const info = typeof wx.getWindowInfo === 'function' ? wx.getWindowInfo() : wx.getSystemInfoSync();
     const width=info.windowWidth, height=info.windowHeight, safe=info.safeArea;

@@ -4,7 +4,7 @@ const path = require('node:path');
 const { createSound } = require('../game/audio/original');
 const { createWechat } = require('../game/platform/wechat');
 
-const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
+const flush = () => new Promise(resolve => setImmediate(resolve));
 const noop = () => {};
 
 function context({ compressor = true, state = 'running', blockedFirstResume = false } = {}) {
@@ -120,6 +120,26 @@ async function main() {
   assert.ok(gated.started.some(n => n.frequency));
   assert.equal(gated.started.filter(n => n.loop).length, 1);
 
+  const running = context();
+  const gesture = fixture(() => running);
+  gesture.sound.unlock();
+  assert.equal(running.resumeCount, 0);
+  gesture.sound.unlock(true);
+  await flush();
+  gesture.sound.unlock(true);
+  assert.equal(running.resumeCount, 1, 'a running context is explicitly resumed on the first gesture');
+
+  const noNoise = context();
+  noNoise.createBuffer = () => { throw new Error('PCM allocation unavailable'); };
+  const degraded = fixture(() => noNoise);
+  degraded.sound.unlock(true);
+  degraded.sound.play('click');
+  await flush();
+  assert.deepEqual(degraded.reports, ['audio effects buffer']);
+  assert.ok(noNoise.started.some(n => n.frequency), 'click tone still plays without the noise layer');
+  assert.ok(noNoise.started.some(n => n.loop), 'BGM still plays without the noise layer');
+  assert.ok(degraded.sound.openingMixer(), 'the opening mixer is independent of the noise buffer');
+
   const broken = context(), replacement = context();
   broken.createGain = () => { throw new Error('native graph unavailable'); };
   let attempts = 0;
@@ -147,6 +167,6 @@ async function main() {
   listeners.begin(); listeners.hide(); listeners.end(); listeners.show();
   assert.deepEqual(events, [['audio interrupted', true], ['app hidden', true],
     ['audio interrupted', false], ['app hidden', false]]);
-  console.log('PASS audio lifecycle: native activation retry, fallback mixer, interruption, foreground, and mute.');
+  console.log('PASS audio lifecycle: gesture activation, limiter and PCM fallback, interruption, foreground, and mute.');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

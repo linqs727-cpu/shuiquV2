@@ -9,13 +9,18 @@ function createSound(host,state,P,isOpening=()=>false) {
  let S,homeActive,overlayType;
  const CELEBRATION_PCM = {};
 const SFX=(()=>{
- let audio=null,master=null,noiseBuffer=null,water=null,muted=false,resuming=null,generation=0,interrupted=false;
+ let audio=null,master=null,noiseBuffer=null,water=null,muted=false,resuming=null,generation=0,interrupted=false,gestureResumed=false;
  const active=new Set(),recent=new Map(),channels=new Map(),epochs={effects:0,villager:0,ambience:0,music:0};
+ const reported=new Set();
  const buses={};let route='effects',ambientMode='',ambientNext=0,ambientWind=null,villageNext=0,crowdUntil=0;
  let musicBuffer=null,musicLoading=null,musicFailed=false,music=null,musicOffset=0;const musicTails=new Set();
  const channelOn=ch=>ch==='effects'?P.effectsEnabled!==false:ch==='villager'?P.villagersEnabled!==false:ch==='music'?P.musicEnabled!==false:P.ambienceEnabled!==false;
  const available=()=>P.soundEnabled!==false&&!state().hidden&&!interrupted;
  const PLAY_VOLUME=.45;
+ function reportOnce(scope,error){
+  if(reported.has(scope))return;
+  reported.add(scope);host.report(scope,error);
+ }
  function connectOutput(context,gain){
   let limiter;
   try{
@@ -25,7 +30,7 @@ const SFX=(()=>{
   }catch(error){
    try{limiter?.disconnect()}catch(e){}
    gain.connect(context.destination);
-   host.report('audio limiter unavailable',error);
+   reportOnce('audio limiter unavailable',error);
   }
  }
  function initialize(){
@@ -37,33 +42,41 @@ const SFX=(()=>{
    for(const ch of Object.keys(epochs)){
     const bus=context.createGain();bus.gain.value=channelOn(ch)?1:0;bus.connect(gain);inputs[ch]=bus;
    }
-   const buffer=context.createBuffer(1,Math.ceil(context.sampleRate*2),context.sampleRate);
-   const data=buffer.getChannelData(0);let seed=9137;
-   for(let i=0;i<data.length;i++){seed=(seed*1664525+1013904223)>>>0;data[i]=(seed/4294967296)*2-1}
    connectOutput(context,gain);
-   Object.assign(buses,inputs);audio=context;master=gain;noiseBuffer=buffer;
+   Object.assign(buses,inputs);audio=context;master=gain;
   }catch(error){
    try{Promise.resolve(context.close?.()).catch(()=>{})}catch(e){}
    throw error;
   }
+  try{
+   const buffer=context.createBuffer(1,Math.ceil(context.sampleRate*2),context.sampleRate);
+   const data=buffer.getChannelData(0);let seed=9137;
+   for(let i=0;i<data.length;i++){seed=(seed*1664525+1013904223)>>>0;data[i]=(seed/4294967296)*2-1}
+   noiseBuffer=buffer;
+  }catch(error){reportOnce('audio effects buffer',error)}
  }
  function unlock(retry=false){
   if(!available())return;
+  if(!audio){
+   try{initialize()}catch(error){reportOnce('audio initialization',error);return}
+  }
+  if(!audio)return;
   try{
-   if(!audio)initialize();
-   if(!audio)return;
-   if((audio.state==='suspended'||audio.state==='interrupted')&&(!resuming||retry)){
-    // Touch start can leave a native resume pending. Touch end is another
-    // activation opportunity, so it can retry without waiting for that promise.
-    const pending=Promise.resolve(audio.resume()).catch(error=>{if(retry)host.report('audio resume',error)}).then(()=>{
+   const status=audio.state;
+   // Confirm activation in a gesture even if the native context already reports running.
+   const needsResume=status==='suspended'||status==='interrupted'||(retry&&!gestureResumed&&status==='running');
+   if(needsResume&&(!resuming||retry)){
+    const pending=Promise.resolve(audio.resume()).then(()=>{
+     if(resuming===pending&&retry)gestureResumed=audio.state==='running';
+    }).catch(error=>reportOnce('audio resume',error)).then(()=>{
      if(resuming!==pending)return;
      resuming=null;
-     try{syncAmbience()}catch(error){host.report('audio resume',error)}
+     try{syncAmbience()}catch(error){reportOnce('audio ambience playback',error)}
     });
     resuming=pending;
    }
-   else if(audio.state==='running')syncAmbience();
-  }catch(e){host.report('audio initialization',e);}
+   else if(status==='running')syncAmbience();
+  }catch(error){reportOnce('audio resume',error);}
  }
  function restore(){if(audio)unlock()}
  function interruption(value){
@@ -96,6 +109,7 @@ const SFX=(()=>{
   o.connect(g);g.connect(output());cleanup(o,g);o.start(t);o.stop(t+dur+.015);
  }
  function noise(t,dur,amp,fc=1000,type='bandpass',q=.8,fade=.006){
+  if(!noiseBuffer)return;
   const n=source(audio.createBufferSource()),f=audio.createBiquadFilter(),g=audio.createGain();
   n.buffer=noiseBuffer;f.type=type;f.frequency.value=fc;f.Q.value=q;
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(amp,t+fade);
@@ -157,11 +171,11 @@ const SFX=(()=>{
    const now=audio.currentTime,interval=name==='villageHover'?.13:name==='invalid'?.16:name==='click'?.055:name==='place'?.045:.06;
    if(now-(recent.get(name)??-100)<interval)return;
    recent.set(name,now);inChannel('effects',()=>cues[name](now+.008,detail));
-  }catch(e){/* Ignore unavailable/busy audio hardware. */}
+  }catch(error){reportOnce('audio effect playback',error)}
  }
  // A sustained, quietly bubbling flow accompanies (and ends with) the actual water animation.
  function startWater(seconds){
-  stopWater();if(!ready()||!channelOn('effects'))return;
+  stopWater();if(!ready()||!channelOn('effects')||!noiseBuffer)return;
   try{
    const t=audio.currentTime+.008,end=t+Math.max(.3,Math.min(4.5,seconds));
    const n=source(audio.createBufferSource()),f=audio.createBiquadFilter(),g=audio.createGain();
@@ -183,7 +197,7 @@ const SFX=(()=>{
   try{const t=audio.currentTime;w.g.gain.cancelScheduledValues(t);w.g.gain.setTargetAtTime(.0001,t,.018);w.n.stop(t+.065);w.lfo.stop(t+.065)}catch(e){}
  }
  function halt(){
-  generation++;resuming=null;stopWater();for(const ch of Object.keys(epochs))stopChannel(ch);active.clear();channels.clear();recent.clear();
+  generation++;resuming=null;gestureResumed=false;stopWater();for(const ch of Object.keys(epochs))stopChannel(ch);active.clear();channels.clear();recent.clear();
  }
  function applySetting(){
   muted=P.soundEnabled===false;
@@ -252,6 +266,7 @@ const SFX=(()=>{
   for(let i=0;i<3;i++)tone(t+i*.125,3010,2870,.038,.008,'sine',.006);
  }
  function wind(mode){
+  if(!noiseBuffer)return;
   const n=source(audio.createBufferSource()),f=audio.createBiquadFilter(),g=audio.createGain(),lfo=source(audio.createOscillator()),deep=audio.createGain(),t=audio.currentTime+.01;
   n.buffer=noiseBuffer;n.loop=true;f.type='lowpass';f.frequency.value=mode==='village'?570:410;f.Q.value=.2;
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(mode==='village'?.074:.036,t+.6);
@@ -313,11 +328,12 @@ const SFX=(()=>{
  }
  function loadMusic(){
   if(musicBuffer||musicLoading||musicFailed||!audio)return;
-  try{
-   musicLoading=host.readBinary('assets/audio/original/田埂微风_BGM.mp3').then(bytes=>decode(audio,bytes)).then(buffer=>{
-    musicBuffer=buffer;musicLoading=null;syncMusic();
-   }).catch(error=>{musicFailed=true;musicLoading=null;host.report('BGM decode',error)});
-  }catch(e){musicFailed=true;musicLoading=null;host.report('BGM decode',e)}
+  let step='BGM read';
+  musicLoading=Promise.resolve().then(()=>host.readBinary('assets/audio/original/田埂微风_BGM.mp3')).then(bytes=>{
+   step='BGM decode';return decode(audio,bytes);
+  }).then(buffer=>{
+   musicBuffer=buffer;musicLoading=null;syncMusic();
+  }).catch(error=>{musicFailed=true;musicLoading=null;reportOnce(step,error)});
  }
  function syncMusic(){
   try{
@@ -340,7 +356,7 @@ const SFX=(()=>{
    const m={n,g,start,offset,target};music=m;
    n.onended=()=>{if(music===m)music=null;releaseMusic(m)};
    n.start(start,offset);
-  }catch(e){if(music)stopMusic(true)}
+  }catch(error){if(music)stopMusic(true);reportOnce('BGM playback',error)}
  }
  function openingMixer(){
   if(!audio||!available())return null;

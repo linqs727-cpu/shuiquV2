@@ -119,7 +119,7 @@ function createVillageOpening(host,state,sound){
     }
     const wasSkip=inside(skipBox,x,y);
     touches.set(id,{attempt,wasSkip});
-    if(!wasSkip)audio.unlock();
+    if(!wasSkip)sound.unlock(true);
     return true;
   }
   function up(id,x,y){
@@ -127,8 +127,8 @@ function createVillageOpening(host,state,sound){
     const touch=touches.get(id);
     touches.delete(id);
     if(attempt&&touch.attempt===attempt){
+      sound.unlock(true);
       if(touch.wasSkip&&inside(skipBox,x,y))finish('skip');
-      else audio.unlock();
     }
     return true;
   }

@@ -107,7 +107,7 @@ function createOpeningAudio(host,sound,profile,assetPath){
     }
   }
 
-  return {begin,update,finish,stopTails,unlock:()=>{if(session)sound.unlock(true);}};
+  return {begin,update,finish,stopTails};
 }
 
 module.exports={createOpeningAudio};
