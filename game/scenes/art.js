@@ -5,7 +5,7 @@ const VILLAGE_WIDTH = 320;
 const VILLAGE_HEIGHT = 500;
 // Native pixel bounds measured around each building's ground-level anchor.
 const VILLAGE_LANDMARKS = {
- shop:[116,96], bag:[109,87], levels:[152,129], rank:[92,74], 'free-supply':[48,34],
+ shop:[116,96], bag:[109,87], levels:[152,129], rank:[92,74], 'free-supply':[62,39],
 };
 
 function drawArt(host, img) {
@@ -630,8 +630,21 @@ function paintVillage(c,irrigated,layers,height,plots){
   F('#81936b',215,207,66,1);F('#374a38',202,216,92,4);
   pixelPlant(c,207,265,'#82a05a');pixelPlant(c,289,265,'#8fa05d');
  });
- // Well and free-supply supplies in the southeastern clearing.
- landmark('free-supply',248,357,()=>{shade(228,325,40,33);imgFit(c,'spring',233,328,30,29);crate(229,344,10);crate(261,346,9);});
+ // A brass-latched supply chest with two small crates at its base.
+ landmark('free-supply',0,0,()=>{
+  shade(-31,-9,62,8);
+  F('#503b2a',-25,-25,50,23);
+  F('#a06b43',-23,-23,46,19);F('#c18b51',-22,-20,44,13);
+  F('#8e5c37',-22,-12,44,2);F('#714a31',-23,-6,46,2);
+  poly('#503b2a',[[-28,-23],[-25,-32],[-18,-39],[18,-39],[25,-32],[28,-23]]);
+  poly('#bc8852',[[-25,-25],[-22,-32],[-16,-37],[16,-37],[22,-32],[25,-25]]);
+  F('#e2b577',-16,-36,32,3);F('#8b5e3d',-23,-28,46,3);
+  for(const x of [-18,13]){
+   F('#725033',x-1,-37,7,33);F('#b88d57',x,-36,5,31);F('#e1b374',x,-35,2,29);
+  }
+  F('#513d28',-5,-27,10,12);F('#e8bd6c',-4,-26,8,9);F('#fff0a9',-3,-25,6,2);F('#60452e',-1,-22,2,4);
+  crate(-31,-12,12);crate(22,-10,9);
+ });
  // Pondside tiny stones, flowers and garden tools; intentional gaps leave hotspots readable.
  for(const [x,y,s] of [[41,upper-90,9],[158,upper-24,8],[196,upper-25,7],[195,mid+43,10],[209,lower+25,7],[98,lower+28,8],[254,height-53,8]]){
   if(y>0&&!byPlot(x,y,s,s))rock(c,x,y,s);

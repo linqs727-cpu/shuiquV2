@@ -21,14 +21,14 @@ function homeLayout(m){
   const signH=small?26:28;
   const upperY=top+span*.38;
   const lowerY=bottom-signH-2;
-  const supplyY=upperY+signH+clamp((lowerY-upperY-signH)*.19,24,46);
+  const supplyY=upperY+signH+clamp((lowerY-upperY-signH)*.19,38,54);
   const lowerTop=supplyY+signH+10;
   const positions={
     shop:[.284,upperY,top,.37],
     bag:[.743,upperY,top,.36],
     levels:[.274,lowerY,lowerTop,.43],
     rank:[.745,lowerY,lowerTop,.35],
-    'free-supply':[.514,supplyY,upperY+signH+8,.145],
+    'free-supply':[.514,supplyY,upperY+signH+8,.18],
   };
   const plots={};
   for(const [id,[cx,y,minimum,maxW]] of Object.entries(positions)){
