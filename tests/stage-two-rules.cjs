@@ -108,6 +108,33 @@ check('one profile cleared all twenty levels through ordinary actions',first.s.p
 check('fixed debut roles',report.progression.filter(row=>[8,10,12].includes(row.id)).map(row=>row.role),[1,2,3]);
 
 async function services(){
+for(const index of [0,5,49]){
+  const free=harness({introSeen:true,rewards:cleared(index),lessons});
+  const round=free.level(index),counter=daily(free.s.profile,clock);
+  Object.assign(counter,{exposures:12,revive:4});
+  const failedBoard=structuredClone(round.pipes),queue=[...round.queue],bag=[...round.bag];
+  for(const used of [1,2]){
+    free.flow();
+    assert.equal(free.s.overlay,'revive');
+    assert.equal(round.result.committed,undefined);
+    const before=round.remaining;
+    free.tap('revive-ad');
+    assert.equal(round.revives,used-1);
+    free.tap('revive-free');free.tap('revive-free');free.dismiss();
+    check('free revive '+used+' on level '+(index+1),
+      [round.revives,round.remaining,round.repair.left,round.pipes,round.queue,round.bag],
+      [used,before+Math.max(10,Math.round(round.base*.5)),2,failedBoard,queue,bag]);
+    free.tap('repair-finish');
+  }
+  free.flow();
+  check('third failure settles without ad or free revive',[free.s.overlay,round.result.committed,free.calls,counter.revive,counter.exposures],
+    ['result',true,[],4,12]);
+  free.tap('supply');free.tap('free-supply');
+  assert.equal(free.s.overlay,'result');
+  free.tap('retry');
+  assert.equal(free.s.round.revives,0);
+}
+
 const stock=harness({rewards:cleared(15),gold:160,bag:['time','bomb','cross','hammer','rotate','compass'],
   capacity:6,gifted:['rotate','time','bomb']},{ads:true});
 const {s,tap,wait}=stock;
@@ -202,7 +229,7 @@ const adFactory=(kind)=>()=>{
   ads.push(handle);return handle;
 };
 const gateway=createServices({createRewardedVideoAd:adFactory('rewarded'),createInterstitialAd:adFactory('interstitial')},
-  {rewardedAdUnitId:'test',interstitialAdUnitId:'test'});
+  {adsEnabled:true,rewardedAdUnitId:'test',interstitialAdUnitId:'test'});
 let operation=gateway.play('rewarded');
 const rewarded=ads[0];
 rewarded.event({isEnded:false});
@@ -238,8 +265,14 @@ const bannerGateway=createServices({createBannerAd:options=>{
   style=options.style;
   return {style,onResize:fn=>{resizeBanner=fn;},onLoad:fn=>{loadBanner=fn;},onError:noop,
     show:()=>{shown++;},destroy:()=>{destroyed++;}};
-}},{bannerAdUnitId:'banner-fixture'});
+}},{adsEnabled:true,bannerAdUnitId:'banner-fixture'});
 const viewport={width:390,height:844,safeBottom:34,safeTop:44};
+const hiddenAds=createServices({createRewardedVideoAd:adFactory('rewarded'),createInterstitialAd:adFactory('interstitial'),
+  createBannerAd:()=>assert.fail('disabled ad cannot create a banner')},
+{adsEnabled:false,rewardedAdUnitId:'test',interstitialAdUnitId:'test',bannerAdUnitId:'test'});
+check('disabled ad settings override all configured ad IDs',
+  [hiddenAds.available('rewarded'),hiddenAds.available('interstitial'),hiddenAds.setBanner(true,viewport),await hiddenAds.play('rewarded')],
+  [false,false,0,{status:'error',shown:false}]);
 check('banner first reserves no space until exact size is known',bannerGateway.setBanner(true,viewport),0);
 loadBanner();resizeBanner({width:320,height:78});
 check('banner reserves height at safe-area bottom',[bannerGateway.setBanner(true,viewport),style.left,style.top],[86,35,732]);
@@ -247,7 +280,7 @@ await Promise.resolve();
 bannerGateway.setBanner(false,viewport);
 check('banner detaches on gameplay',[shown,destroyed],[1,1]);
 
-const out=path.join(root,'阶段二验收','规则与交易记录.json');
+const out=process.env.V36_RULES_OUTPUT||path.join(root,'阶段二验收','规则与交易记录.json');
 fs.writeFileSync(out,JSON.stringify(report,null,2));
 console.log('PASS',report.checks.length,'checks,',report.progression.length,'levels through normal actions');
 }

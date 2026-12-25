@@ -321,7 +321,7 @@ async function main() {
     await tap('result');await see('result');await tap('retry');await see('');
     await tap('discard');check('discard advances real queue and consumes one attempt',1,await value(()=>v36.state.round.discards));
     await shot('14_discard','11_首关弃件后');
-    await tap('flow');await tap('flow');await see('result');await wait(800);
+    await tap('flow');await tap('flow');await see('revive');await tap('revive-skip');await see('result');await wait(800);
     check('skip commits failure without paying',[0,0,6],await value(()=>{
       const s=v36.state;return [s.round.result.cnt,s.round.result.stars,s.profile.gold];
     }));
@@ -361,7 +361,8 @@ async function main() {
     await wait(300);check('background freezes timer',pause,await value(()=>v36.state.round.remaining));
     await page.evaluate(()=>hostSignal('show'));
     await page.evaluate(()=>{clockOffset+=100000;});
-    await see('result');check('timeout starts and completes actual flow',true,await value(()=>v36.state.round.result.committed));
+    await see('revive');await tap('revive-skip');await see('result');
+    check('timeout starts and completes actual flow',true,await value(()=>v36.state.round.result.committed));
     await tap('home');await see('home');await tap('settings');await see('settings');
     await page.evaluate(()=>{
       const b=v36.ui.hits.find(hit=>hit.detail==='reduceMotion').b;

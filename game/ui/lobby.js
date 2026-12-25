@@ -68,7 +68,7 @@ function drawLobby(p,state,ui,viewport){
   function section(label,hint){
     add(19,(x,top)=>{
       ink(label,x,top+9.5,14,LABEL,800);
-      ink(hint,x+bodyWidth,top+9.5,11,'#836748',400,'right');
+      if(hint)ink(hint,x+bodyWidth,top+9.5,11,'#836748',400,'right');
     });
     gap(6);
   }
@@ -127,7 +127,7 @@ function drawLobby(p,state,ui,viewport){
   function gifts(){
     const pending=pendingGifts(profile);
     if(!pending.length)return;
-    gap(8);section('待领取教学赠礼','无需观看广告');
+    gap(8);section('待领取教学赠礼','');
     productRows(pending.map(id=>({item:getItem(id),name:getItem(id).name+' ×1',desc:'可稍后领取',
       label:bagCount===profile.capacity?'选择替换领取':'领取赠礼',action:'gift-reward',icon:15})));
   }
@@ -164,16 +164,17 @@ function drawLobby(p,state,ui,viewport){
     prose([state.notice,full?'背包已满，使用道具后才能继续购买。':state.notice?'':'每个道具占 1 格，相同道具不叠加。',
       pendingGifts(profile).length?'教学赠礼可替换领取，或在背包腾出空位后自动发放。':''].filter(Boolean).join(' '),11,18.15,700,'#577443');
     gifts();
-    gap(8);section('每日免费补给','自愿看广告');
-    const counter=campaign.dailyStatus();
-    productRows(['time','cross'].map(id=>{
-      const claimed=counter[todayKey(id)]>=1,locked=!unlockedItem(profile,id);
-      return {item:getItem(id),name:getItem(id).name+' ×1',desc:'今日 '+Number(claimed)+' / 1 · 村庄与商店共用',
-        locked,disabled:!campaign.adAvailable('rewarded')||!campaign.freeEligible(id),
-        action:'free-reward',icon:locked?'lock':claimed?25:full?26:17,label:locked?'第 '+ITEM_UNLOCK[id]+' 关解锁':
-          claimed?'今日已领':full?'选择替换领取':'看广告领取'};
-    }));
-    if(!campaign.adAvailable('rewarded')){gap(7);prose('激励视频广告位尚未配置。',11,18.15,400,NOTE);}
+    if(campaign.adAvailable('rewarded')){
+      gap(8);section('每日免费补给','自愿看广告');
+      const counter=campaign.dailyStatus();
+      productRows(['time','cross'].map(id=>{
+        const claimed=counter[todayKey(id)]>=1,locked=!unlockedItem(profile,id);
+        return {item:getItem(id),name:getItem(id).name+' ×1',desc:'今日 '+Number(claimed)+' / 1 · 村庄与商店共用',
+          locked,disabled:!campaign.freeEligible(id),
+          action:'free-reward',icon:locked?'lock':claimed?25:full?26:17,label:locked?'第 '+ITEM_UNLOCK[id]+' 关解锁':
+            claimed?'今日已领':full?'选择替换领取':'看广告领取'};
+      }));
+    }
     const fromPrep=state.shopOrigin==='prepare';
     const failed=state.shopOrigin==='result'&&state.target===state.round?.index&&!state.round?.result?.passed;
     footer=[

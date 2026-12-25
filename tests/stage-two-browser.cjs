@@ -20,8 +20,8 @@ function extras(){
       load:()=>adResult==='failed'?Promise.reject(new Error('fixture')):Promise.resolve()};
   }
 }
-const config="rewardedAdUnitId:'', interstitialAdUnitId:''";
-const program=run.replace(config,"rewardedAdUnitId:'test-reward', interstitialAdUnitId:'test-interstitial'");
+const config="adsEnabled:false, rewardedAdUnitId:'', interstitialAdUnitId:''";
+const program=run.replace(config,"adsEnabled:true, rewardedAdUnitId:'test-reward', interstitialAdUnitId:'test-interstitial'");
 
 async function main(){
   assert.notEqual(program,run);

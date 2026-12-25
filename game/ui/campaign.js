@@ -2,7 +2,7 @@ const {rect,inset,centerX,craft,octagon}=require('./paint');
 const {LEVELS,sourceEntries,levelTerrain,landCount}=require('../shared/rules');
 const {ROLES,unlockedItem,itemArt,getItem}=require('../shared/catalog');
 const {replacementNeed}=require('../shared/progress');
-const {reviveSeconds,todayKey}=require('../scenes/campaign');
+const {reviveSeconds,REVIVES_PER_ROUND,todayKey}=require('../scenes/campaign');
 
 const TITLES={preview:'地形预览',revive:'灌溉未完成',supply:'续建补给','free-supply':'每日免费补给',reward:'补给入包',ad:'正在加载广告'};
 const LEVEL_NAME=l=>'第 '+String(l.id).padStart(2,'0')+' 关  '+l.name;
@@ -12,12 +12,11 @@ function drawCampaign(p,art,state,view,ui,{panel,heading,button,scroll}){
   if(!title)return;
   const {ctx,fill,shape,text,image,gradient,paragraph,plate}=p;
   const profile=state.profile,r=state.round,notice=state.notice;
-  const h={preview:660,revive:474,
+  const available=kind=>view.adAvailable(kind);
+  const h={preview:660,revive:available('rewarded')?474:390,
     supply:420,'free-supply':390,reward:430,ad:190}[type];
   const b=panel(h), y=heading(b,title,{close:type==='ad'?null:'close'});
   const x=b.x+16,w=b.w-32,bottom=b.y+b.h-16;
-  const available=kind=>view.adAvailable(kind);
-  const counter=view.dailyStatus();
   const row=(y,h=39)=>rect(x,y,w,h);
   const split=(y,i,n,h=39,gap=7)=>rect(x+i*((w-gap*(n-1))/n+gap),y,(w-gap*(n-1))/n,h);
   const footer=(label,action,disabled=false)=>button(row(bottom-41,41),action,label,'green',null,disabled);
@@ -91,7 +90,7 @@ function drawCampaign(p,art,state,view,ui,{panel,heading,button,scroll}){
     button(split(bottom-41,1,2),'preview-level','下一张地图','green',null,i>=profile.unlocked,i+1);return;
   }
   if(type==='revive'){
-    const can=available('rewarded')&&view.reviveEligible();
+    const withAd=available('rewarded'),can=view.reviveEligible();
     scrolling(y+3,214,top=>{
       image(ROLES[r.role].id,rect(x+4,top+2,46,58));
       text(Math.round(r.result.rate*100)+'% 已灌溉',x+59,top+20,23,'#507046',{weight:900});
@@ -99,16 +98,19 @@ function drawCampaign(p,art,state,view,ui,{panel,heading,button,scroll}){
       fill(row(top+66,9),'#a88651');fill(rect(x+1,top+67,(w-2)*r.result.rate,7),'#7c9b57');
       const benefit=row(top+83,83);tile(benefit,true);
       text('应急救援',x+9,top+96,14,'#587041',{weight:900});
-      paragraph('免费替换水渠 ×2 · 补充时间 +'+reviveSeconds(r)+' 秒\n保留现有布局、手牌和道具。复活后最高两星。',
+      paragraph('免费替换水渠 ×2 · 补充时间 +'+reviveSeconds(r)+' 秒。保留现有布局、手牌和道具。复活后最高两星。',
         rect(x+9,top+111,w-18,0),12,'#5b4a31',18,750);
-      copy('本局已复活 '+r.revives+' / 2 次 · 今日 '+(counter.revive||0)+' / 4 次',top+173,{size:11});
-      if(!can||notice)copy(notice||'激励视频广告位尚未配置。',top+192,{size:11});
+      const remaining=REVIVES_PER_ROUND-r.revives;
+      copy(withAd?'本局已复活 '+r.revives+' / '+REVIVES_PER_ROUND+' 次 · 今日 '+view.dailyStatus().revive+' / 4 次':
+        '本局剩余免费复活 '+remaining+' / '+REVIVES_PER_ROUND+' 次',top+173,{size:11});
+      if(withAd&&notice)copy(notice,top+192,{size:11});
     },bottom-90);
-    button(row(bottom-82,37),'revive-ad','看广告 · 应急救援','green',null,!can);
+    button(row(bottom-82,37),withAd?'revive-ad':'revive-free',withAd?'看广告 · 应急救援':'免费复活','green',null,!can);
     button(row(bottom-39,37),'revive-skip','不复活，查看结算','wood');return;
   }
   if(type==='free-supply'||type==='supply'){
     const free=type==='free-supply',can=available('rewarded'),ids=free?['time','cross']:['cross','bomb'];
+    const counter=view.dailyStatus();
     copy(free?'每天可分别领取沙漏或十字水渠各一次。':'续建失败后，可选择一种补给，每次获得两个。',y+8);
     if(!can||notice)copy(notice||'激励视频广告位尚未配置。',y+45,{size:12});
     scrolling(y+78,132,top=>{

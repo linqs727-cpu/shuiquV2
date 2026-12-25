@@ -39,7 +39,7 @@ function homeLayout(m){
   return {b,mapScale,small,header,titleY,quest,signH,plots};
 }
 
-function drawVillageSpot(p,ui,{mapScale,signH,plots,small},action,label,symbol,accent){
+function drawVillageSpot(p,ui,{mapScale,signH,plots,small},action,label,symbol,accent,locked=false){
   const {plate,shape}=p, plot=plots[action];
   const [baseW,baseH]=VILLAGE_LANDMARKS[action],w=baseW*plot.scale*mapScale,h=baseH*plot.scale*mapScale;
   const x=plot.x*mapScale,y=plot.y*mapScale;
@@ -49,7 +49,8 @@ function drawVillageSpot(p,ui,{mapScale,signH,plots,small},action,label,symbol,a
   for(const post of [sign.x+9,sign.x+sign.w-14]){
     shape(rect(post,sign.y+sign.h-6,5,11),(w,h)=>[[0,0],[w,0],[w,h-1],[1,h],[0,h-1]],'#6f5131');
   }
-  plate(sign,label,{kind:'plank',icon:icon(symbol),iconSize:15,size:labelSize,pressed});
+  plate(sign,label,{kind:locked?'wood':'plank',icon:locked?'lock':icon(symbol),iconSize:15,size:labelSize,pressed,disabled:locked});
+  if(locked)return;
   p.fill(rect(sign.x+5,sign.y+7,2,signH-14),accent);
   const hitW=Math.max(w,signW);
   ui.hit(action,rect(x-hitW/2,y-h,hitW,h+signH+3));
@@ -102,13 +103,15 @@ function drawHome(p,art,m,state,ui,now){
   light.addColorStop(0,'#ffe7a825');light.addColorStop(1,'#ffe7a800');
   ctx.save();ctx.globalAlpha=state.reduceMotion?.62:.40+bump(8000,now)*.45;fill(b,light);ctx.restore();
 
-  const locations=[['levels','农田关卡',8,'#78974c']];
-  if(shopOpen(profile)){
-    locations.push(['shop','杂货铺',5,'#b76f43'],['bag','仓库 '+profile.bag.filter(Boolean).length+'/'+profile.capacity,6,'#76956c']);
-    const free=['time','cross'].filter(id=>state.campaign.freeEligible(id)).length;
-    if(free)locations.push(['free-supply','免费补给 '+free,15,'#568c9e']);
-  }
-  if(rankOpen(profile))locations.push(['rank','排行榜',7,'#c3984b']);
+  const shopUnlocked=shopOpen(profile);
+  const free=['time','cross'].filter(id=>state.campaign.freeEligible(id)).length;
+  const locations=[
+    ['levels','农田关卡',8,'#78974c'],
+    ['shop','杂货铺',5,'#b76f43',!shopUnlocked],
+    ['bag',shopUnlocked?'仓库 '+profile.bag.filter(Boolean).length+'/'+profile.capacity:'仓库',6,'#76956c',!shopUnlocked],
+    ['rank','排行榜',7,'#c3984b',!rankOpen(profile)],
+    ['free-supply',free?'免费领取 '+free:'免费领取',15,'#568c9e',!free],
+  ];
   const active=locations.some(([id])=>id===ui.lastHotspot)?layers[ui.lastHotspot]:null;
   if(active&&ui.hotspotAlpha>0){
     ctx.save();ctx.globalAlpha=ui.hotspotAlpha;

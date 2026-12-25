@@ -3,6 +3,7 @@ const { ROLES, validRole, fixedRole, allowedRoles, unlockedItem, getItem } = req
 const { shopOpen,rankOpen,nextIndex,pendingGifts,claimGifts,buy,expand,replacementNeed,rewardPlan,awardPlan,daily,progressRank }=require('../shared/progress');
 
 const reviveSeconds=round=>Math.max(10,Math.round(round.base*.5));
+const REVIVES_PER_ROUND=2;
 const todayKey=id=>id==='time'?'freeTime':'freeCross';
 
 function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFailure,persist,say,sound,lessons}){
@@ -12,11 +13,13 @@ function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFail
   const capped=()=>dailyStatus().exposures>=12;
   const reviveEligible=()=>{
     const r=state.round;
-    return r?.level.id>=6&&r.awaitingRevive&&r.revives<2&&dailyStatus().revive<4&&!capped();
+    if(!r?.awaitingRevive||r.revives>=REVIVES_PER_ROUND)return false;
+    return !adAvailable('rewarded')||(r.level.id>=6&&dailyStatus().revive<4&&!capped());
   };
   const supplyEligible=()=>{
     const r=state.round;
-    return r?.result?.committed&&!r.result.passed&&r.revives>=2&&!r.result.supplyClaimed&&dailyStatus().supply<2&&!capped();
+    return adAvailable('rewarded')&&r?.result?.committed&&!r.result.passed&&r.revives>=REVIVES_PER_ROUND&&
+      !r.result.supplyClaimed&&dailyStatus().supply<2&&!capped();
   };
   const stateBack=()=>state.home?'home':'result';
   function returnTo(type,notice=''){
@@ -99,11 +102,12 @@ function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFail
     if(eligible()&&adAvailable('interstitial')&&!capped())payAd('interstitial',eligible,go,go);
     else go();
   }
-  function revive(){
+  function revive(withAd){
+    if(state.overlay!=='revive'||withAd!==adAvailable('rewarded'))return;
     const r=state.round;
     const eligible=()=>state.round===r&&reviveEligible();
-    payAd('rewarded',eligible,()=>{
-      dailyStatus().revive++;
+    const resume=()=>{
+      if(withAd)dailyStatus().revive++;
       const extra=reviveSeconds(r);
       r.revives++;r.reviveAdded+=extra;r.remaining+=extra;r.ended=false;r.awaitingRevive=false;
       r.started=true;r.tutorialStep=2;r.result=null;r.hint=null;r.last=null;r.mode=null;r.moveFrom=null;
@@ -111,10 +115,13 @@ function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFail
       state.placement.length=0;state.toolFX.length=0;state.queueMotion=null;
       persist();overlay('');
       sound.play('revive');say('应急救援！倒计时已暂停，可替换两段自铺水渠，也可直接续建。');lessons();
-    },notice=>returnTo('revive',notice));
+    };
+    if(withAd)payAd('rewarded',eligible,resume,notice=>returnTo('revive',notice));
+    else if(eligible())resume();
   }
   function freeEligible(id){
-    return (id==='time'||id==='cross')&&shopOpen(p)&&unlockedItem(p,id)&&dailyStatus()[todayKey(id)]<1&&!capped();
+    return adAvailable('rewarded')&&(id==='time'||id==='cross')&&shopOpen(p)&&unlockedItem(p,id)&&
+      dailyStatus()[todayKey(id)]<1&&!capped();
   }
   function beginReward(kind,id,from,n=1){
     state.reward={kind,id,from,n,slots:[]};
@@ -217,9 +224,10 @@ function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFail
       case 'rank-level':
         if(Number.isInteger(detail)&&detail>=1&&detail<=LEVELS.length){state.rankLevel=detail;refreshRanking();}
         break;
-      case 'revive-ad':revive();break;
+      case 'revive-ad':revive(true);break;
+      case 'revive-free':revive(false);break;
       case 'revive-skip':finalizeFailure();break;
-      case 'free-supply':if(shopOpen(p)){state.supplyFrom=state.overlay;returnTo('free-supply');}break;
+      case 'free-supply':if(adAvailable('rewarded')&&shopOpen(p)){state.supplyFrom=state.overlay;returnTo('free-supply');}break;
       case 'supply':if(supplyEligible())returnTo('supply');break;
       case 'supply-choice':
         if(supplyEligible()&&['cross','bomb'].includes(detail))beginReward('supply',detail,'supply',2);
@@ -243,4 +251,4 @@ function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFail
   }
   return {enter,grants,dispatch,reviveEligible,supplyEligible,adAvailable,dailyStatus,freeEligible,progressRank:()=>progressRank(p)};
 }
-module.exports={createCampaign,reviveSeconds,todayKey};
+module.exports={createCampaign,reviveSeconds,REVIVES_PER_ROUND,todayKey};

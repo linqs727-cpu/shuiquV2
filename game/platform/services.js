@@ -5,7 +5,7 @@ function createServices(wx,settings=config,report=()=>{}){
   let showing=false;
   let banner=null,bannerLayout=null,bannerVisible=false,bannerKey='',bannerHeight=0;
   function setBanner(allowed,view){
-    if(!settings.bannerAdUnitId||typeof wx.createBannerAd!=='function')return 0;
+    if(settings.adsEnabled!==true||!settings.bannerAdUnitId||typeof wx.createBannerAd!=='function')return 0;
     const key=allowed&&view.width>=300&&view.height-view.safeTop-view.safeBottom>=720?
       [view.width,view.height,view.safeBottom].join(':'):'';
     if(key!==bannerKey){
@@ -49,6 +49,7 @@ function createServices(wx,settings=config,report=()=>{}){
       :{id:settings.rewardedAdUnitId,create:wx.createRewardedVideoAd};
   }
   function available(kind){
+    if(settings.adsEnabled!==true)return false;
     const {id,create}=options(kind);
     return !!id&&typeof create==='function';
   }

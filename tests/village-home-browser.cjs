@@ -135,14 +135,15 @@ async function main() {
       results.push({width,height,top,bottom,hits});
       if (before) continue;
       const settingLabel = await checkHomeHeader(27,width,top,220,hits.settings);
-      for (const label of [...locations,'settings','continue','preview','free-supply']) {
+      assert.ok(!hits['free-supply']);
+      for (const label of [...locations,'settings','continue','preview']) {
         const b = hits[label];
         assert.ok(b && b.w >= 40 && b.h >= 24, width+' '+label);
         assert.ok(b.x >= 0 && b.x+b.w <= width && b.y >= top && b.y+b.h <= height-bottom, width+' '+label);
       }
       const intersects = (a,b) => a.x<b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y;
       for (const [i,a] of locations.entries()) {
-        for (const b of [...locations.slice(i+1), 'free-supply','continue','preview']) {
+        for (const b of [...locations.slice(i+1),'continue','preview']) {
           assert.equal(intersects(hits[a],hits[b]),false,`${width} ${a}/${b}`);
         }
       }
@@ -156,18 +157,36 @@ async function main() {
           await sees('home');
         }
         if(width===390) await checkPreview(width,12);
-        for (const [action,overlay] of [['shop','shop'],['bag','bag'],['levels','levels'],['rank','rank'],['free-supply','free-supply']]) {
+        for (const action of locations) {
           await tap(action);
-          await sees(overlay);
+          await sees(action);
+          assert.ok(!(await page.evaluate(() => window.villageLabels)).some(({value}) => value.includes('广告')));
           await tap('close');
           await sees('home');
         }
       }
     }
     if (!before) {
+      await page.setViewportSize({width:390,height:844});
       await load(5);
       const hits = await getHits();
       assert.ok(hits.shop&&hits.bag&&!hits.rank);
+      await tap('continue');await sees('shop');
+      await tap('shop-continue');await sees('prepare');
+      await tap('prep-start');await sees('lesson');await tap('lesson');await sees('');
+      for (const remaining of [2,1]) {
+        await tap('flow');await sees('revive');
+        const labels = await page.evaluate(() => window.villageLabels);
+        assert.ok(labels.some(({value}) => value===`本局剩余免费复活 ${remaining} / 2 次`));
+        assert.ok(!labels.some(({value}) => value.includes('广告')));
+        if(remaining===2) await page.screenshot({path:path.join(output,'free-revive.png')});
+        await tap('revive-free');
+        if(remaining===2){await sees('lesson');await tap('lesson');}
+        await sees('');await tap('repair-finish');
+      }
+      await tap('flow');await sees('result');
+      assert.equal(await page.evaluate(() => v36.state.round.revives),2);
+      assert.ok(!(await getHits()).supply);
       await page.setViewportSize({width:320,height:568});
       await load(12,9876543);
       await checkHomeHeader(27,320,0,9876543,(await getHits()).settings);
@@ -177,6 +196,13 @@ async function main() {
       const fresh = await getHits();
       assert.ok(fresh.levels&&!fresh.shop&&!fresh.bag&&!fresh.rank&&!fresh['free-supply']);
       await checkHomeHeader(0,320,0,0,fresh.settings);
+      const lockedLabels = await page.evaluate(() => window.villageLabels);
+      for(const name of ['杂货铺','仓库','排行榜','免费领取']) {
+        const label = lockedLabels.find(({value}) => value===name);
+        assert.ok(label, name);
+        await page.touchscreen.tap(label.x+label.width/2,label.y);
+        assert.equal(await page.evaluate(() => v36.state.overlay),'home');
+      }
       await page.screenshot({path:path.join(output,'fresh.png')});
       await tap('continue');
       await sees('intro');
