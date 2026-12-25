@@ -8,10 +8,9 @@ const proofs = require('../tools/level-development/level_proofs.json');
 const baseline = require('../docs/levels/baseline.json');
 
 const output = buildPreview();
-const fromPreview = file => require(path.join(output, file));
-const rules = fromPreview('shared/rules.js');
-const { createSession } = fromPreview('scenes/session.js');
-const { loadProgress, nextIndex } = fromPreview('shared/progress.js');
+const rules = require('../game/shared/rules');
+const { createSession } = require('../game/scenes/session');
+const { loadProgress, nextIndex } = require('../game/shared/progress');
 const { LEVELS, canPlace, freshRound, levelTerrain, countsAsLand, key } = rules;
 const STORAGE = 'canal-battle-v36-stage-one';
 const cleared = n => Array.from({ length: n }, (_, i) => i + 1);
@@ -21,8 +20,7 @@ assert.equal(legacyHash, baseline.levelsSha256);
 assert.equal(LEVELS.length, 50);
 assert.deepEqual(LEVELS.slice(20), levels);
 assert.deepEqual(proofs.map(level => level.id), cleared(50).slice(20));
-assert.equal(require('../game/shared/rules').LEVELS.length, 20);
-assert.deepEqual(require('../game/shared/level-pack'), []);
+assert.deepEqual(require(path.join(output, 'shared/rules.js')).LEVELS, LEVELS);
 assert.deepEqual(registerSource(), levels);
 
 function registerSource() {
@@ -30,7 +28,7 @@ function registerSource() {
   const source = fs.readFileSync(path.resolve(__dirname, '../src/shared/rules.ts'), 'utf8');
   const exports = {};
   const module = { exports };
-  const localRequire = createRequire(path.join(output, 'shared', 'rules.js'));
+  const localRequire = createRequire(require.resolve('../game/shared/rules'));
   new Function('module', 'require', stripTypeScriptTypes(source, { mode: 'strip' }))(module, localRequire);
   for (const { id } of levels) {
     assert.deepEqual(module.exports.freshRound(0, id - 1), freshRound(0, id - 1), 'source/runtime parity');

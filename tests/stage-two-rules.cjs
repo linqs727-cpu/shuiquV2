@@ -13,13 +13,14 @@ function check(label,actual,expected){
   assert.deepEqual(actual,expected,label);
   report.checks.push(label);
 }
-check('all authored level configurations',LEVELS,JSON.parse(fs.readFileSync(path.join(path.dirname(baseline),'V36_levels_01_20.json'),'utf8')));
+const legacyLevels=LEVELS.slice(0,20);
+check('original level configurations',legacyLevels,JSON.parse(fs.readFileSync(path.join(path.dirname(baseline),'V36_levels_01_20.json'),'utf8')));
 const matchSim=(a,b,label)=>{
   assert.deepEqual([...a.visited],[...b.visited],label+' BFS order');
   assert.deepEqual(a.depth,b.depth,label+' BFS depth');
   assert.equal(a.bonusConnected,b.bonusConnected,label+' bonus connection');
 };
-for(const [i,l] of LEVELS.entries()){
+for(const [i,l] of legacyLevels.entries()){
   for(const name of ['standard','replay','assisted']){
     const g=golden.levels[i][name];if(!g)continue;
     const r=freshRound(0,i,{rewards:g.firstClear?[]:[l.id],bag:['rotate',null,null,null],failStreak:g.assisted?3:0});
@@ -89,7 +90,7 @@ function build(h,r,{useRock=false}={}){
   }
 }
 const first=harness({introSeen:true,lessons});
-for(const [i,l] of LEVELS.entries()){
+for(const [i,l] of legacyLevels.entries()){
   const r=first.level(i),layout=solution(r.level,r.terrain);
   if(l.id===12){
     first.tap('skill');first.cell(r.roleLesson.firstKey);first.tap('skill');first.cell(r.roleLesson.secondKey);
@@ -99,7 +100,7 @@ for(const [i,l] of LEVELS.entries()){
   first.flow();
   assert.equal(first.s.overlay,'result','result '+l.id);
   assert.ok(r.result.passed,'V36 queue clears '+l.id+' ('+r.result.rate+')');
-  assert.equal(first.s.profile.unlocked,Math.min(i+1,19));
+  assert.equal(first.s.profile.unlocked,Math.min(i+1,LEVELS.length-1));
   assert.equal(r.result.gold,Math.floor(r.result.points/150));
   report.progression.push({id:l.id,role:r.role,coverage:r.result.rate,stars:r.result.stars,points:r.result.points,coins:r.result.gold});
 }

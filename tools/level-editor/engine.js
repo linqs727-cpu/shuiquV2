@@ -6,15 +6,15 @@ function createTrial(load, config, options = {}) {
   const catalog = load('game/shared/catalog.js');
   const { createSession } = load('game/scenes/session.js');
   const authored = config.id >= 21;
-  const level = authored ? adaptBase(config) : native.LEVELS.find(candidate => candidate.id === config.id);
-  const index = authored ? native.LEVELS.length : native.LEVELS.indexOf(level);
+  const existing = native.LEVELS.findIndex(candidate => candidate.id === config.id);
+  const index = authored && existing < 0 ? native.LEVELS.length : existing;
   const bag = options.bag || [null, null, null, null];
   const storage = {
     rewards: native.LEVELS.slice(0, index).map(candidate => candidate.id),
     gifted: ['rotate', 'time', 'bomb'], bag, lastRole: options.role || 0, introSeen: true,
     failStreak: options.assisted ? 3 : 0, reduceMotion: true,
   };
-  if (authored) native.LEVELS.push(level);
+  if (authored) native.LEVELS[index] = adaptBase(config);
   let now = 0;
   const session = createSession({
     load: () => storage, save: () => {},

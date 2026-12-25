@@ -2,28 +2,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
-const vm = require('node:vm');
 const { browserSession, until } = require('./level-editor-browser.cjs');
-const { buildPreview } = require('../tools/level-development/build-preview.cjs');
+const { game, run, shim } = require('./stage-one-browser.cjs');
 const candidates = require('../tools/level-development/levels_21_50.json');
 const proofs = require('../tools/level-development/level_proofs.json');
 
-function realBrowserHarness(project) {
-  // Use the existing app importer and wx shim with the 50-level preview root.
-  const filename = path.join(__dirname, 'stage-one-browser.cjs');
-  const script = fs.readFileSync(filename, 'utf8').replace(
-    "const game = path.join(project, 'game');", 'const game = process.env.CANAL_HARNESS_GAME;',
-  );
-  const read = vm.runInThisContext('(function(require,module,__dirname,process){' + script + '\n})', { filename });
-  const harness = { exports: {} };
-  read(name => name === 'playwright' ? {} : require(name), harness, __dirname,
-    { env: { CANAL_HARNESS_GAME: project } });
-  return harness.exports;
-}
-
 async function main() {
-  const preview = buildPreview();
-  const { run, shim } = realBrowserHarness(preview);
   const gamePage = (id) => {
     const rewards = Array.from({ length: id - 1 }, (_, i) => i + 1);
     const fixture = { rewards, reduceMotion: true, introSeen: true, soundEnabled: false,
@@ -59,8 +43,8 @@ async function main() {
       return res.end(run);
     }
     if (url.pathname.startsWith('/assets/')) {
-      const file = path.resolve(preview, '.' + decodeURIComponent(url.pathname));
-      const relative = path.relative(preview, file);
+      const file = path.resolve(game, '.' + decodeURIComponent(url.pathname));
+      const relative = path.relative(game, file);
       if (relative.startsWith('assets' + path.sep) && fs.existsSync(file)) {
         if (path.extname(file) === '.png') res.setHeader('Content-Type', 'image/png');
         return fs.createReadStream(file).pipe(res);
@@ -78,9 +62,10 @@ async function main() {
         await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
         await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       }
-      async function tap(action) {
+      async function tap(action, detail) {
         const hit = await until(() => evaluate(`(() => {
-          const hit=window.v36?.ui.hits.find(item=>item.action===${JSON.stringify(action)});
+          const hit=window.v36?.ui.hits.find(item=>item.action===${JSON.stringify(action)} &&
+            (${JSON.stringify(detail)}===undefined || item.detail===${JSON.stringify(detail)}));
           return hit && { x: hit.b.x+hit.b.w/2, y: hit.b.y+hit.b.h/2 };
         })()`), action).catch(async error => {
           throw new Error(error.message + ' ' + JSON.stringify(await evaluate(`({
@@ -95,7 +80,17 @@ async function main() {
         await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true });
         await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
         await send('Page.navigate', { url: root + '/?id=' + id });
-        await tap('continue');
+        if (id === 50) {
+          await tap('levels');
+          const rail = await until(() => evaluate('v36.ui.scrollRail'), '50-level scroll rail');
+          const x = rail.track.x + rail.track.w / 2;
+          await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y:rail.thumb.y+rail.thumb.h/2 }] });
+          await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y:rail.track.y+rail.track.h-rail.thumb.h/2 }] });
+          await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+          await tap('level-enter', 49);
+        } else {
+          await tap('continue');
+        }
         await tap('shop-continue');
         await tap('prep-start');
         await until(() => evaluate('window.v36?.state.round?.level.id === ' + id +

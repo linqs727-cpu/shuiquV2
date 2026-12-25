@@ -118,7 +118,7 @@ for (const output of [preview50, preview51]) {
   const files = fs.readdirSync(output, { recursive: true }).map(file => file.replaceAll('\\', '/'));
   assert.ok(files.every(file => !/editor|proof|debug|fixtures|project\.private\.config|\.~#0/i.test(file)));
 }
-assert.deepEqual(require('../game/shared/level-pack'), []);
+assert.deepEqual(require('../game/shared/rules').LEVELS, app50.rules.LEVELS);
 const evidence = {
   title: exported.name, id: 51, revision: exported.levelRevision, status: exported.status,
   baseSha256: hash(exported), first50Sha256: hash(app50.rules.LEVELS),

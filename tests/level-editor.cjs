@@ -14,7 +14,7 @@ async function main() {
   const engine = load('tools/level-editor/engine.js');
   const rules = load('game/shared/rules.js');
   const crypto = require('node:crypto');
-  assert.equal(crypto.createHash('sha256').update(JSON.stringify(rules.LEVELS)).digest('hex'), baseline.levelsSha256);
+  assert.equal(crypto.createHash('sha256').update(JSON.stringify(rules.LEVELS.slice(0, 20))).digest('hex'), baseline.levelsSha256);
   const imported = model.readImport(JSON.parse(JSON.stringify(candidates)));
   const prior = model.resolveImport(new Map(), imported, () => assert.fail('unexpected duplicate'));
   assert.equal(prior.size, 30);
@@ -49,7 +49,8 @@ async function main() {
     assert.equal(result.total, proof.result.total);
     assert.equal(result.cnt, proof.result.wet);
   }
-  const test = engine.createTrial(bundle.scope(), candidates[0]);
+  const test = engine.createTrial(bundle.scope(), revised.base);
+  assert.equal(test.state.round.level.name, '修订');
   const action = proofs[0].actions[0];
   const key = rules.key(action.row, action.col);
   test.dispatch('cell', { cell: key });
@@ -63,8 +64,8 @@ async function main() {
   const invalid = model.clone(proofs[0].actions);
   invalid[0].mask = 5;
   assert.throws(() => engine.replay(bundle.scope(), candidates[0], invalid), /mask/);
-  assert.equal(load('game/shared/rules.js').LEVELS.length, 20);
-  assert.equal(require('../game/shared/rules').LEVELS.length, 20);
+  assert.deepEqual(load('game/shared/rules.js').LEVELS.slice(20), candidates);
+  assert.deepEqual(require('../game/shared/rules').LEVELS.slice(20), candidates);
 
   const server = makeServer();
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
