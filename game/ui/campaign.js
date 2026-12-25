@@ -1,11 +1,12 @@
 const {rect,inset,centerX,craft,octagon}=require('./paint');
 const {LEVELS,sourceEntries,levelTerrain,landCount}=require('../shared/rules');
 const {ROLES,unlockedItem,itemArt,getItem}=require('../shared/catalog');
+const {levelTip,levelChallenge}=require('../shared/level-copy');
 const {replacementNeed,DAILY_CHEST_GOLD}=require('../shared/progress');
 const {reviveSeconds,REVIVES_PER_ROUND,todayKey}=require('../scenes/campaign');
 
-const TITLES={preview:'地形预览',revive:'灌溉未完成',supply:'续建补给','free-supply':'额外补给',
-  'daily-chest':'每日补给',reward:'补给入包',ad:'正在加载广告'};
+const TITLES={preview:'地形预览',revive:'还差一点',supply:'重试补给','free-supply':'额外补给',
+  'daily-chest':'每日补给',reward:'领取道具',ad:'正在加载广告'};
 const LEVEL_NAME=l=>'第 '+String(l.id).padStart(2,'0')+' 关  '+l.name;
 
 function drawCampaign(p,art,state,view,ui,{panel,heading,button,scroll}){
@@ -53,8 +54,9 @@ function drawCampaign(p,art,state,view,ui,{panel,heading,button,scroll}){
     const i=state.previewIndex||0,l=LEVELS[i],{canvas:preview,labels}=art.preview(i);
     const start=y+3, end=bottom-48, mapY=60, noteLine=16;
     const columns=5, rowHeight=31, buttonHeight=26;
-    const challenge='三星挑战 · '+l.challenge;
-    const tipHeight=p.wrap(l.tip,w,11,650).length*noteLine;
+    const tip=levelTip(l)||'';
+    const challenge='三星挑战 · '+levelChallenge(l);
+    const tipHeight=p.wrap(tip,w,11,650).length*noteLine;
     const challengeHeight=p.wrap(challenge,w,11,850).length*noteLine;
     const belowMap=8+tipHeight+4+challengeHeight+12;
     const mapSpace=end-start-mapY;
@@ -66,10 +68,10 @@ function drawCampaign(p,art,state,view,ui,{panel,heading,button,scroll}){
     const gridY=mapY+mapH+belowMap;
     const gridHeight=(Math.ceil(LEVELS.length/columns)-1)*rowHeight+buttonHeight;
     scrolling(start,gridY+gridHeight+4,top=>{
-      copy('查看已解锁地形与预置水渠。',top,{size:12});
+      copy('看看这关的地形和已有的水渠。',top,{size:12});
       const yName=top+26;
       text(LEVEL_NAME(l),x,yName,16,'#664726',{weight:900});
-      text(l.rows+'×'+l.cols+' · 目标田格 '+landCount(l,levelTerrain(l))+' 格 · '+sourceEntries(l).length+' 处水池入口',x,yName+19,11,'#795b3b');
+      text(l.rows+'×'+l.cols+' · 要浇的田 '+landCount(l,levelTerrain(l))+' 格 · '+sourceEntries(l).length+' 处水池入口',x,yName+19,11,'#795b3b');
       const at=centerX(b)-size/2,mapTop=top+mapY,f=size/preview.width;
       ctx.imageSmoothingEnabled=false;
       fill(rect(at-1,mapTop-1,size+2,mapH+2),'#705333');ctx.drawImage(preview,at,mapTop,size,mapH);
@@ -78,7 +80,7 @@ function drawCampaign(p,art,state,view,ui,{panel,heading,button,scroll}){
         fill(rect(at+label.x*f-tw/2,mapTop+label.y*f-7,tw,14),'#efd499');
         text(label.text,at+label.x*f,mapTop+label.y*f,10,'#51391f',{align:'center',weight:900});
       }
-      copy(l.tip,top+tipY,{size:11,line:noteLine});
+      copy(tip,top+tipY,{size:11,line:noteLine});
       copy(challenge,top+challengeY,{size:11,line:noteLine,weight:850});
       for(const [j,level] of LEVELS.entries()){
         const buttonY=top+gridY+Math.floor(j/columns)*rowHeight;
@@ -94,20 +96,20 @@ function drawCampaign(p,art,state,view,ui,{panel,heading,button,scroll}){
     const withAd=available('rewarded'),can=view.reviveEligible();
     scrolling(y+3,214,top=>{
       image(ROLES[r.role].id,rect(x+4,top+2,46,58));
-      text(Math.round(r.result.rate*100)+'% 已灌溉',x+59,top+20,23,'#507046',{weight:900});
-      text('目标 60% · 还有机会修复水渠',x+59,top+45,11,'#8c704c',{weight:750});
+      text(Math.round(r.result.rate*100)+'% 的田浇到了',x+59,top+20,23,'#507046',{weight:900});
+      text('浇到 60% 就能过关',x+59,top+45,11,'#8c704c',{weight:750});
       fill(row(top+66,9),'#a88651');fill(rect(x+1,top+67,(w-2)*r.result.rate,7),'#7c9b57');
       const benefit=row(top+83,83);tile(benefit,true);
-      text('应急救援',x+9,top+96,14,'#587041',{weight:900});
-      paragraph('免费替换水渠 ×2 · 补充时间 +'+reviveSeconds(r)+' 秒。保留现有布局、手牌和道具。复活后最高两星。',
+      text('复活后可以',x+9,top+96,14,'#587041',{weight:900});
+      paragraph('免费换两段水渠，加 '+reviveSeconds(r)+' 秒。已铺水渠、材料和道具都还在，最多拿两星。',
         rect(x+9,top+111,w-18,0),12,'#5b4a31',18,750);
       const remaining=REVIVES_PER_ROUND-r.revives;
       copy(withAd?'本局已复活 '+r.revives+' / '+REVIVES_PER_ROUND+' 次 · 今日 '+view.dailyStatus().revive+' / 4 次':
-        '本局剩余免费复活 '+remaining+' / '+REVIVES_PER_ROUND+' 次',top+173,{size:11});
+        '这局还能免费复活 '+remaining+' / '+REVIVES_PER_ROUND+' 次',top+173,{size:11});
       if(withAd&&notice)copy(notice,top+192,{size:11});
     },bottom-90);
-    button(row(bottom-82,37),withAd?'revive-ad':'revive-free',withAd?'看广告 · 应急救援':'免费复活','green',null,!can);
-    button(row(bottom-39,37),'revive-skip','不复活，查看结算','wood');return;
+    button(row(bottom-82,37),withAd?'revive-ad':'revive-free',withAd?'看广告复活':'免费复活','green',null,!can);
+    button(row(bottom-39,37),'revive-skip','直接看结果','wood');return;
   }
   if(type==='daily-chest'){
     const ready=view.dailyChestStatus()==='ready';
@@ -126,8 +128,8 @@ function drawCampaign(p,art,state,view,ui,{panel,heading,button,scroll}){
   if(type==='free-supply'||type==='supply'){
     const free=type==='free-supply',can=available('rewarded'),ids=free?['time','cross']:['cross','bomb'];
     const counter=view.dailyStatus();
-    copy(free?'每天可分别领取沙漏或十字水渠各一次。':'续建失败后，可选择一种补给，每次获得两个。',y+8);
-    if(!can||notice)copy(notice||'激励视频广告位尚未配置。',y+45,{size:12});
+    copy(free?'沙漏和十字水渠每天各能领一次。':'选一样道具，领两个，方便下次再试。',y+8);
+    if(!can||notice)copy(notice||'现在还看不了广告。',y+45,{size:12});
     scrolling(y+78,132,top=>{
       for(const [i,id] of ids.entries()){
         const item=getItem(id),open=!free||unlockedItem(profile,id),used=free&&counter[todayKey(id)]>=1;
@@ -142,13 +144,13 @@ function drawCampaign(p,art,state,view,ui,{panel,heading,button,scroll}){
     const need=replacementNeed(profile,op.n),gift=op.kind==='gift',can=gift||available('rewarded');
     copy(getItem(op.id).name+' ×'+op.n,y+8,{size:17,weight:900,color:'#57713f'});
     scrolling(y+42,165,top=>{
-      copy(need?'背包空位不足，请选择 '+need+' 个旧道具替换。':'背包有足够空位，可以直接领取。',top);
+      copy(need?'背包装不下了，选 '+need+' 个旧道具腾出位置。':'背包还有空位，可以直接领。',top);
       bagRow(top+47,op.slots);
       if(notice)copy(notice,top+118,{size:12});
     });
     footer(gift?'确认领取':'看完视频领取','reward-confirm',!can||op.slots.length!==need);return;
   }
-  copy('正在连接微信广告，完成后会自动返回。',y+13,{align:'center'});
+  copy('正在加载广告，看完会回到游戏。',y+13,{align:'center'});
 }
 
 module.exports={drawCampaign};

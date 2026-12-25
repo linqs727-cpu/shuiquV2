@@ -118,6 +118,13 @@ async function main() {
   try {
     const ctx=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,locale:'zh-CN',hasTouch:true,isMobile:true});
     const page=await ctx.newPage();
+    await page.addInitScript(()=>{
+      const fillText=CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText=function(label,...args){
+        if(label==='↶'&&this.canvas.parentNode===document.body)window.undoMarkAt=performance.now();
+        return fillText.call(this,label,...args);
+      };
+    });
     const errors=[];
     const warnings=[];
     page.on('pageerror',error=>{errors.push(error.message);console.error(error);});
@@ -255,6 +262,9 @@ async function main() {
     await see('lesson');await shot('06_undo_lesson','04_level01_undo_teaching');
     check('drag places queue head',10,await page.evaluate(cell=>v36.state.round.pipes[cell].mask,route[0]));
     await tap('lesson');await see('');
+    await page.waitForFunction(()=>performance.now()-window.undoMarkAt<100);
+    check('first level keeps the undo symbol during its lesson',true,await value(()=>Number.isFinite(window.undoMarkAt)));
+    await shot('06a_undo_marker','04_level01_undo_teaching');
     await tap('cell',route[0]);await wait(90);
     await shot('07_undo_flight','05_level01_undo_flight');
     check('second tap restores queue',0,await value(()=>Object.keys(v36.state.round.pipes).length));

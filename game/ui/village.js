@@ -112,7 +112,7 @@ function drawQuest(p,ui,state,{quest,small}){
   const inner=rect(quest.x+10,quest.y+9,quest.w-20,55);
   shape(inner,(w,h)=>octagon(w,h,3),'#513b29b0');
   const x=inner.x+8,right=inner.x+inner.w-8;
-  text(level?'第 '+String(level.id).padStart(2,'0')+' 关 · '+level.name:'全部关卡已完成',x,inner.y+13,13,'#fff1c8',{weight:900});
+  text(level?'第 '+String(level.id).padStart(2,'0')+' 关 · '+level.name:'所有关卡都过了',x,inner.y+13,13,'#fff1c8',{weight:900});
   rule(x,inner.y+24,right-x,'#a8865766');
   const preview=rect(right-60,inner.y+28,60,24);
   const settlement=profile.checkpoint?rect(preview.x-66,preview.y,61,24):null;
@@ -127,7 +127,7 @@ function drawQuest(p,ui,state,{quest,small}){
     ui.hit(action,box);
   }
   const proceed=rect(quest.x+11,quest.y+70,quest.w-22,quest.h-81);
-  plate(proceed,target==null?'选择复耕关卡':profile.cleared?'继续闯关':profile.introSeen?'继续教学':'开始游戏',
+  plate(proceed,target==null?'再玩一关':profile.cleared?'继续闯关':profile.introSeen?'继续教学':'开始游戏',
     {kind:'green',size:small?17:19,icon:icon(9),iconSize:22,shiftLabel:-6,spacing:1,pressed:ui.pressed==='continue'});
   image(icon(10),rect(proceed.x+proceed.w-28,proceed.y+(proceed.h-18)/2,18,18));
   ui.hit('continue',proceed);

@@ -44,7 +44,7 @@ function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFail
     if(!shopOpen(p))return;
     state.target=target;state.shopOrigin=origin;
     const received=grants();
-    returnTo('shop',received.length?'教学赠礼已到帐：'+received.join('、')+'。':'');
+    returnTo('shop',received.length?'教学送你的道具已放进背包：'+received.join('、')+'。':'');
   }
   function enter(index,from=stateBack()){
     if(!Number.isInteger(index)||index<0||index>p.unlocked||index>=LEVELS.length)return;
@@ -55,7 +55,7 @@ function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFail
     if(more&&(!state.rankCursor||state.rankLoading))return;
     if(!more){
       state.rankRows=[];state.rankCursor='';
-      state.rankStatus=platform?.rankingAvailable?'加载中…':'当前仅显示本地成绩';
+      state.rankStatus=platform?.rankingAvailable?'加载中…':'目前只显示这台设备上的成绩';
     }
     if(!platform?.rankingAvailable)return;
     const token={tab:state.rankTab,level:state.rankLevel,cursor:state.rankCursor};
@@ -64,11 +64,11 @@ function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFail
     platform.fetchRanking(token.tab,token.level,token.cursor).then(({rows,nextCursor})=>{
       if(state.rankRequest!==token)return;
       state.rankRows=more?[...state.rankRows,...rows]:rows;
-      state.rankCursor=nextCursor;state.rankLoading=false;state.rankStatus=state.rankRows.length?'联网排行榜':'暂无网络成绩';
+      state.rankCursor=nextCursor;state.rankLoading=false;state.rankStatus=state.rankRows.length?'联网排行榜':'还没有联网成绩';
     }).catch(()=>{
       if(state.rankRequest!==token)return;
       state.rankLoading=false;
-      state.rankStatus=more?'加载失败，可重试':'联网失败，已显示本地成绩';
+      state.rankStatus=more?'加载失败，再试一次吧':'暂时连不上网，先看看这台设备上的成绩';
     });
   }
   function rank(from){
@@ -78,7 +78,7 @@ function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFail
   }
   function payAd(kind,eligible,reward,back){
     if(state.pendingAd||capped()||!eligible())return;
-    if(!adAvailable(kind)){back('当前广告位尚未配置。');return;}
+    if(!adAvailable(kind)){back('现在还看不了广告。');return;}
     const op={kind};state.pendingAd=op;
     returnTo('ad');
     const done=result=>{
@@ -94,7 +94,7 @@ function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFail
       }
       if(kind==='interstitial'){reward();return;}
       if(result.status==='complete'&&wasEligible){reward();return;}
-      back(result.status==='cancel'?'已关闭广告，未发放奖励。':result.status==='error'?'广告加载失败，请稍后重试。':'当前领取条件已变化。');
+      back(result.status==='cancel'?'广告没看完，这次没有奖励。':result.status==='error'?'广告加载失败，请稍后重试。':'这次领不了了，返回看看吧。');
     };
     Promise.resolve().then(()=>platform.play(kind)).then(done,()=>done({shown:false,status:'error'}));
   }
@@ -122,7 +122,7 @@ function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFail
       r.wet=simulate(r).visited;r.repair={left:2,selected:null,mask:null,hints:findRepairHints(r)};
       state.placement.length=0;state.toolFX.length=0;state.queueMotion=null;
       persist();overlay('');
-      sound.play('revive');say('应急救援！倒计时已暂停，可替换两段自铺水渠，也可直接续建。');lessons();
+      sound.play('revive');say('倒计时先停了。你可以换两段自己铺的水渠，也可以直接接着铺。');lessons();
     };
     if(withAd)payAd('rewarded',eligible,resume,notice=>returnTo('revive',notice));
     else if(eligible())resume();
@@ -143,20 +143,20 @@ function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFail
     const same=()=>state.reward===request&&p.capacity===plan.capacity&&p.bag.every((value,i)=>value===plan.before[i]);
     if(kind==='gift'){
       if(same()&&pendingGifts(p).includes(id)&&awardPlan(p,plan)){
-        p.gifted.push(id);persist();sound.play('gift');state.reward=null;returnTo(from,'教学赠礼已放入背包。');
+        p.gifted.push(id);persist();sound.play('gift');state.reward=null;returnTo(from,'教学送你的道具已放进背包。');
       }
       return;
     }
     const r=state.round;
     const eligible=()=>same()&&(kind==='supply'?state.round===r&&supplyEligible():freeEligible(id));
     payAd('rewarded',eligible,()=>{
-      if(!awardPlan(p,plan)){returnTo('reward','背包已变化，请重新选择。');return;}
+      if(!awardPlan(p,plan)){returnTo('reward','背包里的东西变了，再选一次吧。');return;}
       if(kind==='supply'){
         dailyStatus().supply++;r.result.supplyClaimed=true;
         if(p.checkpoint)p.checkpoint.result.supplyClaimed=true;
         r.bag=[...p.bag];
       }else dailyStatus()[todayKey(id)]++;
-      state.reward=null;persist();sound.play('gift');returnTo(kind==='supply'?'result':from,'补给已放入背包。');
+      state.reward=null;persist();sound.play('gift');returnTo(kind==='supply'?'result':from,'道具放进背包啦。');
     },notice=>returnTo('reward',notice));
   }
   function back(){
@@ -218,7 +218,7 @@ function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFail
         }
         break;
       case 'expand':
-        if(state.overlay==='shop'&&expand(p)){grants();persist();sound.play('coin');state.notice='扩容成功。';}
+        if(state.overlay==='shop'&&expand(p)){grants();persist();sound.play('coin');state.notice='背包多了一格。';}
         break;
       case 'shop-continue':
         if(state.shopOrigin==='prepare'){returnTo('prepare');break;}

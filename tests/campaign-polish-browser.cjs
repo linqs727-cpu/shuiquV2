@@ -13,7 +13,7 @@ const midnight=Date.parse('2026-12-24T16:00:00Z');
 function originalBundle(ref){
   const git=(...args)=>execFileSync('git',args,{cwd:project,encoding:'utf8',maxBuffer:16*1024*1024});
   let original=run;
-  for(const file of git('diff','--name-only',ref,'--','game').trim().split(/\r?\n/)){
+  for(const file of git('diff','--name-only','--diff-filter=M',ref,'--','game').trim().split(/\r?\n/)){
     if(!file.endsWith('.js'))continue;
     const start=JSON.stringify(file.slice('game/'.length))+':function(require,module,exports){\n';
     const current=start+fs.readFileSync(path.join(project,file),'utf8')+'\n}';
@@ -118,7 +118,12 @@ async function main(){
         await start();
         for(let i=0;i<pieces;i++){
           await place(i,i===18&&pieces===25?90:1800);
-          if(i===18&&pieces===25)await shot(version,'铺渠反馈');
+          if(i===18&&pieces===25){
+            if(version==='after'){
+              assert.ok(!await read(()=>frameText.includes('↶')),'later levels omit the corner undo symbol');
+            }
+            await shot(version,'铺渠反馈');
+          }
         }
         await step(Math.round((seconds-await read(()=>v36.state.round.elapsed))*1000));
         await tap('flow');
@@ -139,7 +144,7 @@ async function main(){
         if(version==='after'){
           const labels=await read(()=>frameText);
           assert.ok(labels.includes(name==='两星结算'?'再快 8 秒，就能拿到三星':
-            name==='失败结算'?'再灌溉 2 格，就能通关':'全田复苏，三星丰收！'));
+            name==='失败结算'?'再浇到 2 格，就能通关':'全浇到了，拿到三星！'));
         }
         await shot(version,name);
       }

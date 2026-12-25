@@ -63,9 +63,9 @@ function claimGifts(p){
 }
 function buy(p,id){
   const item=getItem(id),slot=p.bag.indexOf(null);
-  if(!item||!unlockedItem(p,id))return '道具尚未解锁。';
-  if(slot<0)return '背包已满。';
-  if(p.gold<item.price)return '金币不足。';
+  if(!item||!unlockedItem(p,id))return '这个道具还没解锁。';
+  if(slot<0)return '背包装满了。';
+  if(p.gold<item.price)return '金币不够。';
   p.gold-=item.price;p.bag[slot]=id;return '';
 }
 function expand(p){

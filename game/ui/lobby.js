@@ -2,13 +2,13 @@ const {rect,inset,centerX,contains,craft,octagon}=require('./paint');
 const {LEVELS,clamp,landCount,levelTerrain}=require('../shared/rules');
 const {ROLES,ROLE_LEVEL,ITEMS,ITEM_UNLOCK,EXPAND_PRICES,allowedRoles,fixedRole,getItem,itemArt,unlockedItem}=require('../shared/catalog');
 const {nextIndex,pendingGifts,rankOpen}=require('../shared/progress');
+const {levelTip,levelChallenge}=require('../shared/level-copy');
 const {todayKey}=require('../scenes/campaign');
 
-const TITLES={shop:'村庄杂货铺',bag:'我的背包',prepare:'开工筹备',levels:'选择已解锁关卡',rank:'村庄排行榜'};
+const TITLES={shop:'村庄杂货铺',bag:'我的背包',prepare:'开工前',levels:'选关',rank:'村庄排行榜'};
 const LABEL='#523b27', BODY='#68503a', NOTE='#806540';
 const landTotals=LEVELS.map(l=>landCount(l,levelTerrain(l)));
 const farm=l=>l.rows+'×'+l.cols+' · 目标田格 '+landTotals[l.id-1]+' 格';
-const theme=l=>l.theme||'农田';
 const difficulty=l=>'难度 '+'★'.repeat(l.difficulty||1)+'☆'.repeat(5-(l.difficulty||1));
 const levelName=l=>'第 '+String(l.id).padStart(2,'0')+' 关 · '+l.name;
 const ico=n=>'icon_'+String(n).padStart(2,'0');
@@ -25,7 +25,7 @@ function drawLobby(p,state,ui,viewport){
   const fixed=shop||type==='prepare'||levels;
   const padding=small?16:22;
   const panelW=Math.min(460,viewport.width-(small?24:36)),w=panelW-padding*2;
-  const title=type==='prepare'?'第 '+String(LEVELS[state.target].id).padStart(2,'0')+' 关 · 筹备':TITLES[type];
+  const title=type==='prepare'?'第 '+String(LEVELS[state.target].id).padStart(2,'0')+' 关 · 开工前':TITLES[type];
   const headH=padding+(fixed?47:53);
   const bagH=small?53:59;
   const {safeTop,safeBottom,height}=viewport;
@@ -91,7 +91,7 @@ function drawLobby(p,state,ui,viewport){
         if(locked)ink('🔒',centerX(b),iconBox.y+picH/2,22,'#9b8461',400,'center');
         else if(item)image(itemArt(item),iconBox);
         else ink('+',centerX(b),iconBox.y+picH/2,22,'#9b8461',600,'center');
-        ink(locked?'未扩容':item?.name||'空位',centerX(b),iconBox.y+picH+3+size/2,size,'#715337',800,'center');
+        ink(locked?'未解锁':item?.name||'空位',centerX(b),iconBox.y+picH+3+size/2,size,'#715337',800,'center');
       });
     });
   }
@@ -118,7 +118,7 @@ function drawLobby(p,state,ui,viewport){
         const tx=imageB.x+artW+inner,ty=b.y+pad;
         ink(c.name||c.item.name,tx,ty+nameH/2,nameSize,c.locked?'#83725e':'#503921',800);
         paragraph(c.description,tx,ty+nameH);
-        if(c.limit)ink('单局限用 1 次',tx,ty+nameH+c.description.rows.length*13.5+8,9,'#789055',800);
+        if(c.limit)ink('每局用一次',tx,ty+nameH+c.description.rows.length*13.5+8,9,'#789055',800);
         button(rect(b.x+pad,b.y+b.h-pad-buttonH,b.w-2*pad,buttonH),c.label,c.action,
           {kind:'green',icon:c.icon,size:buttonSize,disabled:c.disabled,detail:c.item.id,iconSize:15});
       }));
@@ -128,9 +128,9 @@ function drawLobby(p,state,ui,viewport){
   function gifts(){
     const pending=pendingGifts(profile);
     if(!pending.length)return;
-    gap(8);section('待领取教学赠礼','');
-    productRows(pending.map(id=>({item:getItem(id),name:getItem(id).name+' ×1',desc:'可稍后领取',
-      label:bagCount===profile.capacity?'选择替换领取':'领取赠礼',action:'gift-reward',icon:15})));
+    gap(8);section('教学送你的道具','');
+    productRows(pending.map(id=>({item:getItem(id),name:getItem(id).name+' ×1',desc:'现在不领也可以',
+      label:bagCount===profile.capacity?'腾个位置再领':'领取道具',action:'gift-reward',icon:15})));
   }
   function heading(x,top){
     const label=rect(x,top,width(title,18,900)+22+Array.from(title).length*.5,35);
@@ -148,13 +148,13 @@ function drawLobby(p,state,ui,viewport){
     const price=EXPAND_PRICES[profile.capacity],canBuySlot=!!price&&profile.gold>=price;
     add(51,(x,top)=>{
       frame(rect(x,top,bodyWidth,51),'#b59b6a','#e4cc9d');
-      ink('背包扩容',x+9,top+17,13,LABEL,800);
-      ink(price?'增加 1 个道具槽位':'已达 6 格上限',x+9,top+35,10,'#785b3e');
+      ink('加大背包',x+9,top+17,13,LABEL,800);
+      ink(price?'多放 1 个道具':'最多放 6 个',x+9,top+35,10,'#785b3e');
       const bw=price?82:65;
       const b=rect(x+bodyWidth-bw-9,top+8,bw,35);
-      button(b,price?price+' 扩容':'已满级','expand',{size:11,icon:23,iconSize:14,disabled:!canBuySlot});
+      button(b,price?price+' 加一格':'已加满','expand',{size:11,icon:23,iconSize:14,disabled:!canBuySlot});
     });
-    gap(12);section('道具货架','未解锁商品不可购买');
+    gap(12);section('道具货架','解锁后就能买');
     const full=bagCount===profile.capacity;
     productRows(ITEMS.map(item=>{
       const locked=!unlockedItem(profile,item.id),poor=profile.gold<item.price;
@@ -163,40 +163,38 @@ function drawLobby(p,state,ui,viewport){
         label:locked?'第 '+ITEM_UNLOCK[item.id]+' 关解锁':item.price+' · '+(full?'背包已满':poor?'金币不足':'购买')};
     }));
     gap(9);
-    prose([state.notice,full?'背包已满，使用道具后才能继续购买。':state.notice?'':'每个道具占 1 格，相同道具不叠加。',
-      pendingGifts(profile).length?'教学赠礼可替换领取，或在背包腾出空位后自动发放。':''].filter(Boolean).join(' '),11,18.15,700,'#577443');
+    prose([state.notice,full?'背包装满了，先用掉一个道具再来买。':state.notice?'':'一个道具占一格，同样的也分开放。',
+      pendingGifts(profile).length?'教学送的道具可以换掉旧道具领取。背包有空位时也会自动收到。':''].filter(Boolean).join(' '),11,18.15,700,'#577443');
     gifts();
     if(campaign.adAvailable('rewarded')){
       gap(8);section('每日免费补给','自愿看广告');
       const counter=campaign.dailyStatus();
       productRows(['time','cross'].map(id=>{
         const claimed=counter[todayKey(id)]>=1,locked=!unlockedItem(profile,id);
-        return {item:getItem(id),name:getItem(id).name+' ×1',desc:'今日 '+Number(claimed)+' / 1 · 村庄与商店共用',
+        return {item:getItem(id),name:getItem(id).name+' ×1',desc:'今日 '+Number(claimed)+' / 1 · 两边都能领，同一天只算一次',
           locked,disabled:!campaign.freeEligible(id),
           action:'free-reward',icon:locked?'lock':claimed?25:full?26:17,label:locked?'第 '+ITEM_UNLOCK[id]+' 关解锁':
-            claimed?'今日已领':full?'选择替换领取':'看广告领取'};
+            claimed?'今日已领':full?'腾个位置再领':'看广告领取'};
       }));
     }
     const fromPrep=state.shopOrigin==='prepare';
     const failed=state.shopOrigin==='result'&&state.target===state.round?.index&&!state.round?.result?.passed;
     footer=[
-      [fromPrep?'返回筹备':state.home?'回到村庄':'返回结算','close',{icon:11}],
-      [fromPrep?'返回筹备':state.target==null?'选择关卡':failed?'补给后重试':'下一关筹备','shop-continue',{kind:'green',icon:10}],
+      [fromPrep?'回到开工前':state.home?'回到村庄':'返回结算','close',{icon:11}],
+      [fromPrep?'回到开工前':state.target==null?'选择关卡':failed?'买好再试':'去选角色','shop-continue',{kind:'green',icon:10}],
     ];
   }else if(type==='prepare'){
     const l=LEVELS[state.target],active=ROLES[state.prepRole],fixedRoleIndex=fixedRole(l),allowed=allowedRoles(l);
     gap(7);prose(l.name+' · '+farm(l));gap(8);
-    const intro=lines(theme(l),bodyWidth-18,12,18,800,'#634729');
-    const tip=lines(l.tip,bodyWidth-18,12,18,400,'#634729');
-    const stars=lines('三星挑战：'+l.challenge+' · '+difficulty(l),bodyWidth-18,12,18,400,'#634729');
-    const briefH=16+(intro.rows.length+tip.rows.length+stars.rows.length)*18;
+    const tip=lines(levelTip(l)||'',bodyWidth-18,12,18,400,'#634729');
+    const stars=lines('三星挑战：'+levelChallenge(l)+' · '+difficulty(l),bodyWidth-18,12,18,400,'#634729');
+    const briefH=16+(tip.rows.length+stars.rows.length)*18;
     add(briefH,(x,top)=>{
       frame(rect(x,top,bodyWidth,briefH),'#b18b54','#e7d3a6');
-      paragraph(intro,x+9,top+8);
-      paragraph(tip,x+9,top+8+intro.rows.length*18);
-      paragraph(stars,x+9,top+8+(intro.rows.length+tip.rows.length)*18);
+      paragraph(tip,x+9,top+8);
+      paragraph(stars,x+9,top+8+tip.rows.length*18);
     });
-    gap(8);section(fixedRoleIndex==null?'选择角色':'本关固定角色','开局后不可更换');
+    gap(8);section(fixedRoleIndex==null?'选择角色':'本关固定角色','开局后就不能换了');
     const portraitH=small?60:clamp(viewport.width*.17,56,91),cardH=portraitH+(small?42:44);
     add(cardH,(x,top)=>cells(x,top,4,small?4:5,cardH).forEach((b,i)=>{
       const role=ROLES[i],known=allowed.includes(i),selected=state.prepRole===i;
@@ -234,12 +232,12 @@ function drawLobby(p,state,ui,viewport){
       paragraph(skill,x+46,top+26);
     });
     gap(12);section('本关背包',bagCount+' / '+profile.capacity+' 格');
-    bag();gap(8);prose('背包即库存，全部自动携带；筹备期间不计时。',11,18.15,400,NOTE);gap(8);
+    bag();gap(8);prose('背包里的道具都会带进这关。点「开始本关」前不会计时。',11,18.15,400,NOTE);gap(8);
     add(38,(x,top)=>coins(rect(x,top,bodyWidth,38),'剩余金币'));gap(4);
     footer=[['返回商店','shop',{icon:5}],['开始本关','prep-start',{icon:9,kind:'green'}]];
   }else if(type==='bag'){
-    section('道具库存',bagCount+' / '+profile.capacity+' 格');
-    bag();gap(8);prose('全部道具自动携带至下一局，使用后释放槽位。');gap(8);
+    section('背包里的道具',bagCount+' / '+profile.capacity+' 格');
+    bag();gap(8);prose('背包里的道具会带进下一局，用掉一个就空出一格。');gap(8);
     const items=[...new Set(profile.bag.filter(Boolean))].map(getItem);
     for(const [i,item] of items.entries()){
       const desc=lines(item.desc,bodyWidth-52,10,13.5,400,'#785b3e'),h=Math.max(44,30+desc.rows.length*13.5);
@@ -251,7 +249,7 @@ function drawLobby(p,state,ui,viewport){
       });
       if(i+1<items.length)gap(6);
     }
-    if(!items.length)prose('背包为空，可前往商店补给。',11,18.15,400,NOTE);
+    if(!items.length)prose('背包空了，可以去杂货铺买道具。',11,18.15,400,NOTE);
     gifts();
     if(state.notice){gap(7);prose(state.notice,11,18.15,800,NOTE);}
     gap(16);buttons([['回到村庄','close',{icon:4}],['前往商店','shop',{icon:5,kind:'green'}]]);
@@ -290,7 +288,7 @@ function drawLobby(p,state,ui,viewport){
     const local=progress?campaign.progressRank():standard?{...standard,name:'我',me:true}:null;
     const rows=remote.length?[...remote]:local?[local]:[];
     if(!progress&&!rows.some(r=>r.me)&&!standard)rows.push(null);
-    prose(state.rankStatus==='联网排行榜'?'我的成绩来自实际通关记录。':state.rankStatus||'当前仅显示本地成绩',11,18.15,400,NOTE);
+    prose(state.rankStatus==='联网排行榜'?'这里显示你通关后留下的成绩。':state.rankStatus||'目前只显示这台设备上的成绩',11,18.15,400,NOTE);
     gap(8);buttons([['闯关排行','rank-tab',{size:12,icon:7,kind:progress?'green':'wood',detail:'progress'}],
       ['单关挑战','rank-tab',{size:12,icon:28,kind:progress?'wood':'green',detail:'single'}]],41,5);
     gap(8);
@@ -312,18 +310,18 @@ function drawLobby(p,state,ui,viewport){
         if(!last)rule(x+1,at+rowH-1,bodyWidth-2,'#d7c296');
         const col=(bodyWidth-26)/3.9,pos=[x+7,x+11+col*.55,x+15+col*2.05,x+bodyWidth-7];
         const value=first?r:r?[i,r.name+(r.me&&progress?' · 本地':''),progress?r.clear+' 关':r.score+' 分',
-          progress?'★ '+r.stars:r.time+'s']:['—','我 · 尚无标准成绩','—','—'];
+          progress?'★ '+r.stars:r.time+'s']:['—','我 · 还没上榜','—','—'];
         const color=first?'#765437':r?.me||!r?'#41663d':'#61462d',size=first?10:12;
         value.forEach((s,j)=>{
           const label=j===1&&!first?ellipsize(s,col*1.5,size):s;
           ink(label,pos[j],at+rowH/2-(j===1&&rowH===51?6:0),size,color,!first&&j!==1?800:400,j===3?'right':'left');
         });
-        if(!first&&rowH===51)ink('续建 '+r.revives+' 次',pos[1],at+rowH/2+9,9,'#937347');
+        if(!first&&rowH===51)ink('复活 '+r.revives+' 次',pos[1],at+rowH/2+9,9,'#937347');
       });
     }
     gap(7);
-    prose((progress?'通关数优先，其次累计最佳星数；保护模式通关计入进度。':'积分高者优先，同分用时短者优先。复活最高两星，积分和用时仍正常参与排行；保护模式不进入单关榜。')+
-      ' 旧存档无历史星级明细时只统计可验证成绩。',11,18.15,400,NOTE);
+    prose(progress?'先比谁过的关多，再比星星总数。保护模式过关也算。':
+      '先比积分，同分就看谁用时更短。复活后也能上榜，保护模式的成绩不算。',11,18.15,400,NOTE);
     gap(16);
     const actions=[['返回','close',{icon:11}]];
     if(state.rankCursor)actions.push([state.rankLoading?'加载中…':'加载更多','rank-more',{kind:'green',disabled:state.rankLoading}]);

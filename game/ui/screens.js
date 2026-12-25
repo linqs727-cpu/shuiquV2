@@ -58,7 +58,7 @@ function drawGame(p,art,m,state,ui,now) {
   const seconds=Math.max(0,Math.ceil(r.remaining)), warn=seconds<=15;
   shape(shifted(clock,0,2),craft,'#192f2166');shape(clock,craft,warn?'#d9a366':'#a5915b');
   shape(inset(clock,2),craft,gradient(clock,[warn?'#655036':'#354e31',[.75,warn?'#443627':'#233a28'],warn?'#443627':'#233a28']));
-  const caption=r.repair?'维修 · 计时暂停':state.overlay==='lesson'||r.tutorialStep===1||teaching(r)?'教学 · 计时暂停':'剩余时间';
+  const caption=r.repair?'修渠中 · 不计时':state.overlay==='lesson'||r.tutorialStep===1||teaching(r)?'教学中 · 不计时':'剩余时间';
   const capX=centerX(clock)-p.width(caption,compact?9:10,800)/2-6;
   shape(rect(capX,hudY+9,10,10),(w,h)=>octagon(w,h,2),'#e8d497');
   shape(rect(capX+1,hudY+10,8,8),(w,h)=>octagon(w,h,1),'#344b30');
@@ -162,12 +162,7 @@ function drawGame(p,art,m,state,ui,now) {
           fill(rect(cx+(sx<0?-2:0),cy+(sy<0?-l:0),2,l),'#fff1a5');
         }
         ctx.restore();
-        if(!r.mode&&!r.repair&&r.index!==0){
-          const dim=14,tag=rect(b.x+b.w-dim,b.y,dim,dim);
-          shape(tag,(w,h)=>octagon(w,h,2),'#855d35');
-          shape(inset(tag,1),(w,h)=>octagon(w,h,2),'#ffe9ae');
-          text('↶',centerX(tag),tag.y+7,13,'#613418',{align:'center',weight:900});
-        }else if(r.tutorialStep===1){
+        if(r.level.id===1&&r.tutorialStep===1){
           const dim=clamp(m.w*.034,13,19),tag=rect(b.x+b.w-dim-2,b.y+2,dim,dim);
           fill(shifted(tag,0,1),'#684e31');fill(tag,'#8b6538');fill(inset(tag,1),'#f5d88d');
           text('↶',centerX(tag),tag.y+tag.h/2,clamp(m.w*.03,11,16),'#6b4b2c',{align:'center',weight:900});
@@ -206,7 +201,7 @@ function drawGame(p,art,m,state,ui,now) {
   if(r.repair){
     const repair=r.repair,pad=9,w=(tray.w-2*pad-25)/6;
     text('应急维修  '+repair.left+'/2',tray.x+pad,tray.y+19,15,'#573b24',{weight:900});
-    text('先选水渠，再选择形状',tray.x+tray.w-pad,tray.y+19,11,'#594129',{align:'right'});
+    text('点水渠，再选新形状',tray.x+tray.w-pad,tray.y+19,11,'#594129',{align:'right'});
     for(const [i,mask] of MASKS.entries()){
       const box=rect(tray.x+pad+(i%6)*(w+5),tray.y+35+Math.floor(i/6)*48,w,43);
       const enabled=!!repair.selected&&repair.left>0&&r.pipes[repair.selected]?.mask!==mask;
@@ -238,11 +233,11 @@ function drawGame(p,art,m,state,ui,now) {
     if(current){
       shape(b,()=>[[0,0],[11,0],[0,11]],'#d5a658');
       shape(b,(w)=>[[w,0],[w-11,0],[w,11]],'#d5a658');
-      text('当前可用',centerX(b),b.y+b.h-11,compact?10:11,'#664628',{align:'center',weight:850});
+      text('手里这段',centerX(b),b.y+b.h-11,compact?10:11,'#664628',{align:'center',weight:850});
       if(!r.ended&&!r.flowing)ui.hit('hand',b);
     } else {
       text(i,centerX(b),b.y+b.h-7,10,'#4f3a26',{align:'center'});
-      if(i===1)text('后续',centerX(b),b.y-4,8,'#4f3a26',{align:'center',weight:800});
+      if(i===1)text('接下来',centerX(b),b.y-4,8,'#4f3a26',{align:'center',weight:800});
     }
     const dim=current?37:30;
     hands.push(rect(centerX(b)-dim/2,b.y+(current?5.5:4),dim,dim));

@@ -3,21 +3,22 @@ const { icon, ease } = require('./screens');
 const { LESSONS } = require('../scenes/session');
 const { clamp, LEVELS } = require('../shared/rules');
 const { ROLES,skillOpen } = require('../shared/catalog');
+const { levelChallenge } = require('../shared/level-copy');
 const {shopOpen}=require('../shared/progress');
 const {drawCampaign}=require('./campaign');
 const {drawLobby}=require('./lobby');
 
 const STORY = [
   '嘿，我是阿石。最近村里没怎么下雨，田地都快干透了。',
-  '蓄水池里还有水，咱们得修条渠，把水引到田里。',
-  '走吧，先跟我铺好第一段水渠！',
+  '池子里还有水。咱们铺条水渠，把水引到田里吧！',
+  '走，我来教你铺第一段水渠。',
 ];
 const HELP = [
-  ['水','引水入田','接通水源，让至少 60% 的田地喝到水！'],
-  ['┛','动手铺渠','点空田格放下当前水渠，接口要对上。'],
-  ['↶','放错不慌','再点最后铺下的普通水渠，即可收回。'],
-  ['⇥','灵活变通','材料不合适？点「弃件」换下一件。'],
-  ['≋','开闸放水','铺好后点「放水」，看看收成吧！'],
+  ['水','怎么过关','把水接到至少 60% 的田格，就能过关。'],
+  ['┛','怎么铺水渠','点一块空田格，铺下手里的水渠。记得对齐接口。'],
+  ['↶','放错了怎么办','再点一下最后铺的那段水渠，就能收回来。'],
+  ['⇥','这段用不上','点「弃件」丢掉手里这段，换下一段。'],
+  ['≋','铺好就放水','点「放水」，看看哪些田浇到了。'],
 ];
 const NPC = {farmer:'老农夫',aunt:'菜园大婶',grandma:'村里的阿婆',boy:'村里的小孩'};
 
@@ -122,19 +123,22 @@ function overlays(p, art, m, viewport, state, ui, now) {
     const r=state.round, l=r.level, character=ROLES[r.role];
     const rows=[...HELP];
     if(skillOpen(l))rows.push(['技',character.name+' · '+character.skill,character.desc]);
-    if(l.zones)rows.push(['田','分区灌溉','地图的每片农田独立统计灌溉率。']);
-    if(l.blocks.some(([, ,kind])=>kind==='spring'))rows.push(['源','泉眼','泉眼可以从四个方向给相邻水渠供水。']);
-    if(l.bonusRow!=null)rows.push(['池','蓄水奖励','把水引到右边的蓄水槽，额外获得 80 分。']);
-    const rowH=shortHelp?47:52, head=100, pad=22;
-    const b=panel(head+rowH*rows.length+166-(shortHelp?15:0));
-    const y=heading(b,'修渠小诀窍',{top:22,pad});
+    if(l.zones)rows.push(['田','有几片田','每片田浇到多少，都是分开算的。']);
+    if(l.blocks.some(([, ,kind])=>kind==='spring'))rows.push(['源','泉眼','泉眼也能出水，四周都能接水渠。']);
+    if(l.bonusRow!=null)rows.push(['池','加分水池','把水接到右边的小水池，多拿 80 分。']);
+    const rowH=shortHelp?47:52,head=100,pad=22,iconSize=shortHelp?29:32;
+    const descWidth=modalWidth-2*pad-iconSize-9;
+    const rowHeights=rows.map(([, ,desc])=>Math.max(rowH,30+wrap(desc,descWidth,12,600).length*14));
+    const rowsHeight=rowHeights.reduce((sum,height)=>sum+height,0);
+    const b=panel(head+rowsHeight+166-(shortHelp?15:0));
+    const y=heading(b,'怎么玩',{top:22,pad});
     const footer=rect(b.x+pad,b.y+b.h-63,b.w-pad*2,40);
     const body=rect(b.x+pad,y+4,b.w-pad*2,Math.max(0,footer.y-y-10));
-    let py=scroll(body,27+rows.length*rowH+94);
-    text('庄稼等着喝水呢，快来帮帮忙！',centerX(b),py+13,13,'#84633c',{align:'center'});
+    let py=scroll(body,27+rowsHeight+94);
+    text('把水引到田里，看看能浇到几块。',centerX(b),py+13,13,'#84633c',{align:'center'});
     py+=27;rule(body.x,py,body.w,'#bda16e',true);
-    for(const [glyph,title,desc] of rows) {
-      const size=shortHelp?29:32,ibox=rect(body.x,py+(rowH-size)/2,size,size);
+    for(const [i,[glyph,title,desc]] of rows.entries()) {
+      const size=iconSize,ibox=rect(body.x,py+(rowHeights[i]-size)/2,size,size);
       shape(ibox,(w,h)=>octagon(w,h,3),'#b18d58');shape(inset(ibox,1),(w,h)=>octagon(w,h,2),'#ead2a0');
       if(glyph==='水')image('pool',inset(ibox,1.5));
       else if(glyph==='┛'){
@@ -145,15 +149,16 @@ function overlays(p, art, m, viewport, state, ui, now) {
         {align:'center',weight:900,shadow:glyph==='≋'?'#3e6270':null});
       text(title,body.x+size+9,py+17,14,'#60462c',{weight:800});
       paragraph(desc,rect(body.x+size+9,py+27,body.w-size-9,0),12,'#786143',14,600);
-      py+=rowH;
+      py+=rowHeights[i];
       rule(body.x,py,body.w,'#d6ba85');
     }
     const stars=rect(body.x,py+10,body.w,shortHelp?78:83);
     fill(stars,'#bc9450');fill(inset(stars,1),'#e8ca87');rule(stars.x+1,stars.y+1,stars.w-2,'#f8e4ae');
-    text('★ ★ ★　冲击三星',centerX(stars),stars.y+21,17,'#99722b',{align:'center',weight:900,shadow:'#fae8ad'});
-    text('灌溉 ≥90% · 用时 ≤'+Math.floor(r.base*.7)+' 秒 · 未复活',centerX(stars),stars.y+47,12,'#735132',{align:'center'});
-    text('本关挑战：'+(r.assisted?'保护局已放宽':l.challenge),centerX(stars),stars.y+66,12,'#725333',{align:'center',weight:750});ctx.restore();
-    button(footer,'close','明白啦，开工！','green',9);
+    text('★ ★ ★　怎么拿三星',centerX(stars),stars.y+21,17,'#99722b',{align:'center',weight:900,shadow:'#fae8ad'});
+    const starTime=Number((r.base*.7).toFixed(1));
+    text('至少浇到 90% · '+starTime+' 秒内 · 没用复活',centerX(stars),stars.y+47,12,'#735132',{align:'center'});
+    text(r.assisted?'这次不用做本关挑战':'本关挑战：'+levelChallenge(l),centerX(stars),stars.y+66,12,'#725333',{align:'center',weight:750});ctx.restore();
+    button(footer,'close','明白了','green',9);
     return;
   }
   if(result) {
@@ -161,21 +166,21 @@ function overlays(p, art, m, viewport, state, ui, now) {
     const height=a.passed?722:603;
     const b=panel(compact?height-48:height);
     const pad=18, cw=b.w-pad*2, cx=centerX(b);
-    const y=heading(b,a.passed?'水到田间':'继续加油',{close:'home',home:true,pad,top:16});
+    const y=heading(b,a.passed?'过关啦':'这次没过关',{close:'home',home:true,pad,top:16});
     const footer=rect(b.x+pad,b.y+b.h-60,cw,43);
     const by=y+(compact?2:5);
     const body=rect(footer.x,by,footer.w,footer.y-by-10);
     const elapsed=state.resultAt==null?Infinity:now-state.resultAt;
     const starSmall=compact?45:58,starBig=compact?57:73,starH=compact?63:93;
-    const challengeText=r.assisted?'保护局挑战已放宽':r.level.challenge;
+    const challengeText=r.assisted?'这次不用做挑战':levelChallenge(r.level);
     const colWidth=(cw-18)/2, firstCol=body.x+11, secondCol=firstCol+colWidth;
     const challengeLines=wrap(challengeText,colWidth-34,12,800,true);
     const checkHeight=a.passed?74+Math.max(1,challengeLines.length)*15:49;
     const quoteLines=a.quote?wrap(a.quote[1],cw-(compact?70:81),12,650,true):[];
     const quoteH=a.quote?Math.max(compact?49:54,28+quoteLines.length*15):0;
     const clearedAll=a.passed&&r.index===LEVELS.length-1;
-    const details=[r.revives?'已救援 '+r.revives+' 次 · 最高两星':'',
-      (a.bonusConnected||a.sim?.bonusConnected)?'蓄水槽 +80 分':''].filter(Boolean);
+    const details=[r.revives?'复活了 '+r.revives+' 次 · 这局最多两星':'',
+      (a.bonusConnected||a.sim?.bonusConnected)?'接上加分水池 +80 分':''].filter(Boolean);
     const detailLines=details.length+(clearedAll?1:0);
     const readingH=compact?107:122;
     const natural=starH+readingH+41+checkHeight+10+62+30+(quoteH?quoteH+8:0)+34+detailLines*18+4;
@@ -227,19 +232,19 @@ function overlays(p, art, m, viewport, state, ui, now) {
     const seconds=Math.ceil(r.elapsed),need=Math.ceil(a.total*.6);
     const coverage=a.rate>=.9, quick=r.elapsed<=exactTimeGoal, noRevive=r.revives===0;
     const missing=[!coverage,!quick,!a.challenge,!noRevive].filter(Boolean).length;
-    let message='还有 '+missing+' 项三星条件待完成';
-    if(!a.passed)message='再灌溉 '+Math.max(1,need-a.cnt)+' 格，就能通关';
-    else if(a.stars===3)message=a.cnt===a.total?'全田复苏，三星丰收！':'灌溉成功，三星丰收！';
+    let message='还有 '+missing+' 项三星条件没做到';
+    if(!a.passed)message='再浇到 '+Math.max(1,need-a.cnt)+' 格，就能通关';
+    else if(a.stars===3)message=a.cnt===a.total?'全浇到了，拿到三星！':'拿到三星啦！';
     else if(missing===1){
-      if(!coverage)message='再灌溉 '+(Math.ceil(a.total*.9)-a.cnt)+' 格可获三星';
+      if(!coverage)message='再浇到 '+(Math.ceil(a.total*.9)-a.cnt)+' 格，就能拿到三星';
       else if(!quick)message='再快 '+Math.ceil(r.elapsed-exactTimeGoal)+' 秒，就能拿到三星';
       else if(!a.challenge)message='完成本关挑战，就能拿到三星';
-      else message='未使用复活的通关局可获三星';
+      else message='下次不复活，就能拿到三星';
     }
     py+=starH;
-    text('本关灌溉率',cx,py+10,13,'#735731',mid);
+    text('这关浇到的田',cx,py+10,13,'#735731',mid);
     text(count(Math.round(a.rate*100),140)+'%',cx,py+(compact?43:49),compact?43:51,a.passed?green:amber,mid);
-    text('已灌溉 '+a.cnt+' / '+a.total+' 格',cx,py+(compact?73:83),13,'#684826',mid);
+    text('已浇到 '+a.cnt+' / '+a.total+' 格',cx,py+(compact?73:83),13,'#684826',mid);
     const meter=rect(body.x+22,py+readingH-21,cw-44,9);
     fill(meter,'#a57d47');fill(inset(meter,1),'#d8ba84');
     fill(rect(meter.x+1,meter.y+1,(meter.w-2)*a.rate,7),a.passed?'#789d48':'#d58938');
@@ -258,13 +263,13 @@ function overlays(p, art, m, viewport, state, ui, now) {
       labels.forEach((label,i)=>text(label,x+20,y+15*i,12,met?green:amber,{weight:800}));
     }
     if(a.passed){
-      check(firstCol,py+40,['灌溉率 ≥ 90%'],coverage);
-      check(secondCol,py+40,['用时 ≤ '+timeGoal+' 秒'],quick);
+      check(firstCol,py+40,['浇到至少 90%'],coverage);
+      check(secondCol,py+40,['用时最多 '+timeGoal+' 秒'],quick);
       check(firstCol,py+66,challengeLines,a.challenge);
-      check(secondCol,py+66,['未使用复活'],noRevive);
+      check(secondCol,py+66,['没用复活'],noRevive);
     }else{
-      check(firstCol,py+34,['灌溉率 ≥ 60%'],false);
-      text('需灌溉 '+need+' 格',secondCol,py+34,12,amber,{weight:800});
+      check(firstCol,py+34,['浇到至少 60%'],false);
+      text('要浇到 '+need+' 格',secondCol,py+34,12,amber,{weight:800});
     }
     py+=checkHeight+10;
     const score=rect(body.x+2,py,cw-4,62);
@@ -279,7 +284,7 @@ function overlays(p, art, m, viewport, state, ui, now) {
       text(values[i],x+(i===2?8:0),py+42,20,i===2?'#9a5e22':'#61442c',mid);
     }
     py+=62;
-    text(a.firstClear?'首次通关奖励已到账':a.passed?'本关金币奖励已领取':'本局使用的道具已退回背包',
+    text(a.firstClear?'第一次过关，金币已收到':a.passed?'这关的金币已经领过了':'用过的道具已放回背包',
       cx,py+15,12,'#725032',mid);
     py+=30;
     if(a.quote){
@@ -307,7 +312,7 @@ function overlays(p, art, m, viewport, state, ui, now) {
     const supply=state.campaign.supplyEligible();
     const failedShop=!a.passed&&shopOpen(state.profile)&&r.level.id>=6;
     button(rect(footer.x+bw+8,footer.y,bw,footer.h),a.passed?'next':supply?'supply':failedShop?'failed-shop':'next',
-      a.passed?(r.index===LEVELS.length-1?'返回小铺':'下一关'):supply?'救援补给':failedShop?'补给后重试':'下一关',
+      a.passed?(r.index===LEVELS.length-1?'回杂货铺':'下一关'):supply?'救援补给':failedShop?'补给后重试':'下一关',
       'green',10,!a.passed&&!supply&&!failedShop);
     return;
   }
@@ -317,8 +322,8 @@ function overlays(p, art, m, viewport, state, ui, now) {
     shape(seal,gear,gradient(seal,['#eed6a0','#cfa96c']));
     text('↻',centerX(b),seal.y+26,34,'#694b2d',{align:'center',weight:900});
     text('第 '+String(state.round.level.id).padStart(2,'0')+' 关 · '+state.round.level.name,centerX(b),y+81,17,'#5b422b',{align:'center',weight:900});
-    paragraph('重新开始后，当前铺设进度、计时与技能次数将重置。'+
-      (state.round.result?.committed?'已结算的奖励与道具消耗保持不变。':'本局已使用的道具将退回背包。'),
+    paragraph('水渠要从头铺，时间和技能次数也会重来。'+
+      (state.round.result?.committed?'已经领到的奖励和用掉的道具照旧。':'这局用过的道具会放回背包。'),
     rect(b.x+22,y+100,b.w-44,0),13,'#795b3b',22,500,'center');
     const bw=(b.w-41)/2;
     button(rect(b.x+16,b.y+b.h-59,bw,41),'close','继续游戏','wood');
@@ -337,7 +342,7 @@ function overlays(p, art, m, viewport, state, ui, now) {
       button(row,'setting',label+'  '+(on?'开启':'关闭'),on?'green':'wood',i===5?27:29,false,key);
     }
     if(inLevel&&!state.profile.soundEnabled)
-      text('游戏声音关闭时，各声音通道均静音。',centerX(b),y+151,12,'#745636',{align:'center'});
+      text('关掉游戏声音后，音乐和音效都会静音。',centerX(b),y+151,12,'#745636',{align:'center'});
     button(rect(b.x+18,b.y+b.h-57,b.w-36,40),'close',inLevel?'继续游戏':'回到村庄','wood',inLevel?11:4);
     return;
   }
