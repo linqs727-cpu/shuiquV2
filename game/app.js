@@ -5,6 +5,7 @@ const { painter, rect, contains } = require('./ui/paint');
 const { metrics, drawHome, drawGame } = require('./ui/screens');
 const { overlays } = require('./ui/overlays');
 const { clamp } = require('./shared/rules');
+const { createVillageOpening } = require('./opening/village-opening');
 
 const images = {
   villageTitle:'ui/village-title.png',
@@ -27,13 +28,16 @@ async function buildGame(host, observer={}) {
   const assets={};
   const session=createSession(host);
   const state=session.state;
-  const sfx=createSound(host,()=>state,state.profile);
+  const sfx=createSound(host,()=>state,state.profile,()=>opening.active);
   const tracing={};
   for(const name of Object.keys(sfx))tracing[name]=(...args)=>{
     if(observer.sound)observer.sound(name,args,host.now());
     return sfx[name](...args);
   };
+  const opening=createVillageOpening(host,state,sfx);
   session.attachSound(tracing);
+  opening.start();
+  observer.opening?.(opening);
   let viewport;
   function resize() {
     viewport=host.viewport();
@@ -127,12 +131,14 @@ async function buildGame(host, observer={}) {
     state.modalScroll=clamp(value,0,ui.scrollLimit);
   }
   function wheel(x,y,delta){
-    if(state.hidden||finger||!Number.isFinite(delta)||!delta||!modalScrollable(x,y))return;
+    if(state.hidden||opening.active||finger||!Number.isFinite(delta)||!delta||!modalScrollable(x,y))return;
     setModalScroll(state.modalScroll+delta);
     render(host.now());
   }
   function down(id,x,y) {
     if(finger||state.hidden)return;
+    if(opening.down(id,x,y))return;
+    opening.stopAudioTail();
     tracing.unlock();
     const target=hit(x,y);
     const scrollOverlay=modalScrollable(x,y)?state.overlay:null;
@@ -160,6 +166,7 @@ async function buildGame(host, observer={}) {
   }
   function cancel(){finger=null;ui.drag=null;}
   function up(id,x,y){
+    if(opening.up(id,x,y)){if(!state.hidden)render(host.now());return;}
     if(finger?.id!==id)return;
     tracing.unlock(true);
     move(id,x,y);
@@ -206,6 +213,7 @@ async function buildGame(host, observer={}) {
     if(state.home)drawHome(p,art,currentMetrics,state,ui,now);
     else drawGame(p,art,currentMetrics,state,ui,now);
     overlays(p,art,currentMetrics,layout,state,ui,now);
+    opening.draw(ctx,viewport,now);
     if(observer.frame)observer.frame(state,ui,currentMetrics);
   }
   function frame(){
@@ -213,8 +221,11 @@ async function buildGame(host, observer={}) {
     host.requestFrame(frame);
   }
   render(host.now());
-  host.events({down,move,up,cancel,wheel,audioInterruption:tracing.interruption,resize:()=>{resize();render(host.now());},
-    visibility:value=>{cancel();session.hidden(value);if(value)host.services?.setBanner?.(false,viewport);
+  const cancelInput=()=>{cancel();opening.cancelTouches();};
+  host.events({down,move,up,cancel:cancelInput,wheel,
+    audioInterruption:value=>{if(value)opening.interruptAudio();tracing.interruption(value);},
+    resize:()=>{cancelInput();resize();render(host.now());},
+    visibility:value=>{cancelInput();session.hidden(value);if(value){opening.cancel();host.services?.setBanner?.(false,viewport);}
       else{tracing.restore();resize();render(host.now());}}});
   host.requestFrame(frame);
 }

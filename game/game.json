@@ -1,3 +1,6 @@
 {
-  "deviceOrientation": "portrait"
+  "deviceOrientation": "portrait",
+  "subpackages": [
+    { "name": "v39-opening", "root": "assets/opening" }
+  ]
 }

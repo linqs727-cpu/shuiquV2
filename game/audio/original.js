@@ -5,7 +5,7 @@ function decode(context, bytes) {
   if (result && typeof result.then === 'function') result.then(resolve, reject);
  });
 }
-function createSound(host,state,P) {
+function createSound(host,state,P,isOpening=()=>false) {
  let S,homeActive,overlayType;
  const CELEBRATION_PCM = {};
 const SFX=(()=>{
@@ -264,6 +264,7 @@ const SFX=(()=>{
   return '';
  }
  function syncAmbience(){
+  if(isOpening())return;
   syncMusic();
   if(!ready()||!channelOn('ambience')){if(ambientMode)stopChannel('ambience');return}
   const scene=ambienceScene();
@@ -341,7 +342,11 @@ const SFX=(()=>{
    n.start(start,offset);
   }catch(e){if(music)stopMusic(true)}
  }
- return {unlock,restore,interruption,play,startWater,stopWater,halt,applySetting,villagers,syncAmbience,sprout,stopChannel};
+ function openingMixer(){
+  if(!audio||!available())return null;
+  return {context:audio,music:buses.music,ambience:buses.ambience,decode:bytes=>decode(audio,bytes)};
+ }
+ return {unlock,restore,interruption,play,startWater,stopWater,halt,applySetting,villagers,syncAmbience,sprout,stopChannel,openingMixer};
 })();
 
  const names = ['一星_鼓掌','二星_欢呼鼓掌','三星_多人欢呼鼓掌'];

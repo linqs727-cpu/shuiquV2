@@ -43,6 +43,13 @@ function createWechat(wx) {
       filePath, success:result=>resolve(result.data),fail:reject,
     }));
   }
+  const loadSubpackage=typeof wx.loadSubpackage==='function'
+    ?name=>new Promise((resolve,reject)=>wx.loadSubpackage({name,success:resolve,fail:reject}))
+    :undefined;
+  function menuButton() {
+    try{return wx.getMenuButtonBoundingClientRect?.();}
+    catch(error){return null;}
+  }
   function createAudioContext() {
     if(typeof wx.createWebAudioContext==='function')return wx.createWebAudioContext();
     if(!audioUnavailable){audioUnavailable=true;report('WebAudio is unavailable on this runtime');}
@@ -104,7 +111,7 @@ function createWechat(wx) {
     });
   }
   return {screen, now, wallNow:Date.now, services:createServices(wx,undefined,report), random: Math.random, viewport, createCanvas, loadImage, readBinary, createAudioContext,
-    load, save, requestFrame, events, report, reducedMotion:false};
+    load, save, requestFrame, events, report, loadSubpackage, menuButton, reducedMotion:false};
 }
 
 module.exports={ createWechat };
