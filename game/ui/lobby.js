@@ -260,25 +260,22 @@ function drawLobby(p,state,ui,viewport){
     for(const [i,l] of LEVELS.entries()){
       const locked=i>profile.unlocked,active=i===selected,best=profile.bestByLevel[l.id];
       if(state.levelFilter&&(locked||best?.stars===3))continue;
-      const metadata=lines(farm(l)+' · '+theme(l)+(locked?'':'\n'+l.challenge),
-        bodyWidth-52,11,21,400,locked?'#70654f':active?'#dce8b9':'#8a6949');
-      const badge=active?'当前关卡':best?.stars===3?'★ 三星':best?.stars?'★'.repeat(best.stars):'';
-      const height=(badge?59:43)+metadata.rows.length*21;
+      const badge=locked?'':active?'当前关卡':best?.stars===3?'★ 三星':best?.stars?'★'.repeat(best.stars):'';
+      const badgeW=badge?width(badge,11,800)+14:0;
+      const height=46;
       levelOffsets.set(i,y);
       add(height,(x,top)=>{
         const b=rect(x,top,bodyWidth,height);
         plate(b,'',{kind:active?'green':'wood',disabled:locked,pressed:ui.pressed==='level-enter'&&ui.pressedDetail===i});
         ctx.save();if(locked)ctx.globalAlpha=.8;
-        ink(levelName(l),x+12,top+21,15,locked?'#70654f':active?'#fff4d3':'#4c301a',800);
+        const mid=top+height/2;
+        ink(levelName(l),x+12,mid,15,locked?'#70654f':active?'#fff4d3':'#4c301a',800);
         if(badge){
-          const tag=rect(x+12,top+31,width(badge,11,800)+15,16);
+          const tag=rect(x+bodyWidth-36-badgeW,mid-9,badgeW,18);
           shape(tag,(w,h)=>octagon(w,h,3),active?'#f0d287':best?.stars===3?'#ffde83':'#e3c697');
-          ink(badge,centerX(tag),tag.y+8,11,'#684421',800,'center');
+          ink(badge,centerX(tag),mid,11,'#684421',800,'center');
         }
-        paragraph(metadata,x+12,top+(badge?48:31));
-        const markerY=top+(height-19)/2-(locked?8:0);
-        image(locked?'lock':'next',rect(x+bodyWidth-31,markerY,19,19));
-        if(locked)ink('未解锁',x+bodyWidth-21,markerY+27,10,'#594b36',800,'center');
+        image(locked?'lock':'next',rect(x+bodyWidth-30,mid-9.5,19,19));
         ctx.restore();
         if(!locked)ui.hit('level-enter',b,i);
       });
