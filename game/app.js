@@ -7,6 +7,7 @@ const { overlays } = require('./ui/overlays');
 const { clamp } = require('./shared/rules');
 
 const images = {
+  villageTitle:'ui/village-title.png',
   shi:'characters/role_shi.png', tree:'terrain/tree.png', house:'terrain/house.png', pool:'terrain/pool.png',
   spring:'terrain/spring.png', cart:'items/cart.png', coin:'ui/icons/coin.png',lock:'ui/icons/icon_24.png',next:'ui/icons/next.png',
 };

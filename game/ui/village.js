@@ -6,6 +6,8 @@ const {VILLAGE_WIDTH,VILLAGE_LANDMARKS}=require('../scenes/art');
 const icon=n=>'icon_'+String(n).padStart(2,'0');
 const bump=(period,now)=>.5-.5*Math.cos(Math.PI*(now%(period*2))/period);
 const artId=action=>action==='daily-chest'?'free-supply':action;
+// Align using the visible artwork inside the approved PNG's transparent margins.
+const TITLE_ART={left:101,top:138,width:1972,height:456,imageWidth:2172,imageHeight:724};
 
 function homeLayout(m){
   const b=m.stage;
@@ -208,11 +210,15 @@ function drawHome(p,art,m,state,ui,now){
   image(icon(19),rect(contentX,settingsFace.y+(settingsFace.h-gearSize)/2,gearSize,gearSize));
   text(settingsLabel,contentX+gearSize+labelGap,settingsFace.y+settingsFace.h/2,labelSize,'#fff0c4',{weight:900});
   ui.hit('settings',settings);
-  text('水渠大作战',centerX(b),titleY,clamp(m.w*.096,28,43),'#fff1c7',{
-    weight:900,align:'center',spacing:small?2:3,shadows:[[0,5,'#313e27'],[0,3,'#6f4f31'],[2,2,'#59422c'],[-1,1,'#59422c']],
-  });
+  const visibleWidth=Math.min(small?212:270,m.w*(small?.66:.69));
+  const scale=visibleWidth/TITLE_ART.width;
+  const logoTop=header.y+header.h+8;
+  const logoBottom=logoTop+TITLE_ART.height*scale;
+  const imageBox=rect(centerX(b)-(TITLE_ART.left+TITLE_ART.width/2)*scale,logoTop-TITLE_ART.top*scale,
+    TITLE_ART.imageWidth*scale,TITLE_ART.imageHeight*scale);
+  image('villageTitle',imageBox);
   const subtitle='连通水渠，灌溉农田';
-  const subtitleY=titleY+(small?24:29),subtitleSize=12;
+  const subtitleY=Math.round(logoBottom+(small?13:16)),subtitleSize=12;
   const subtitleEdge=p.width(subtitle,subtitleSize)/2+11;
   text(subtitle,centerX(b),subtitleY,subtitleSize,'#f7e5b9',{align:'center',shadow:'#34452a'});
   rule(centerX(b)-subtitleEdge-26,subtitleY,26,'#e4c484be');

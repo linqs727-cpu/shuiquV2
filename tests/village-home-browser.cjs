@@ -20,7 +20,7 @@ async function main() {
   await page.addInitScript(() => {
     const fillText = CanvasRenderingContext2D.prototype.fillText;
     const drawImage = CanvasRenderingContext2D.prototype.drawImage;
-    let frame, labels = [], walletCoin;
+    let frame, labels = [], walletCoin, villageTitle;
     CanvasRenderingContext2D.prototype.fillText = function(value,x,y,...rest) {
       if (this.canvas.parentElement === document.body) labels.push({value,x,y,width:this.measureText(value).width});
       return fillText.call(this,value,x,y,...rest);
@@ -30,6 +30,11 @@ async function main() {
         const [x,y,w,h] = args;
         walletCoin = {x,y,w,h};
       }
+      if (this.canvas.parentElement===document.body && source.src?.endsWith('/ui/village-title.png') && args.length===4) {
+        const [x,y,w,h] = args;
+        const scale=w/source.naturalWidth;
+        villageTitle={left:x+101*scale,top:y+138*scale,width:1972*scale,height:456*h/source.naturalHeight};
+      }
       return drawImage.call(this,source,...args);
     };
     Object.defineProperty(window,'v36',{
@@ -38,8 +43,10 @@ async function main() {
         frame = value;
         window.villageLabels = labels;
         window.walletCoin = walletCoin;
+        window.villageTitle = villageTitle;
         labels = [];
         walletCoin = undefined;
+        villageTitle = undefined;
       },
     });
   });
@@ -56,14 +63,24 @@ async function main() {
   const sees = overlay => page.waitForFunction(overlay => window.v36?.state.overlay === overlay, overlay);
   const getHits = () => page.evaluate(() => Object.fromEntries(v36.ui.hits.map(({action,b}) => [action,b])));
   async function checkHomeHeader(stars, width, safeTop, gold, settings) {
-    const {labels,coin} = await page.evaluate(() => ({labels:window.villageLabels,coin:window.walletCoin}));
+    const {labels,coin,logo} = await page.evaluate(() => ({
+      labels:window.villageLabels,coin:window.walletCoin,logo:window.villageTitle,
+    }));
     const starLabel = labels.find(({value}) => value==='累计星数');
     assert.ok(starLabel && starLabel.y>=safeTop && starLabel.y<safeTop+50);
     const counts = labels.filter(({value}) => value===`${stars} / ${LEVELS.length*3}`);
     assert.equal(counts.length,1);
     assert.equal(counts[0].x,starLabel.x);
     assert.ok(counts[0].y>starLabel.y && counts[0].y<safeTop+50);
-    assert.ok(labels.some(({value,x}) => value==='连通水渠，灌溉农田' && x===width/2));
+    const subtitle=labels.find(({value})=>value==='连通水渠，灌溉农田');
+    assert.equal(subtitle?.x,width/2);
+    assert.ok(!labels.some(({value})=>value==='水渠大作战'),'the logo replaces the text title');
+    const narrow=width<=350;
+    assert.ok(logo,'the village title PNG was drawn');
+    assert.ok(Math.abs(logo.width-Math.min(narrow?212:270,Math.min(width,486)*(narrow?.66:.69)))<.01);
+    assert.ok(Math.abs(logo.left+logo.width/2-width/2)<.01);
+    assert.ok(logo.top>=settings.y+settings.h+7);
+    assert.equal(subtitle.y,Math.round(logo.top+logo.height+(narrow?13:16)));
     assert.ok(!labels.some(({value}) => /^★ \d+\/\d+$|^(水渠建造者|青禾村)$/.test(value)));
     const settingLabel = labels.find(({value}) => value==='设置');
     const walletLabel = labels.find(({value}) => value===String(gold));
@@ -191,7 +208,7 @@ async function main() {
       for (const remaining of [2,1]) {
         await tap('flow');await sees('revive');
         const labels = await page.evaluate(() => window.villageLabels);
-        assert.ok(labels.some(({value}) => value===`本局剩余免费复活 ${remaining} / 2 次`));
+        assert.ok(labels.some(({value}) => value===`这局还能免费复活 ${remaining} / 2 次`));
         assert.ok(!labels.some(({value}) => value.includes('广告')));
         if(remaining===2) await page.screenshot({path:path.join(output,'free-revive.png')});
         await tap('revive-free');
