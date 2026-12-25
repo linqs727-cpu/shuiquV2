@@ -19,17 +19,27 @@ async function main() {
   page.on('pageerror', error => errors.push(error.message));
   await page.addInitScript(() => {
     const fillText = CanvasRenderingContext2D.prototype.fillText;
-    let frame, labels = [];
+    const drawImage = CanvasRenderingContext2D.prototype.drawImage;
+    let frame, labels = [], walletCoin;
     CanvasRenderingContext2D.prototype.fillText = function(value,x,y,...rest) {
       if (this.canvas.parentElement === document.body) labels.push({value,x,y,width:this.measureText(value).width});
       return fillText.call(this,value,x,y,...rest);
+    };
+    CanvasRenderingContext2D.prototype.drawImage = function(source,...args) {
+      if (this.canvas.parentElement===document.body && source.src?.endsWith('/ui/icons/coin.png') && args.length===4) {
+        const [x,y,w,h] = args;
+        walletCoin = {x,y,w,h};
+      }
+      return drawImage.call(this,source,...args);
     };
     Object.defineProperty(window,'v36',{
       get: () => frame,
       set(value) {
         frame = value;
         window.villageLabels = labels;
+        window.walletCoin = walletCoin;
         labels = [];
+        walletCoin = undefined;
       },
     });
   });
@@ -46,7 +56,7 @@ async function main() {
   const sees = overlay => page.waitForFunction(overlay => window.v36?.state.overlay === overlay, overlay);
   const getHits = () => page.evaluate(() => Object.fromEntries(v36.ui.hits.map(({action,b}) => [action,b])));
   async function checkHomeHeader(stars, width, safeTop, gold, settings) {
-    const labels = await page.evaluate(() => window.villageLabels);
+    const {labels,coin} = await page.evaluate(() => ({labels:window.villageLabels,coin:window.walletCoin}));
     const starLabel = labels.find(({value}) => value==='累计星数');
     assert.ok(starLabel && starLabel.y>=safeTop && starLabel.y<safeTop+50);
     const counts = labels.filter(({value}) => value===`${stars} / ${LEVELS.length*3}`);
@@ -60,7 +70,10 @@ async function main() {
     assert.ok(settingLabel && settingLabel.x>=settings.x+25 && settingLabel.x+settingLabel.width<=settings.x+settings.w-6);
     assert.equal(settingLabel.y,settings.y+settings.h/2);
     assert.ok(walletLabel && walletLabel.x<=settings.x-19, 'space between wallet and settings');
-    assert.ok(walletLabel.x-walletLabel.width-26>=starLabel.x+starLabel.width+8, 'space between stars and wallet');
+    assert.ok(coin && coin.x-9>=starLabel.x+starLabel.width+8, 'space between stars and wallet');
+    const coinGap = walletLabel.x-walletLabel.width-coin.x-coin.w;
+    assert.ok(coinGap>=3 && coinGap<=6, `wallet icon-to-number spacing is ${coinGap}`);
+    assert.equal(coin.y+coin.h/2,walletLabel.y);
     return settingLabel;
   }
   async function tap(action, detail) {

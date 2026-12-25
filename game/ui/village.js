@@ -131,11 +131,14 @@ function drawHome(p,art,m,state,ui,now){
   text(stars+' / '+LEVELS.length*3,starLabelX,header.y+29,15,'#f6d693',{weight:900,shadow:'#253720'});
   const settingsW=72;
   const settings=rect(header.x+header.w-settingsW,header.y,settingsW,40);
-  const walletW=Math.max(64,p.width(String(profile.gold),14,900)+35);
+  const gold=String(profile.gold),goldSize=14,coinSize=18,coinGap=4;
+  const walletContentW=coinSize+coinGap+p.width(gold,goldSize,900);
+  const walletW=Math.max(50,Math.ceil(walletContentW)+18);
   const wallet=rect(settings.x-10-walletW,header.y+3,walletW,34);
   shape(wallet,craft,'#aa995d');shape(inset(wallet,2),craft,'#263d30');
-  image('coin',rect(wallet.x+7,wallet.y+8,18,18));
-  text(profile.gold,wallet.x+wallet.w-9,wallet.y+16,14,'#f6d693',{weight:900,align:'right'});
+  const coinX=centerX(wallet)-walletContentW/2;
+  image('coin',rect(coinX,wallet.y+(wallet.h-coinSize)/2,coinSize,coinSize));
+  text(gold,coinX+walletContentW,wallet.y+wallet.h/2,goldSize,'#f6d693',{weight:900,align:'right'});
 
   const settingsFace=ui.pressed==='settings'?shifted(settings,0,2):settings;
   shape(shifted(settings,0,2),craft,'#233a2b');
