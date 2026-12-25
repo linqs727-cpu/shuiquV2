@@ -1,6 +1,7 @@
 // V36 original Canvas art and FX. Host geometry, clocks and assets are injected.
 const { DIRS, key, pos, rng, sourceEntries } = require('../shared/rules');
 const { rotateMask } = require('../shared/catalog');
+const {paintFieldGround,paintFieldProps,paintHouseTile}=require('./field-scenery');
 const VILLAGE_WIDTH = 320;
 const VILLAGE_HEIGHT = 500;
 // Native pixel bounds measured around each building's ground-level anchor.
@@ -109,138 +110,62 @@ function drawFieldContours(c){
   if(!actual(r,col+1))fill(c,'#65553b',x+tile+1,y,1,tile);
  }
 }
-function groveTree(c,x,y,s,autumn=false){
- // Original small painterly pixel foliage; shaded stepped clusters and trunks.
- const colors=autumn?['#80623c','#ad8240','#c6a44e','#dbb45b','#edd17c']:['#365a38','#527a42','#6a8f49','#82a456','#a0b86a'];
- const z=Math.max(1,Math.floor(s/13));
- fill(c,'#4e583a',x+2*z,y+11*z,9*z,3*z);
- fill(c,'#735037',x+6*z,y+7*z,2*z,7*z);fill(c,'#a77b4f',x+6*z,y+8*z,z,5*z);
- for(const [a,b,w,h,q] of [[4,0,5,2,0],[2,2,9,2,0],[0,4,13,5,0],[2,8,10,3,0],[3,1,6,3,2],[1,3,7,5,2],[7,3,5,6,1],[2,7,8,2,1],[4,2,4,2,3],[2,4,4,2,3],[7,4,3,2,3],[4,3,2,1,4],[2,6,2,1,4],[8,5,2,1,4]])fill(c,colors[q],x+a*z,y+b*z,w*z,h*z);
-}
-function fenceRail(c,x,y,len){
- for(let i=0;i<len;i+=11){fill(c,'#795b3b',x+i,y-7,3,11);fill(c,'#b28c52',x+i,y-7,2,8)}
- fill(c,'#795a39',x,y-5,len,2);fill(c,'#bc965b',x,y-5,len,1);fill(c,'#936e42',x,y,len,2);
-}
-function gardenPatch(c,x,y,w,h,flower=false){
- fill(c,'#83703f',x-2,y-2,w+4,h+4);fill(c,'#aa854f',x,y,w,h);
- for(let ry=3;ry<h;ry+=6){fill(c,'#765c38',x+1,y+ry,w-2,1);for(let xx=4;xx<w-2;xx+=7){pixelPlant(c,x+xx,y+ry-1,flower?'#d7bd6e':'#83a75a');if(flower)fill(c,xx%2?'#eec67e':'#e7a777',x+xx,y+ry-3,2,2)}}
-}
-function cliffFace(c,x,y,w,h){
- // Low stepped sandstone ledges, not additional playable terrain.
- fill(c,'#6e6e5b',x+3,y+3,w-3,h-2);fill(c,'#8e8e75',x,y+5,w-3,h-10);fill(c,'#b2ae8d',x+2,y,w-5,7);
- fill(c,'#bdb798',x+5,y-1,w-11,4);
- for(let j=6;j<h-4;j+=7){fill(c,'#777662',x+2,y+j,w-5,2);fill(c,'#a09f85',x+4,y+j-1,w-10,1)}
- fill(c,'#5d674c',x+5,y+h-2,w-10,3);
-}
-function sceneDecor(c,bio,p){
- if(bio==='garden'){
-  gardenPatch(c,8,91,39,29,true);gardenPatch(c,W-48,85,35,25,false);
-  fenceRail(c,62,94,100);fenceRail(c,80,H-40,109);
-  for(const [x,y,s] of [[23,H-74,20],[13,5,21],[W-32,H-75,26],[W-33,7,21]])groveTree(c,x,y,s)
- }
- if(bio==='courtyard'){
-  const x=bx+boardW*.55,y=by+boardW*.33;gardenPatch(c,x+8,y+12,boardW*.29,20,true);
-  for(let a=0;a<32;a+=5){fill(c,'#bca781',x+a,y+2,4,3);fill(c,'#998768',x+a,y+4,4,1)}
-  fenceRail(c,W-79,H-44,63);groveTree(c,6,10,26);
- }
- if(bio==='gorge'){
-  // Jagged escarpments of unequal lengths, plus a worn passage between fields.
-  for(const [x,y,w,h] of [[0,36,32,34],[7,75,24,27],[0,H-75,31,40],[W-33,42,31,34],[W-26,89,24,38],[W-29,H-65,28,39]])cliffFace(c,x,y,w,h);
-  const xx=bx+3*tile;fill(c,'#797a66',xx+3,by+tile,tile-6,2*tile);fill(c,'#797a66',xx+3,by+4*tile,tile-6,2*tile);
- }
- if(bio==='forest'){
-  for(const [x,y,s] of [[0,70,31],[12,H-94,33],[W-41,54,40],[W-35,H-100,32],[bx+4,by+12,27],[bx+boardW-34,by+2,31]])groveTree(c,x,y,s)
-  for(let i=0;i<16;i++){const x=5+(i*29)%(W-10),y=H-30+(i*11)%21;pixelPlant(c,x,y,i%2?'#a0b562':'#d2bc75')}
- }
- if(bio==='drought'){
-  // Dry creek bed and small scrub plants distinguish the hot, exposed terrain.
-  for(let x=0;x<W;x++){let y=31+Math.round(7*Math.sin(x/22));fill(c,'#a98b5b',x,y-2,1,12);fill(c,'#dec18a',x,y,1,8);if(x%5===0)fill(c,'#9f845b',x,y+3,3,1)}
-  for(const [x,y] of [[12,76],[W-22,74],[6,H-70],[W-35,H-48],[90,H-37],[145,H-25]]){rock(c,x,y,12);pixelPlant(c,x+12,y+5,'#b7a268')}
-  cliffFace(c,11,H-39,51,23);cliffFace(c,W-61,H-35,50,23)
- }
- if(bio==='creek'&&!S.level.horizontalRiver){
-  const x=bx+3*tile;
-  // Footbridge sits well outside the farm; visually reads as a landscape bridge, not a pipe route.
-  const y=Math.min(H-23,by+boardW+12);fill(c,'#654d34',x-12,y,tile+24,15);
-  for(let j=0;j<tile+22;j+=4)fill(c,j%8?'#b8945e':'#c9a873',x-11+j,y+2,3,11);
-  fenceRail(c,x-12,y,tile+24);fenceRail(c,x-12,y+15,tile+24);
-  for(let j=0;j<8;j++){let yy=17+j*33;fill(c,'#547c55',x-7,yy,2,7);fill(c,'#a0b87a',x+tile+5,yy+3,3,6)}
-  groveTree(c,2,H-51,28);groveTree(c,W-28,42,26);
- }
- if(bio==='terrace'){
-  for(const [x,y,w,h] of [[1,38,30,27],[4,93,25,25],[0,H-62,31,27],[W-32,58,30,28],[W-30,H-68,28,28]])cliffFace(c,x,y,w,h);
-  fenceRail(c,bx,H-26,Math.floor(boardW*.6));imgFit(c,'tree',W-40,H-50,34,38)
- }
- if(bio==='lake'){
-  const x=bx+2*tile,y=by+2*tile,w=4*tile;
-  for(let j=0;j<7;j++){let yy=y+6+j*(w-12)/7;fill(c,'#507761',x+1,yy,3,5);fill(c,'#9db57b',x+w-4,yy+3,3,5)}
-  for(const [a,b] of [[x+11,y+13],[x+w-19,y+17],[x+9,y+w-15],[x+w-15,y+w-18]]){fill(c,'#8ba85e',a,b,7,3);fill(c,'#607e54',a+2,b+2,6,2);fill(c,'#eccf91',a+2,b,2,1)}
-  groveTree(c,7,41,28);groveTree(c,W-30,H-48,27);
-  gardenPatch(c,51,H-32,48,15,true)
- }
- if(bio==='harvest'){
-  for(const [x,y,s] of [[11,72,21],[W-40,31,31],[1,H-82,34],[W-65,H-62,25],[67,H-31,25],[132,5,22]])groveTree(c,x,y,s,true);
-  fenceRail(c,58,H-18,99);
-  gardenPatch(c,8,H-34,40,18,true);
+function paintFieldBanks(c,p){
+ const n=S.level.n;
+ const f=(color,x,y,w,h)=>fill(c,color,x,y,w,h);
+ // Low, irregular grass banks along the true footprint, not a rectangular frame.
+ for(let rr=0;rr<n;rr++)for(let cc=0;cc<n;cc++){if(S.terrain[key(rr,cc)]==='void')continue;const x=bx+cc*tile,y=by+rr*tile;
+  const outside=(r,q)=>r<0||q<0||r>=n||q>=n||S.terrain[key(r,q)]==='void';
+  if(outside(rr+1,cc)){f('#586849',x-2,y+tile+2,tile+4,4);f(p.rim,x-1,y+tile+2,tile+2,2);f('#9d8052',x,y+tile+2,tile,1)}
+  if(outside(rr,cc+1)){f('#5d7047',x+tile+2,y-1,3,tile+3);f('#91704a',x+tile+2,y,1,tile)}
+  if(outside(rr-1,cc)){f('#d6b97a',x,y-4,tile,2);f('#a28b58',x,y-5,tile,1)}
+  if(outside(rr,cc-1)){f('#c3a16b',x-4,y,2,tile);f('#7c754c',x-5,y,1,tile)}
  }
 }
 
 function buildSpatialBase(){
- const c=baseCanvas.getContext('2d'),p=spatialPalette(),n=S.level.n,bio=S.level.biome,r=rng(73+S.index*241);c.imageSmoothingEnabled=false;
- fill(c,p.ground,0,0,W,H);
- for(let i=0;i<4200;i++){let x=Math.floor(r()*W),y=Math.floor(r()*H);fill(c,p.grass[Math.floor(r()*p.grass.length)],x,y,1+Math.floor(r()*3),1+Math.floor(r()*2))}
- // Different paths and landmark compositions, rather than one universal background.
- if(['garden','courtyard','harvest'].includes(bio)){
-  const pathY=bio==='garden'?Math.round(H*.72):H-27;
-  for(let x=0;x<W;x++){const y=pathY+Math.round(4*Math.sin(x/23));fill(c,'#9d925e',x,y-2,1,13);fill(c,p.path,x,y,1,10);fill(c,'#e1c89a',x,y+1,1,2)}
-  if(bio==='garden'){
-   imgFit(c,'house',21,34,58,54);
-   for(let j=0;j<3;j++){let x=105+j*43;imgFit(c,'tree',x,35,34,38)}
-   for(let j=0;j<4;j++){let x=35+j*49;imgFit(c,'tree',x,H-57,34,38)}
-  }else if(bio==='courtyard'){
-   imgFit(c,'house',bx+boardW*.50,by+boardW*.03,boardW*.43,boardW*.43);
-   imgFit(c,'tree',W-41,H-55,40,42);imgFit(c,'tree',1,H-58,39,41);
-  }else{
-   imgFit(c,'house',6,25,47,45);imgFit(c,'house',W-53,H-58,48,44);
-   imgFit(c,'tree',W-37,28,34,39);imgFit(c,'tree',12,H-62,41,44);
+ const c=baseCanvas.getContext('2d'),p=spatialPalette(),l=S.level,bio=l.biome,n=l.n;
+ const scene={width:W,height:H,biome:bio,palette:p,seed:50321+l.id*997,protectedAreas:[]};
+ const protect=(x,y,w,h)=>scene.protectedAreas.push({x,y,w,h});
+ c.imageSmoothingEnabled=false;
+ paintFieldGround(c,scene);
+ for(let r=0;r<n;r++)for(let col=0;col<n;col++){
+  if(S.terrain[key(r,col)]!=='void')protect(bx+col*tile-5,by+r*tile-5,tile+10,tile+10);
+ }
+ if(bio==='garden'||bio==='courtyard'||bio==='harvest'){
+  const pathY=bio==='garden'?Math.round(H*.72):H-23;
+  c.save();c.globalAlpha=.54;
+  for(let x=0;x<W;x+=2){
+   const y=pathY+Math.round(5*Math.sin(x/29+l.id));
+   fill(c,p.rim,x,y-1,2,11);fill(c,p.path,x,y,2,9);
+   if(x%12===0)fill(c,'#e0c79d',x,y+1+x%5,2,1);
+   if(x%18===0)fill(c,'#a39372',x,y+6,3,1);
   }
+  c.restore();
  }
- if(bio==='gorge'||bio==='terrace'){
-  for(let j=0;j<6;j++){let y=30+j*(H-45)/6;rock(c,4+Math.floor(r()*12),y,23+Math.floor(r()*12));rock(c,W-32-Math.floor(r()*8),y+9,24+Math.floor(r()*9))}
-  if(bio==='terrace')for(let y=32;y<H-20;y+=19){imgFit(c,'high',1,y,29,20);imgFit(c,'high',W-29,y+8,29,20)}
+ if(bio==='creek'||bio==='lake'){
+  const water=bio==='lake'?[bx+2*tile-1,by+2*tile-1,4*tile+2,4*tile+2]:
+    l.horizontalRiver?[0,by+2*tile,W,2*tile]:[bx+3*tile-2,0,tile+4,H];
+  const [x,y,w,h]=water;
+  fill(c,p.grass[2],x-3,y-3,w+6,h+6);
+  pixelWater(c,x,y,w,h,bio==='lake'?822:1603);
+  protect(x-3,y-3,w+6,h+6);
  }
- if(bio==='forest'){
-  // Tall trees wrap the three separate clearings without occupying actual cells.
-  for(const [x,y,s] of [[-11,18,63],[30,23,45],[W-58,12,64],[W-38,H-67,53],[-15,H-65,62],[28,H-35,40],[W-100,H-40,43]])imgFit(c,'tree',x,y,s,s);
+ const sources=sourceEntries(l),bonus=l.bonusRow==null?null:{side:'E',row:l.bonusRow,col:n-1};
+ for(const src of bonus?[...sources,bonus]:sources){
+  const {x,y,size,edgeX,edgeY}=sourceGeometry(l,src);
+  const left=Math.min(x-size/2,edgeX)-5,top=Math.min(y-size/2,edgeY)-5;
+  protect(left,top,Math.max(x+size/2,edgeX)+5-left,Math.max(y+size/2,edgeY)+5-top);
  }
- if(bio==='drought'){
-  for(let i=0;i<30;i++){let x=Math.floor(r()*W),y=Math.floor(r()*H);if(i%3===0)rock(c,x,y,8+Math.floor(r()*8));else imgFit(c,'dry',x,y,8+Math.floor(r()*10),9)}
+ for(const label of mapLabelSpecs(l)){
+  const half=label.text.length*5+4;
+  protect(label.x-half,label.y-9,2*half,18);
  }
- if(bio==='creek'){
-  // Orthographic continuous river through the central nonfarm column.
-  const x=bx+3*tile;if(S.level.horizontalRiver)pixelWater(c,0,by+2*tile,W,2*tile,1603);else pixelWater(c,x-2,0,tile+4,H,1603);
-  for(let y=20;y<H;y+=13){fill(c,'#607b59',x-4,y,3,5);fill(c,'#b3b985',x+tile+1,y+5,2,4)}
-  imgFit(c,'tree',2,26,34,39);imgFit(c,'tree',W-35,H-45,32,34);
- }
- if(bio==='lake'){
-  const x=bx+2*tile,y=by+2*tile;pixelWater(c,x-1,y-1,4*tile+2,4*tile+2,822);
-  for(let j=0;j<9;j++){const a=x+4+Math.floor(r()*(4*tile-8)),b=y+4+Math.floor(r()*(4*tile-8));fill(c,'#457e6e',a,b,4,2);fill(c,'#8eaf6d',a+2,b-1,4,2)}
-  imgFit(c,'tree',2,H-53,43,45);imgFit(c,'tree',W-44,28,39,42);
- }
- // Void squares are decorative only, and never painted as farm tiles.
- for(let rr=0;rr<n;rr++)for(let cc=0;cc<n;cc++){
-  if(S.terrain[key(rr,cc)]!=='void')continue;const x=bx+cc*tile,y=by+rr*tile;
-  if(bio==='gorge'&&cc===3){rock(c,x+2,y+3,tile-4);continue}
-  if(bio==='forest'&&((rr+cc)%2===0)){imgFit(c,'tree',x-2,y-3,tile+4,tile+5);continue}
-  if(bio==='harvest'&&rr<3&&cc>=6){pixelWater(c,x,y,tile,tile,94+rr*13+cc);continue}
-  if(bio==='drought'&&(rr+cc)%3===0){imgFit(c,'dry',x+4,y+4,tile-8,tile-8)}
- }
- for(let i=0;i<65;i++){const x=Math.floor(r()*W),y=Math.floor(r()*H);if(x>bx-4&&x<bx+boardW+4&&y>by-4&&y<by+boardW+4)continue; if(bio==='drought'){if(i%4===0)rock(c,x,y,5)}else if(i%3===0)pixelPlant(c,x,y,i%2?'#648545':'#e5c772')}
- sceneDecor(c,bio,p);
- v35SceneDecoration(c,bio,p);
+ S.v35Plants=paintFieldProps(c,scene,imgFit);
+ paintFieldBanks(c,p);
  drawFieldContours(c);
- for(const source of sourceEntries(S.level))paintOutsidePool(c,source);
- if(S.level.bonusRow!=null)paintOutsidePool(c,{side:'E',row:S.level.bonusRow,col:n-1},true,false)
+ for(const src of sources)paintOutsidePool(c,src);
+ if(bonus)paintOutsidePool(c,bonus,true);
 }
 
 function drawPipe(c,mask,x,y,s,wet=false,phase=0,pre=false){
@@ -438,7 +363,11 @@ function draw(phase=0){
   // ordered tilled rows with texture
   for(let j=3;j<tile-2;j+=5){fill(ctx,wet?mixHex('#594a34','#638448',green):'#ad7c4b',x+2,y+j,tile-4,1);fill(ctx,wet?mixHex('#977844','#8ca968',green):'#d7aa6a',x+2,y+j+1,tile-4,1)}
   for(let q=0;q<Math.floor(tile*1.5);q++){let xx=x+2+Math.floor(rnd()*(tile-4)),yy=y+2+Math.floor(rnd()*(tile-4));fill(ctx,wet?(q%2?mixHex('#66513b','#547640',green):mixHex('#9c815a','#a1b969',green)):(q%2?'#a67949':'#e0b576'),xx,yy,1,1)}
-  if(t==='tree'||t==='house'){fill(ctx,'#718f4e',x+1,y+1,tile-2,tile-2);imgFit(ctx,t,x+1,y+1,tile-2,tile-2)}
+  if(t==='tree'||t==='house'){
+   fill(ctx,'#718f4e',x+1,y+1,tile-2,tile-2);
+   if(t==='house')paintHouseTile(ctx,x+1,y+1,tile-2,imgFit);
+   else imgFit(ctx,t,x+1,y+1,tile-2,tile-2);
+  }
   else if(t==='rock'){rock(ctx,x+2,y+2,tile-4)}
   else if(t==='high'||t==='spring'){fill(ctx,t==='high'?'#976d40':'#688d50',x+1,y+1,tile-2,tile-2);imgFit(ctx,t,x+1,y+1,tile-2,tile-2)}
   else if(t==='dry'&&!wet){fill(ctx,'#bb8b50',x+1,y+1,tile-2,tile-2);imgFit(ctx,'dry',x+1,y+1,tile-2,tile-2)}
@@ -656,48 +585,6 @@ function paintVillage(c,irrigated,layers,height,plots){
  }
  // A little footbridge and split rail fence on the foreground to frame the quest sign.
  fence(49,lower+35,44);fence(220,lower+35,55);
-}
-function v35SceneDecoration(c,bio,p){
- const n=S.level.n,random=rng(50321+S.level.id*997),occupied=[],pools=[];
- for(let r=0;r<n;r++)for(let col=0;col<n;col++)if(S.terrain[key(r,col)]!=='void')occupied.push([bx+col*tile-5,by+r*tile-5,tile+10,tile+10]);
- for(const src of sourceEntries(S.level).concat(S.level.bonusRow!=null?[{side:'E',row:S.level.bonusRow,col:n-1}]:[])){
-  const g=sourceGeometry(S.level,src);pools.push([Math.min(g.x-g.size/2,g.edgeX)-4,Math.min(g.y-g.size/2,g.edgeY)-4,Math.max(g.x+g.size/2,g.edgeX)-Math.min(g.x-g.size/2,g.edgeX)+8,Math.max(g.y+g.size/2,g.edgeY)-Math.min(g.y-g.size/2,g.edgeY)+8]);
- }
- if(bio==='lake')pools.push([bx+2*tile-2,by+2*tile-2,4*tile+4,4*tile+4]);
- if(bio==='creek')pools.push(S.level.horizontalRiver?[0,by+2*tile-2,W,2*tile+4]:[bx+3*tile-3,0,tile+6,H]);
- const overlaps=(a,b)=>a[0]<b[0]+b[2]&&a[0]+a[2]>b[0]&&a[1]<b[1]+b[3]&&a[1]+a[3]>b[1];
- const used=[],safe=(x,y,w,h)=>x>=1&&y>=34&&x+w<=W-1&&y+h<=H-1&&![...occupied,...pools,...used].some(b=>overlaps([x,y,w,h],b));
- function f(col,x,y,w,h){fill(c,col,Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
- // Low, irregular grass banks along the true footprint, not a rectangular frame.
- for(let rr=0;rr<n;rr++)for(let cc=0;cc<n;cc++){if(S.terrain[key(rr,cc)]==='void')continue;const x=bx+cc*tile,y=by+rr*tile;
-  const outside=(r,q)=>r<0||q<0||r>=n||q>=n||S.terrain[key(r,q)]==='void';
-  if(outside(rr+1,cc)){f('#586849',x-2,y+tile+2,tile+4,4);f(p.rim,x-1,y+tile+2,tile+2,2);f('#9d8052',x,y+tile+2,tile,1)}
-  if(outside(rr,cc+1)){f('#5d7047',x+tile+2,y-1,3,tile+3);f('#91704a',x+tile+2,y,1,tile)}
-  if(outside(rr-1,cc)){f('#d6b97a',x,y-4,tile,2);f('#a28b58',x,y-5,tile,1)}
-  if(outside(rr,cc-1)){f('#c3a16b',x-4,y,2,tile);f('#7c754c',x-5,y,1,tile)}
- }
- // Place original sprites and compact hand-painted accents only in free scenery.
- const types={garden:['flowers','basket','hedge','crate','flowers'],courtyard:['crate','basket','hedge','flowers','stone'],gorge:['stone','stone','scrub','cliff'],forest:['hedge','flowers','mushrooms','hedge','scrub'],drought:['scrub','stone','scrub','basket'],creek:['reeds','flowers','basket','reeds'],terrace:['stone','cliff','basket','scrub'],lake:['reeds','hedge','flowers','basket'],harvest:['basket','crate','flowers','hedge','flowers']}[bio]||['flowers','hedge'];
- S.v35Plants=[];
- const candidates=[];
- for(let i=0;i<76;i++){let x=Math.round(5+random()*(W-24)),y=Math.round(35+random()*Math.max(1,H-56));candidates.push([x,y])}
- let count=0;
- for(const [x,y] of candidates){
-  if(count>=15)break;const t=types[count%types.length],w=t==='hedge'?23:t==='cliff'?23:18,h=t==='hedge'?18:15;
-  if(!safe(x,y,w,h))continue;used.push([x-2,y-2,w+4,h+4]);count++;
-  if(t==='hedge'){groveTree(c,x+2,y,18,bio==='harvest');continue}
-  if(t==='cliff'){cliffFace(c,x,y+2,w,h);continue}
-  if(t==='stone'){rock(c,x+2,y+2,10);rock(c,x+11,y+7,5);continue}
-  if(t==='crate'){f('#685038',x+2,y+9,13,4);f('#865d38',x+3,y+3,11,10);f('#c4995e',x+4,y+2,9,4);f('#b88d55',x+4,y+7,9,4);f('#725036',x+8,y+6,1,6);continue}
-  if(t==='basket'){f('#826140',x+3,y+8,11,6);f('#b18c51',x+4,y+7,9,5);f('#d7b66e',x+5,y+8,2,4);f('#b87c3a',x+8,y+4,4,4);f('#d8bc6e',x+4,y+5,4,3);continue}
-  if(t==='mushrooms'){for(let i=0;i<3;i++){f('#e7d7a6',x+3+i*5,y+7+(i%2)*2,1,4);f('#b87e4e',x+1+i*5,y+5+(i%2)*2,5,3)}continue}
-  for(let i=0;i<3;i++){let xx=x+3+i*5,yy=y+8+(i%2)*3;
-   if(t==='flowers'){pixelPlant(c,xx,yy,'#547849');f(i%2?'#f0b47c':'#f5d381',xx-1,yy-4,3,2)}
-   else if(t==='reeds'){f('#52754d',xx,yy-5,1,9);f('#a9bd73',xx+1,yy-3,1,7);f('#bc995d',xx-1,yy-6,3,2)}
-   else{pixelPlant(c,xx,yy,bio==='drought'?'#a39757':'#779b51')}
-  }
-  S.v35Plants.push({x:x+8,y:y+4,kind:t,phase:random()*6.28});
- }
 }
 let v35AmbientFrame=0;
 function v35AmbientLoop(now){
