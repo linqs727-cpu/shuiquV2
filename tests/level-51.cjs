@@ -68,6 +68,9 @@ function gameAt(directory, cleared) {
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const preview50 = buildPreview();
 const preview51 = buildPreview({ extraFile: draft });
+assert.equal(require(path.join(preview51, 'game.json')).openDataContext, undefined);
+assert.equal(require(path.join(preview51, 'service.config.js')).socialEnabled, false);
+assert.ok(!fs.existsSync(path.join(preview51, 'open-data')));
 const genericRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'canal-editor-import-'));
 const batchFile = path.join(genericRoot, 'exported-levels.json');
 const nextDraft = { ...exported, id: 52, name: '批量导入样例' };

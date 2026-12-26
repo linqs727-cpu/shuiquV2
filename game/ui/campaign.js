@@ -5,7 +5,7 @@ const {levelTip,levelChallenge}=require('../shared/level-copy');
 const {replacementNeed,DAILY_CHEST_GOLD}=require('../shared/progress');
 const {reviveSeconds,REVIVES_PER_ROUND,todayKey}=require('../scenes/campaign');
 
-const TITLES={preview:'地形预览',revive:'还差一点',supply:'重试补给','free-supply':'额外补给',
+const TITLES={challenge:'好友邀请',preview:'地形预览',revive:'还差一点',supply:'重试补给','free-supply':'额外补给',
   'daily-chest':'每日补给',reward:'领取道具',ad:'正在加载广告'};
 const LEVEL_NAME=l=>'第 '+String(l.id).padStart(2,'0')+' 关  '+l.name;
 
@@ -15,7 +15,7 @@ function drawCampaign(p,art,state,view,ui,{panel,heading,button,scroll}){
   const {ctx,fill,shape,text,image,gradient,paragraph,plate}=p;
   const profile=state.profile,r=state.round,notice=state.notice;
   const available=kind=>view.adAvailable(kind);
-  const h={preview:660,revive:available('rewarded')?474:390,
+  const h={challenge:245,preview:660,revive:available('rewarded')?474:390,
     supply:420,'free-supply':390,'daily-chest':306,reward:430,ad:190}[type];
   const b=panel(h), y=heading(b,title,{close:type==='ad'?null:'close'});
   const x=b.x+16,w=b.w-32,bottom=b.y+b.h-16;
@@ -50,6 +50,14 @@ function drawCampaign(p,art,state,view,ui,{panel,heading,button,scroll}){
     button(rect(box.x+7,box.y+box.h-33,box.w-14,27),action,detail,'green',null,disabled,item.id);
   }
 
+  if(type==='challenge'){
+    const {level,stars}=state.shareChallenge,unlocked=level-1<=profile.unlocked;
+    copy(LEVEL_NAME(LEVELS[level-1]),y+9,{size:17,weight:900});
+    copy('好友在这关拿到了 '+stars+' 星。',y+42);
+    if(!unlocked)copy('这关还没解锁，先从村庄继续闯关吧。',y+72,{size:12});
+    footer(unlocked?'挑战本关':'返回村庄',unlocked?'challenge-enter':'close');
+    return;
+  }
   if(type==='preview'){
     const i=state.previewIndex||0,l=LEVELS[i],{canvas:preview,labels}=art.preview(i);
     const start=y+3, end=bottom-48, mapY=60, noteLine=16;

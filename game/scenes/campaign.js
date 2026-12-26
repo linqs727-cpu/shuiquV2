@@ -1,6 +1,6 @@
 const { LEVELS, simulate, findRepairHints } = require('../shared/rules');
 const { ROLES, validRole, fixedRole, allowedRoles, unlockedItem, getItem } = require('../shared/catalog');
-const { shopOpen,rankOpen,nextIndex,pendingGifts,claimGifts,buy,expand,replacementNeed,rewardPlan,awardPlan,daily,progressRank,
+const { shopOpen,nextIndex,pendingGifts,claimGifts,buy,expand,replacementNeed,rewardPlan,awardPlan,daily,progressRank,
   chestStatus,claimChest,DAILY_CHEST_GOLD }=require('../shared/progress');
 
 const reviveSeconds=round=>Math.max(10,Math.round(round.base*.5));
@@ -8,7 +8,9 @@ const REVIVES_PER_ROUND=2;
 const todayKey=id=>id==='time'?'freeTime':'freeCross';
 
 function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFailure,persist,say,sound,lessons}){
-  const p=state.profile,platform=host.services;
+  const p=state.profile,platform=host.services,social=platform?.social;
+  const syncFriendProgress=()=>social?.syncProgress(progressRank(p,true));
+  const inRanking=scope=>state.overlay==='rank'&&state.rankScope===scope;
   const wallTime=()=>host.wallNow?.()??Date.now();
   const dailyChestStatus=()=>chestStatus(p,wallTime());
   const dailyStatus=()=>daily(p,host.wallNow?.()??Date.now());
@@ -72,9 +74,21 @@ function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFail
     });
   }
   function rank(from){
-    if(!rankOpen(p))return;
     state.rankFrom=from;state.rankFromScroll=state.modalScroll;state.rankTab||='progress';state.rankLevel||=1;
-    returnTo('rank');refreshRanking();
+    state.rankScope=social?.friendsAvailable?'friends':'local';
+    returnTo('rank');
+    if(state.rankScope==='friends')refreshFriends();
+    else refreshRanking();
+  }
+  async function refreshFriends(){
+    const token={};
+    state.friendRequest=token;state.friendStatus='loading';
+    const status=await social.openFriends();
+    if(state.friendRequest!==token||!inRanking('friends'))return;
+    if(status==='ready'){
+      syncFriendProgress();
+      state.friendStatus=social.refreshFriends()?'ready':'unavailable';
+    }else state.friendStatus=status;
   }
   function payAd(kind,eligible,reward,back){
     if(state.pendingAd||capped()||!eligible())return;
@@ -170,6 +184,7 @@ function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFail
         break;
       case 'prepare':shop(state.target,state.destinationFrom||stateBack());break;
       case 'rank':returnTo(state.rankFrom);state.modalScroll=state.rankFromScroll||0;break;
+      case 'challenge':state.shareChallenge=null;returnTo('home');break;
       case 'preview':returnTo(state.previewFrom);state.modalScroll=state.previewFromScroll||0;break;
       case 'reward':{
         const from=state.reward?.from;state.reward=null;returnTo(from);break;
@@ -243,13 +258,45 @@ function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFail
         }
         break;
       case 'rank':rank(state.overlay==='shop'||state.overlay==='levels'?state.overlay:'home');break;
-      case 'rank-more':if(state.overlay==='rank')refreshRanking(true);break;
+      case 'rank-scope':
+        if(state.overlay!=='rank'||!social?.friendsAvailable||!['friends','local'].includes(detail)||state.rankScope===detail)break;
+        state.friendRequest=null;state.rankScope=detail;state.modalScroll=0;
+        if(detail==='friends')refreshFriends();
+        else refreshRanking();
+        break;
+      case 'friend-refresh':if(inRanking('friends')&&state.friendStatus!=='loading')refreshFriends();break;
+      case 'friend-page':
+        if(inRanking('friends')&&state.friendStatus==='ready'&&(detail===1||detail===-1))social.pageFriends(detail);
+        break;
+      case 'rank-more':if(inRanking('local'))refreshRanking(true);break;
       case 'rank-tab':
-        if(detail==='progress'||detail==='single'){state.rankTab=detail;state.modalScroll=0;refreshRanking();}
+        if(inRanking('local')&&(detail==='progress'||detail==='single')){state.rankTab=detail;state.modalScroll=0;refreshRanking();}
         break;
       case 'rank-level':
-        if(Number.isInteger(detail)&&detail>=1&&detail<=LEVELS.length){state.rankLevel=detail;refreshRanking();}
+        if(inRanking('local')&&Number.isInteger(detail)&&detail>=1&&detail<=LEVELS.length){state.rankLevel=detail;refreshRanking();}
         break;
+      case 'share-challenge':{
+        const r=state.round;
+        if(state.overlay==='result'&&r?.result?.passed&&r.result.committed&&social?.shareAvailable){
+          state.shareFailed=!social.shareChallenge(r.level,r.result.stars);
+        }
+        break;
+      }
+      case 'challenge-show':{
+        const {level,stars}=detail||{};
+        if(!state.home||state.overlay!=='home'||!Number.isInteger(level)||LEVELS[level-1]?.id!==level||
+           !Number.isInteger(stars)||stars<1||stars>3)break;
+        state.shareChallenge={level,stars};returnTo('challenge');
+        break;
+      }
+      case 'challenge-enter':{
+        const level=state.shareChallenge?.level;
+        if(state.overlay!=='challenge'||!level||level-1>p.unlocked)break;
+        state.shareChallenge=null;
+        if(level===1&&!p.introSeen)returnTo('intro');
+        else enter(level-1,'home');
+        break;
+      }
       case 'revive-ad':revive(true);break;
       case 'revive-free':revive(false);break;
       case 'revive-skip':finalizeFailure();break;
@@ -297,6 +344,8 @@ function createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFail
     return true;
   }
   return {enter,grants,dispatch,reviveEligible,supplyEligible,adAvailable,dailyStatus,freeEligible,dailyChestStatus,
-    progressRank:()=>progressRank(p)};
+    progressRank:()=>progressRank(p),syncFriendProgress,
+    friendRankingAvailable:!!social?.friendsAvailable, shareAvailable:!!social?.shareAvailable,
+    drawFriends:(ctx,box,ratio)=>social?.drawFriends(ctx,box,ratio)};
 }
 module.exports={createCampaign,reviveSeconds,REVIVES_PER_ROUND,todayKey};

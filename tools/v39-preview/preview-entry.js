@@ -46,6 +46,7 @@ function startPreview(wx){
       ...native,
       // These methods never delegate to the real WeChat storage or services.
       services:undefined,
+      launchChallenge:undefined,
       load:key=>store.get(key),
       save(key,value){if(current===test)store.set(key,value);return true;},
       requestFrame(fn){return native.requestFrame(()=>{if(current===test)fn();});},

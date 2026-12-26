@@ -28,6 +28,7 @@ async function buildGame(host, observer={}) {
   const assets={};
   const session=createSession(host);
   const state=session.state;
+  let pendingChallenge=host.launchChallenge?.();
   const sfx=createSound(host,()=>state,state.profile,()=>opening.active);
   const tracing={};
   for(const name of Object.keys(sfx))tracing[name]=(...args)=>{
@@ -102,14 +103,18 @@ async function buildGame(host, observer={}) {
     },
     shade(b,color,soften) {
       if(soften && typeof ctx.filter==='string') {
-        blur.clearRect(0,0,cache.width,cache.height);
-        blur.drawImage(screen,0,0);
         ctx.save();
-        ctx.beginPath();ctx.rect(b.x,b.y,b.w,b.h);ctx.clip();
-        ctx.imageSmoothingEnabled=true;
-        ctx.filter='blur('+2*viewport.ratio+'px)';
-        ctx.drawImage(cache,0,0,viewport.width,viewport.height);
-        ctx.restore();
+        try{
+          blur.clearRect(0,0,cache.width,cache.height);
+          blur.drawImage(screen,0,0);
+          ctx.beginPath();ctx.rect(b.x,b.y,b.w,b.h);ctx.clip();
+          ctx.imageSmoothingEnabled=true;
+          ctx.filter='blur('+2*viewport.ratio+'px)';
+          ctx.drawImage(cache,0,0,viewport.width,viewport.height);
+        }catch(error){
+          if(!blurReported)host.report('当前 Canvas 无法绘制弹层背景模糊',error);
+          blurReported=true;
+        }finally{ctx.restore();}
       }else if(soften&&!blurReported){
         blurReported=true;
         host.report('当前 Canvas 缺少弹层原版背景模糊能力');
@@ -193,6 +198,11 @@ async function buildGame(host, observer={}) {
     render(host.now());
   }
   function render(now) {
+    if(pendingChallenge&&!opening.active&&!finger&&state.home&&state.overlay==='home'){
+      const challenge=pendingChallenge;
+      pendingChallenge=null;
+      session.dispatch('challenge-show',challenge);
+    }
     const delta=Math.min(40,Math.max(0,now-lastFrame));
     lastFrame=now;
     ctx.setTransform(viewport.ratio,0,0,viewport.ratio,0,0);
@@ -223,6 +233,10 @@ async function buildGame(host, observer={}) {
   render(host.now());
   const cancelInput=()=>{cancel();opening.cancelTouches();};
   host.events({down,move,up,cancel:cancelInput,wheel,
+    challenge:value=>{
+      const active=state.overlay==='challenge'&&state.shareChallenge;
+      if(!active||active.level!==value.level||active.stars!==value.stars)pendingChallenge=value;
+    },
     audioInterruption:value=>{if(value)opening.interruptAudio();tracing.interruption(value);},
     resize:()=>{cancelInput();resize();render(host.now());},
     visibility:value=>{cancelInput();session.hidden(value);if(value){opening.cancel();host.services?.setBanner?.(false,viewport);}

@@ -15,6 +15,7 @@ function buildQrPreview(outputParent=path.join(root,'.v39-preview')){
   const tracked=git(['ls-files','-z','--','game']).split('\0').filter(Boolean);
   const runtime=tracked.filter(file=>
     !['game/AGENTS.md','game/game.js','game/project.config.json'].includes(file)&&
+    !file.startsWith('game/open-data/')&&
     !file.endsWith('/project.private.config.json'));
   const config=JSON.parse(git(['show','HEAD:game/project.config.json']).replace(/^\uFEFF/,''));
   Object.assign(config,{
@@ -32,6 +33,10 @@ function buildQrPreview(outputParent=path.join(root,'.v39-preview')){
   }
   const previewGame=path.join(output,'game');
   fs.copyFileSync(path.join(__dirname,'preview-entry.js'),path.join(previewGame,'game.js'));
+  const manifestFile=path.join(previewGame,'game.json');
+  const manifest=JSON.parse(fs.readFileSync(manifestFile,'utf8'));
+  delete manifest.openDataContext;
+  fs.writeFileSync(manifestFile,JSON.stringify(manifest,null,2)+'\n');
   fs.writeFileSync(path.join(previewGame,'project.config.json'),JSON.stringify(config,null,2)+'\n');
   fs.copyFileSync(path.join(root,'docs','v39-扫码验收.md'),path.join(output,'扫码验收说明.md'));
   return previewGame;

@@ -9,6 +9,8 @@ const original=path.join(production,'game.js');
 const previewConfig=JSON.parse(fs.readFileSync(path.join(game,'project.config.json'),'utf8'));
 assert.equal(previewConfig.appid,'touristappid');
 assert.ok(!fs.existsSync(path.join(game,'project.private.config.json')));
+assert.equal(require(path.join(game,'game.json')).openDataContext,undefined);
+assert.ok(!fs.existsSync(path.join(game,'open-data')));
 const logo=path.join('assets','ui','village-title.png');
 assert.ok(fs.readFileSync(path.join(game,logo)).equals(fs.readFileSync(path.join(production,logo))));
 for(const file of ['near.png','high.png']){

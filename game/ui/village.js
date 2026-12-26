@@ -1,6 +1,6 @@
 const {rect,inset,centerX,shifted,craft,octagon}=require('./paint');
 const {clamp,LEVELS}=require('../shared/rules');
-const {nextIndex,shopOpen,rankOpen}=require('../shared/progress');
+const {nextIndex,shopOpen}=require('../shared/progress');
 const {VILLAGE_WIDTH,VILLAGE_LANDMARKS}=require('../scenes/art');
 
 const icon=n=>'icon_'+String(n).padStart(2,'0');
@@ -167,7 +167,7 @@ function drawHome(p,art,m,state,ui,now){
     ['levels','农田关卡',8,'#78974c'],
     ['shop','杂货铺',5,'#b76f43',!shopUnlocked],
     ['bag',shopUnlocked?'仓库 '+profile.bag.filter(Boolean).length+'/'+profile.capacity:'仓库',6,'#76956c',!shopUnlocked],
-    ['rank','排行榜',7,'#c3984b',!rankOpen(profile)],
+    ['rank','排行榜',7,'#c3984b',false],
     ['daily-chest',supply==='ready'?'每日补给':supply==='claimed'?'今日已领':'免费领取',15,'#c68e43',supply==='locked'],
   ];
   const active=locations.some(([action])=>action===ui.lastHotspot)?layers[id]:null;

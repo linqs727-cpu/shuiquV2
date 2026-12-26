@@ -48,6 +48,7 @@ function createSession(host) {
   function overlay(type) {
     const old = state.overlay;
     state.overlay = type;
+    if(type==='result'&&old!==type)state.shareFailed=false;
     state.modalAt = host.now();
     state.modalScroll = 0;
     if (old !== type) sound.stopChannel('villager');
@@ -216,7 +217,8 @@ function createSession(host) {
       index:r.index,role:r.role,result:summary,terrain:r.terrain,pipes:r.pipes,queue:r.queue,wet:[...r.wet],
       remaining:r.remaining,elapsed:r.elapsed,base:r.base,assisted:r.assisted,revives:r.revives,
     };
-    persist();
+    const saved=persist();
+    if(result.passed&&saved!==false)campaign.syncFriendProgress();
     state.resultAt=state.reduceMotion?null:now;
     overlay('result');
     if(result.passed&&host.services?.rankingAvailable){

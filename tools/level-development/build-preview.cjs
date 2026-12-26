@@ -36,6 +36,11 @@ function buildPreview({ extraFile, appendFiles = [], outputParent = os.tmpdir() 
       recursive: true, filter: source => !source.endsWith('.~#0'),
     });
   }
+  const manifestFile=path.join(output,'game.json');
+  const manifest=JSON.parse(fs.readFileSync(manifestFile,'utf8'));
+  delete manifest.openDataContext;
+  fs.writeFileSync(manifestFile,JSON.stringify(manifest,null,2)+'\n');
+  fs.appendFileSync(path.join(output,'service.config.js'),'\nmodule.exports.socialEnabled=false;\n');
   // Keep the target CommonJS loader the same as the existing legacy level module.
   fs.writeFileSync(path.join(output, 'shared', 'level-pack.js'),
     '// Internal preview, generated from the current campaign and optional drafts.\nmodule.exports = ' +

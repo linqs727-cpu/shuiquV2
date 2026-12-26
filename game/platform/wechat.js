@@ -1,4 +1,6 @@
 const { createServices } = require('./services');
+const { createSocial,readChallenge } = require('./social');
+const { socialEnabled=true } = require('../service.config');
 
 function createWechat(wx) {
   const screen = wx.createCanvas();
@@ -14,6 +16,11 @@ function createWechat(wx) {
   }
   let audioUnavailable = false;
   function report(scope, error) { console.warn('[V36] ' + scope, error?.message || error?.errMsg || error || ''); }
+  function launchChallenge(){
+    if(!socialEnabled)return null;
+    try{return readChallenge((wx.getEnterOptionsSync?.()||wx.getLaunchOptionsSync?.())?.query);}
+    catch(error){return null;}
+  }
   function viewport() {
     const info = typeof wx.getWindowInfo === 'function' ? wx.getWindowInfo() : wx.getSystemInfoSync();
     const width=info.windowWidth, height=info.windowHeight, safe=info.safeArea;
@@ -102,7 +109,11 @@ function createWechat(wx) {
     });
     wx.onTouchCancel(()=>{active.clear();handlers.cancel();});
     wx.onHide(()=>{active.clear();handlers.visibility(true);});
-    wx.onShow(()=>handlers.visibility(false));
+    wx.onShow(options=>{
+      const challenge=socialEnabled&&readChallenge(options?.query);
+      if(challenge)handlers.challenge?.(challenge);
+      handlers.visibility(false);
+    });
     if(typeof wx.onAudioInterruptionBegin==='function')wx.onAudioInterruptionBegin(()=>handlers.audioInterruption?.(true));
     if(typeof wx.onAudioInterruptionEnd==='function')wx.onAudioInterruptionEnd(()=>handlers.audioInterruption?.(false));
     if(typeof wx.onWheel==='function')wx.onWheel(({x,y,deltaY})=>handlers.wheel?.(x,y,deltaY));
@@ -110,7 +121,8 @@ function createWechat(wx) {
       active.clear();handlers.cancel();handlers.resize();
     });
   }
-  return {screen, now, wallNow:Date.now, services:createServices(wx,undefined,report), random: Math.random, viewport, createCanvas, loadImage, readBinary, createAudioContext,
+  const services={...createServices(wx,undefined,report),social:socialEnabled?createSocial(wx,report):undefined};
+  return {screen, now, wallNow:Date.now, services, launchChallenge, random: Math.random, viewport, createCanvas, loadImage, readBinary, createAudioContext,
     load, save, requestFrame, events, report, loadSubpackage, menuButton, reducedMotion:false};
 }
 

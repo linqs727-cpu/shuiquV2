@@ -211,7 +211,7 @@ async function main() {
       await page.setViewportSize({width:390,height:844});
       await load(5);
       const hits = await getHits();
-      assert.ok(hits.shop&&hits.bag&&!hits.rank);
+      assert.ok(hits.shop&&hits.bag&&hits.rank);
       await tap('continue');await sees('shop');
       await tap('shop-continue');await sees('prepare');
       await tap('prep-start');await sees('lesson');await tap('lesson');await sees('');
@@ -235,16 +235,20 @@ async function main() {
       await checkPreview(320,49);
       await load(0);
       const fresh = await getHits();
-      assert.ok(fresh.levels&&!fresh.shop&&!fresh.bag&&!fresh.rank&&!fresh['daily-chest']);
+      assert.ok(fresh.levels&&!fresh.shop&&!fresh.bag&&fresh.rank&&!fresh['daily-chest']);
       await checkHomeHeader(0,320,0,0,fresh.settings);
       const lockedLabels = await page.evaluate(() => window.villageLabels);
-      for(const name of ['杂货铺','仓库','排行榜','免费领取']) {
+      for(const name of ['杂货铺','仓库','免费领取']) {
         const label = lockedLabels.find(({value}) => value===name);
         assert.ok(label, name);
         await page.touchscreen.tap(label.x+label.width/2,label.y);
         assert.equal(await page.evaluate(() => v36.state.overlay),'home');
       }
       await page.screenshot({path:path.join(output,'fresh.png')});
+      await tap('rank');
+      await sees('rank');
+      await tap('close');
+      await sees('home');
       await tap('continue');
       await sees('intro');
     }

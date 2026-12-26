@@ -1,7 +1,7 @@
 const {rect,inset,centerX,contains,craft,octagon}=require('./paint');
 const {LEVELS,clamp,landCount,levelTerrain}=require('../shared/rules');
 const {ROLES,ROLE_LEVEL,ITEMS,ITEM_UNLOCK,EXPAND_PRICES,allowedRoles,fixedRole,getItem,itemArt,unlockedItem}=require('../shared/catalog');
-const {nextIndex,pendingGifts,rankOpen}=require('../shared/progress');
+const {nextIndex,pendingGifts}=require('../shared/progress');
 const {levelTip,levelChallenge}=require('../shared/level-copy');
 const {todayKey}=require('../scenes/campaign');
 
@@ -281,13 +281,45 @@ function drawLobby(p,state,ui,viewport){
     }
     if(!levelOffsets.size)prose('已解锁的关卡都拿到三星了。',13,25,750);
     footer=[[state.home?'回到村庄':'返回结算','close',{icon:4,size:13}],
-      ['排行榜','rank',{icon:7,size:13,disabled:!rankOpen(profile)}]];
+      ['排行榜','rank',{icon:7,size:13}]];
   }else if(type==='rank'){
+    if(campaign.friendRankingAvailable){
+      const friends=state.rankScope==='friends';
+      buttons([['微信好友','rank-scope',{size:13,kind:friends?'green':'wood',detail:'friends'}],
+        ['我的成绩','rank-scope',{size:13,kind:friends?'wood':'green',detail:'local'}]],39);
+      gap(9);
+    }
+    if(state.rankScope==='friends')drawFriendRanking();
+    else drawLocalRanking();
+  }
+  function drawFriendRanking(){
+    const status=state.friendStatus, ready=status==='ready';
+    if(ready){
+      const height=Math.max(135,Math.min(318,capped-222));
+      add(height,(x,top)=>{
+        const box=rect(x,top,bodyWidth,height);
+        frame(box,'#bba16c','#f5e6be');
+        ink('正在加载好友榜，可点刷新重试',centerX(box),top+height/2,12,NOTE,600,'center');
+        campaign.drawFriends(ctx,inset(box,1),viewport.ratio);
+      });
+      gap(8);
+      buttons([['上一页','friend-page',{size:12,detail:-1}],['下一页','friend-page',{size:12,detail:1}]],31);
+      gap(8);
+      prose('先比累计星数，同星再比通关数、累计最高积分。',11,17,400,NOTE);
+    }else{
+      const message=status==='loading'?'正在打开好友榜…':
+        status==='privacy'?'好友榜需要微信隐私授权。你仍可查看我的成绩。':'暂时读不到好友榜，你可以刷新或查看我的成绩。';
+      prose(message,12,20,500,NOTE);
+    }
+    gap(12);
+    buttons([['返回','close',{icon:11,size:13}],['刷新','friend-refresh',{kind:'green',size:13,disabled:status==='loading'}]],39);
+  }
+  function drawLocalRanking(){
     const progress=state.rankTab!=='single',index=state.rankLevel||1,remote=state.rankRows||[];
     const standard=profile.bestByLevel[index]?.standard;
-    const local=progress?campaign.progressRank():standard?{...standard,name:'我',me:true}:null;
+    const local=progress?(profile.rewards.length?campaign.progressRank():null):standard?{...standard,name:'我',me:true}:null;
     const rows=remote.length?[...remote]:local?[local]:[];
-    if(!progress&&!rows.some(r=>r.me)&&!standard)rows.push(null);
+    if(!rows.length||!progress&&!rows.some(r=>r.me)&&!standard)rows.push(null);
     prose(state.rankStatus==='联网排行榜'?'这里显示你通关后留下的成绩。':state.rankStatus||'目前只显示这台设备上的成绩',11,18.15,400,NOTE);
     gap(8);buttons([['闯关排行','rank-tab',{size:12,icon:7,kind:progress?'green':'wood',detail:'progress'}],
       ['单关挑战','rank-tab',{size:12,icon:28,kind:progress?'wood':'green',detail:'single'}]],41,5);
@@ -386,11 +418,11 @@ function drawLobby(p,state,ui,viewport){
       rule(x,top+85,w,'#b79a67');
     }
     if(shop){
-      const nav=rankOpen(profile),navGap=viewport.width<=350?4:6,homeW=viewport.width<=350?58:66;
-      const rankW=nav?76:0,top=b.y+headH,purse=w-homeW-navGap-(nav?rankW+navGap:0);
+      const navGap=viewport.width<=350?4:6,homeW=viewport.width<=350?58:66;
+      const rankW=76,top=b.y+headH,purse=w-homeW-rankW-2*navGap;
       coins(rect(x,top,purse,42),'金币',viewport.width<=350?15:17);
       button(rect(x+purse+navGap,top,homeW,42),'村庄','home',{icon:4,size:viewport.width<=350?11:12,iconSize:15});
-      if(nav)button(rect(x+w-rankW,top,rankW,42),'排行榜','rank',{icon:7,size:12,iconSize:15,kind:'gold'});
+      button(rect(x+w-rankW,top,rankW,42),'排行榜','rank',{icon:7,size:12,iconSize:15,kind:'gold'});
       rule(x,top+49,w,'#b79a67');
     }
     const top=b.y+b.h-padding-53;

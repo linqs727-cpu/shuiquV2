@@ -37,7 +37,6 @@ function loadProgress(host) {
 }
 function saveProgress(host,profile){return host.save(STORAGE,profile);}
 function shopOpen(p){return p.rewards.includes(5);}
-function rankOpen(p){return p.rewards.includes(12);}
 function chestStatus(p,wall){
   if(!shopOpen(p))return 'locked';
   return p.chestDay>=dayInChina(wall)?'claimed':'ready';
@@ -101,10 +100,10 @@ function recordBest(p,r,result){
     standard:improves?standard:old.standard};
   if(id===1){p.stars=p.bestByLevel[1].stars;p.best=p.bestByLevel[1].score;}
 }
-function progressRank(p){
-  const results=Object.values(p.bestByLevel);
+function progressRank(p,clearedOnly=false){
+  const results=clearedOnly?p.rewards.map(id=>p.bestByLevel[id]).filter(Boolean):Object.values(p.bestByLevel);
   return {name:'我',clear:p.rewards.length,stars:results.reduce((n,r)=>n+r.stars,0),
     score:results.reduce((n,r)=>n+r.score,0),me:true};
 }
-module.exports={loadProgress,saveProgress,shopOpen,rankOpen,nextIndex,pendingGifts,claimGifts,buy,expand,replacementNeed,
+module.exports={loadProgress,saveProgress,shopOpen,nextIndex,pendingGifts,claimGifts,buy,expand,replacementNeed,
   rewardPlan,awardPlan,daily,recordBest,progressRank,chestStatus,claimChest,DAILY_CHEST_GOLD};

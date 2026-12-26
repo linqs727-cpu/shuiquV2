@@ -1,5 +1,6 @@
 {
   "deviceOrientation": "portrait",
+  "openDataContext": "open-data",
   "subpackages": [
     { "name": "v39-opening", "root": "assets/opening" }
   ]

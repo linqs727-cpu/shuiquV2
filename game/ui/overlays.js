@@ -168,8 +168,9 @@ function overlays(p, art, m, viewport, state, ui, now) {
     const pad=18, cw=b.w-pad*2, cx=centerX(b);
     const y=heading(b,a.passed?'过关啦':'这次没过关',{close:'home',home:true,pad,top:16});
     const footer=rect(b.x+pad,b.y+b.h-60,cw,43);
+    const share=a.passed&&state.campaign.shareAvailable?rect(footer.x,footer.y-40,footer.w,32):null;
     const by=y+(compact?2:5);
-    const body=rect(footer.x,by,footer.w,footer.y-by-10);
+    const body=rect(footer.x,by,footer.w,(share||footer).y-by-10);
     const elapsed=state.resultAt==null?Infinity:now-state.resultAt;
     const starSmall=compact?45:58,starBig=compact?57:73,starH=compact?63:93;
     const challengeText=r.assisted?'这次不用做挑战':levelChallenge(r.level);
@@ -307,6 +308,7 @@ function overlays(p, art, m, viewport, state, ui, now) {
     details.forEach((line,i)=>text(line,body.x+3,py+46+i*18,12,'#597646',{weight:750}));
     ctx.restore();
     rule(footer.x,footer.y-10,footer.w,'#b79a62',true);
+    if(share)button(share,'share-challenge',state.shareFailed?'分享暂不可用 · 重试':'邀请好友挑战','wood');
     const bw=(footer.w-8)/2;
     button(rect(footer.x,footer.y,bw,footer.h),'retry','重试本关','wood',12);
     const supply=state.campaign.supplyEligible();
