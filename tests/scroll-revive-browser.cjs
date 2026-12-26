@@ -45,6 +45,13 @@ async function main(){
       assert.deepEqual(actual,expected,label);report.checks.push({label,actual});
     };
     const metrics=()=>read(()=>({position:v36.state.modalScroll,limit:v36.ui.scrollLimit,rail:v36.ui.scrollRail}));
+    async function resize(width,height,top,bottom){
+      await page.setViewportSize({width,height});
+      await page.evaluate(({top,bottom})=>{testInsets={top,bottom};hostSignal('resize');},{top,bottom});
+    }
+    function inSafeArea(box,top,bottom,height){
+      return !!box&&box.y>=top&&box.y+box.h<=height-bottom;
+    }
     async function wheel(x,y,dy){
       await page.mouse.move(x,y);
       await page.mouse.wheel(0,dy);
@@ -117,6 +124,13 @@ async function main(){
     await tap('cell',cell);
     await tap('flow');await tap('flow');await see('revive');
     const levelBefore=await read(()=>{const r=v36.state.round;return {remaining:r.remaining,base:r.base,pipes:r.pipes};});
+    const phones=[[393,852,59,34],[375,667,20,0],[320,568,20,0]];
+    for(const [width,height,top,bottom] of phones){
+      await resize(width,height,top,bottom);
+      const revive=await hit('revive-ad'),skip=await hit('revive-skip');
+      check(width+' 救援弹窗按钮在同一行且位于安全区内',
+        inSafeArea(revive,top,bottom,height)&&inSafeArea(skip,top,bottom,height)&&revive.y===skip.y,true);
+    }
     await page.screenshot({path:path.join(output,'第06关-救援入口.png')});
     await tap('revive-ad');await see('ad');
     await page.waitForFunction(()=>window.previewDialog?.title==='模拟激励视频');
@@ -130,17 +144,26 @@ async function main(){
     check('广告完整结束后保留布局、补时并给两次维修',
       await read(()=>{const r=v36.state.round;return [r.revives,r.remaining,r.pipes,r.repair.left];}),
       [1,levelBefore.remaining+Math.round(levelBefore.base*.5),levelBefore.pipes,2]);
-    await page.screenshot({path:path.join(output,'第06关-复活后维修.png')});
     const remaining=await read(()=>v36.state.round.remaining);
     await page.waitForTimeout(320);
     check('应急维修暂停倒计时',await read(()=>v36.state.round.remaining),remaining);
     const mask=MASKS.find(mask=>mask!==levelBefore.pipes[cell].mask);
+    await resize(...phones[0]);
     await tap('cell',cell);
-    const repairButton=await hit('repair-mask',mask);
-    if(repairButton.y+repairButton.h>844){
-      await fallbackSwipe([26,771],[26,617]);
+    await tap('repair-mask',mask);
+    for(const [width,height,top,bottom] of phones){
+      await resize(width,height,top,bottom);
+      const confirm=await hit('repair-confirm'),finish=await hit('repair-finish');
+      check(width+' 维修按钮位于安全区内',
+        inSafeArea(confirm,top,bottom,height)&&inSafeArea(finish,top,bottom,height),true);
+      check(width+' 维修区保留所有可选渠件并拦住被遮住的地图触点',await read(()=>v36.ui.hits.every(h=>
+        h.action==='repair-mask'?h.b.y>=v36.m.tray.y&&h.b.y+h.b.h<=v36.m.stage.h-v36.m.safeBottom:
+          h.action!=='cell'||h.b.y+h.b.h<=v36.m.tray.y+.01)),true);
+      await fallbackSwipe([26,250],[26,125]);
+      check(width+' 滚动地图时两个维修按钮保持固定',[await hit('repair-confirm'),await hit('repair-finish')],[confirm,finish]);
     }
-    await tap('repair-mask',mask);await tap('repair-confirm');
+    await page.screenshot({path:path.join(output,'第06关-复活后维修.png')});
+    await tap('repair-confirm');
     check('确认一次维修后剩一次并换成指定水渠',
       await page.evaluate(cell=>[v36.state.round.pipes[cell].mask,v36.state.round.repair.left],cell),[mask,1]);
     await tap('repair-finish');await page.waitForFunction(value=>v36.state.round.remaining<value,remaining);

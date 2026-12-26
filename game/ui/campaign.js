@@ -15,7 +15,7 @@ function drawCampaign(p,art,state,view,ui,{panel,heading,button,scroll}){
   const {ctx,fill,shape,text,image,gradient,paragraph,plate}=p;
   const profile=state.profile,r=state.round,notice=state.notice;
   const available=kind=>view.adAvailable(kind);
-  const h={challenge:245,preview:660,revive:available('rewarded')?474:390,
+  const h={challenge:245,preview:660,revive:available('rewarded')?365:330,
     supply:420,'free-supply':390,'daily-chest':306,reward:430,ad:190}[type];
   const b=panel(h), y=heading(b,title,{close:type==='ad'?null:'close'});
   const x=b.x+16,w=b.w-32,bottom=b.y+b.h-16;
@@ -102,22 +102,23 @@ function drawCampaign(p,art,state,view,ui,{panel,heading,button,scroll}){
   }
   if(type==='revive'){
     const withAd=available('rewarded'),can=view.reviveEligible();
-    scrolling(y+3,214,top=>{
+    const actionY=bottom-44;
+    scrolling(y+3,withAd&&notice?217:195,top=>{
       image(ROLES[r.role].id,rect(x+4,top+2,46,58));
       text(Math.round(r.result.rate*100)+'% 的田浇到了',x+59,top+20,23,'#507046',{weight:900});
       text('浇到 60% 就能过关',x+59,top+45,11,'#8c704c',{weight:750});
       fill(row(top+66,9),'#a88651');fill(rect(x+1,top+67,(w-2)*r.result.rate,7),'#7c9b57');
       const benefit=row(top+83,83);tile(benefit,true);
       text('复活后可以',x+9,top+96,14,'#587041',{weight:900});
-      paragraph('免费换两段水渠，加 '+reviveSeconds(r)+' 秒。已铺水渠、材料和道具都还在，最多拿两星。',
+      paragraph('加 '+reviveSeconds(r)+' 秒，可免费换两段水渠。水渠、材料和道具保留，最多拿两星。',
         rect(x+9,top+111,w-18,0),12,'#5b4a31',18,750);
       const remaining=REVIVES_PER_ROUND-r.revives;
       copy(withAd?'本局已复活 '+r.revives+' / '+REVIVES_PER_ROUND+' 次 · 今日 '+view.dailyStatus().revive+' / 4 次':
         '这局还能免费复活 '+remaining+' / '+REVIVES_PER_ROUND+' 次',top+173,{size:11});
       if(withAd&&notice)copy(notice,top+192,{size:11});
-    },bottom-90);
-    button(row(bottom-82,37),withAd?'revive-ad':'revive-free',withAd?'看广告复活':'免费复活','green',null,!can);
-    button(row(bottom-39,37),'revive-skip','直接看结果','wood');return;
+    },actionY-8);
+    button(split(actionY,0,2,44),withAd?'revive-ad':'revive-free',withAd?'看广告复活':'免费复活','green',null,!can);
+    button(split(actionY,1,2,44),'revive-skip','直接看结果','wood');return;
   }
   if(type==='daily-chest'){
     const ready=view.dailyChestStatus()==='ready';

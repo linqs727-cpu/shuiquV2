@@ -9,7 +9,7 @@ function metrics(viewport,scroll=0,round=null) {
   const w=Math.min(width,486), x=(width-w)/2;
   const compact=width<=360;
   const hud=76+safeTop+(round&&bagOpen(round.level)?76:0),talk=compact?105:101;
-  const dock=(round?.repair?216:81)+safeBottom;
+  const repair=!!round?.repair,dock=(repair?201:81)+safeBottom;
   const vertical=round&&sourceEntries(round.level).some(s=>s.side==='N'||s.side==='S');
   const min=vertical?302:round?.level.zones?300:264;
   const logical=Math.max(min,width<=520?clamp(Math.floor((height-hud-talk-dock)*260/w),264,450):264);
@@ -17,7 +17,7 @@ function metrics(viewport,scroll=0,round=null) {
   const stage=rect(0,0,width,height);
   return { x,w,hud,talk,dock,compact,logical,stage,safeTop,safeBottom,ratio,
     total:hud+base+talk+dock, scene:rect(x,hud-scroll,w,base),
-    dialogue:rect(x,hud+base-scroll,w,talk), tray:rect(x,hud+base+talk-scroll,w,dock),
+    dialogue:rect(x,hud+base-scroll,w,talk), tray:rect(x,repair?height-dock:hud+base+talk-scroll,w,dock),
     header:rect(x,-scroll,w,hud),
   };
 }
@@ -35,6 +35,11 @@ function ease(t,x1,y1,x2,y2) {
 function drawGame(p,art,m,state,ui,now) {
   const {ctx,fill,image,text,plate,portrait,shape,gradient,rule,paragraph,wrap}=p;
   const r=state.round, {header,scene,dialogue,tray,compact}=m;
+  if(r.repair){
+    // Keep the board scrollable above the repair controls, including its touch targets.
+    ui.hitClip=rect(m.x,0,m.w,tray.y);
+    ctx.save();ctx.beginPath();ctx.rect(m.x,0,m.w,tray.y);ctx.clip();
+  }
   const {board,geometry:g,ambient}=art.field(state,m.logical,now,Math.round(scene.w*m.ratio));
   const scale=scene.w/g.W;
   const cellBox=k=>{
@@ -197,6 +202,7 @@ function drawGame(p,art,m,state,ui,now) {
   paragraph(state.speech,rect(speech.x+pad,speech.y+(speech.h-lines.length*line)/2+(1-pop)*2,speech.w-pad*2,0),
     font,'#513b28',line,weight);ctx.restore();
 
+  if(r.repair){ctx.restore();ui.hitClip=null;}
   fill(tray,gradient(tray,['#b89160','#a57b4b']));
   fill(rect(tray.x,tray.y,tray.w,2),'#dfbc7d');
   for(let t=15;t<tray.h;t+=15)rule(tray.x,tray.y+t,tray.w,'#79563425');
@@ -212,9 +218,10 @@ function drawGame(p,art,m,state,ui,now) {
       if(enabled)ui.hit('repair-mask',box,mask);
     }
     const wButton=(tray.w-3*pad)/2;
-    const b1=rect(tray.x+pad,tray.y+145,wButton,42),b2=rect(tray.x+2*pad+wButton,b1.y,wButton,42);
-    plate(b1,'确认替换',{kind:'green',disabled:!repair.mask});if(repair.mask)ui.hit('repair-confirm',b1);
-    plate(b2,'完成维修',{kind:'wood'});ui.hit('repair-finish',b2);
+    const b1=rect(tray.x+pad,tray.y+141,wButton,44),b2=rect(tray.x+2*pad+wButton,b1.y,wButton,44);
+    plate(b1,'确认替换',{kind:'green',disabled:!repair.mask,pressed:ui.pressed==='repair-confirm'});
+    if(repair.mask)ui.hit('repair-confirm',b1);
+    plate(b2,'完成维修',{kind:'wood',pressed:ui.pressed==='repair-finish'});ui.hit('repair-finish',b2);
     return;
   }
   const buttonW=m.w<=350?59:69, flowW=buttonW+1;

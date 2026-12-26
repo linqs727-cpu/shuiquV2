@@ -163,28 +163,34 @@ function overlays(p, art, m, viewport, state, ui, now) {
   }
   if(result) {
     const r=state.round,a=r.result;
-    const height=a.passed?722:603;
-    const b=panel(compact?height-48:height);
-    const pad=18, cw=b.w-pad*2, cx=centerX(b);
-    const y=heading(b,a.passed?'过关啦':'这次没过关',{close:'home',home:true,pad,top:16});
-    const footer=rect(b.x+pad,b.y+b.h-60,cw,43);
-    const share=a.passed&&state.campaign.shareAvailable?rect(footer.x,footer.y-40,footer.w,32):null;
-    const by=y+(compact?2:5);
-    const body=rect(footer.x,by,footer.w,(share||footer).y-by-10);
-    const elapsed=state.resultAt==null?Infinity:now-state.resultAt;
-    const starSmall=compact?45:58,starBig=compact?57:73,starH=compact?63:93;
+    const pad=18,cw=modalWidth-pad*2;
+    const starSmall=compact?43:54,starBig=compact?55:68,starH=compact?61:75;
     const challengeText=r.assisted?'这次不用做挑战':levelChallenge(r.level);
-    const colWidth=(cw-18)/2, firstCol=body.x+11, secondCol=firstCol+colWidth;
+    const colWidth=(cw-18)/2;
     const challengeLines=wrap(challengeText,colWidth-34,12,800,true);
-    const checkHeight=a.passed?74+Math.max(1,challengeLines.length)*15:49;
+    const checkHeight=a.passed?53+Math.max(1,challengeLines.length)*15:46;
     const quoteLines=a.quote?wrap(a.quote[1],cw-(compact?70:81),12,650,true):[];
-    const quoteH=a.quote?Math.max(compact?49:54,28+quoteLines.length*15):0;
-    const clearedAll=a.passed&&r.index===LEVELS.length-1;
-    const details=[r.revives?'复活了 '+r.revives+' 次 · 这局最多两星':'',
-      (a.bonusConnected||a.sim?.bonusConnected)?'接上加分水池 +80 分':''].filter(Boolean);
-    const detailLines=details.length+(clearedAll?1:0);
-    const readingH=compact?107:122;
-    const natural=starH+readingH+41+checkHeight+10+62+30+(quoteH?quoteH+8:0)+34+detailLines*18+4;
+    const quoteH=a.quote?Math.max(42,25+quoteLines.length*15):0;
+    const details=[
+      r.revives?'复活 '+r.revives+' 次':'',
+      (a.bonusConnected||a.sim?.bonusConnected)?'加分水池 +80 分':'',
+      !a.passed&&a.usedCount>0?'用过的道具已放回背包':'',
+      a.passed&&r.index===LEVELS.length-1?'全部 '+LEVELS.length+' 关已通关。':'',
+    ].filter(Boolean);
+    const readingH=compact?70:78,scoreH=50,walletH=31,gap=7,detailStep=16;
+    const natural=starH+readingH+checkHeight+gap+scoreH+gap+(quoteH?quoteH+gap:0)+walletH+
+      (details.length?4+details.length*detailStep:0);
+    const titleTop=14,titleSize=18,titleH=titleTop+titleSize+17+11;
+    const footerH=44,footerInset=14,shareH=a.passed&&state.campaign.shareAvailable?32:0;
+    const footerSpace=footerH+footerInset+(shareH?shareH+gap:0);
+    const b=panel(titleH+4+natural+8+footerSpace),cx=centerX(b);
+    const y=heading(b,a.passed?'过关啦':'这次没过关',{close:'home',home:true,pad,top:titleTop,size:titleSize});
+    const footer=rect(b.x+pad,b.y+b.h-footerInset-footerH,cw,footerH);
+    const share=shareH?rect(footer.x,footer.y-shareH-gap,footer.w,shareH):null;
+    const by=y+4;
+    const body=rect(footer.x,by,footer.w,Math.max(0,(share||footer).y-by-8));
+    const elapsed=state.resultAt==null?Infinity:now-state.resultAt;
+    const firstCol=body.x+11,secondCol=firstCol+colWidth;
     let py=scroll(body,natural);
     const startX=cx-(2*starSmall+starBig+16)/2;
     for(let i=0,j=startX;i<3;i++){
@@ -232,82 +238,62 @@ function overlays(p, art, m, viewport, state, ui, now) {
     const exactTimeGoal=r.base*.7,timeGoal=Number(exactTimeGoal.toFixed(1));
     const seconds=Math.ceil(r.elapsed),need=Math.ceil(a.total*.6);
     const coverage=a.rate>=.9, quick=r.elapsed<=exactTimeGoal, noRevive=r.revives===0;
-    const missing=[!coverage,!quick,!a.challenge,!noRevive].filter(Boolean).length;
-    let message='还有 '+missing+' 项三星条件没做到';
-    if(!a.passed)message='再浇到 '+Math.max(1,need-a.cnt)+' 格，就能通关';
-    else if(a.stars===3)message=a.cnt===a.total?'全浇到了，拿到三星！':'拿到三星啦！';
-    else if(missing===1){
-      if(!coverage)message='再浇到 '+(Math.ceil(a.total*.9)-a.cnt)+' 格，就能拿到三星';
-      else if(!quick)message='再快 '+Math.ceil(r.elapsed-exactTimeGoal)+' 秒，就能拿到三星';
-      else if(!a.challenge)message='完成本关挑战，就能拿到三星';
-      else message='下次不复活，就能拿到三星';
-    }
     py+=starH;
-    text('这关浇到的田',cx,py+10,13,'#735731',mid);
-    text(count(Math.round(a.rate*100),140)+'%',cx,py+(compact?43:49),compact?43:51,a.passed?green:amber,mid);
-    text('已浇到 '+a.cnt+' / '+a.total+' 格',cx,py+(compact?73:83),13,'#684826',mid);
-    const meter=rect(body.x+22,py+readingH-21,cw-44,9);
+    text(count(Math.round(a.rate*100),140)+'%',cx,py+21,compact?39:45,a.passed?green:amber,mid);
+    text('已浇到 '+a.cnt+' / '+a.total+' 格',cx,py+(compact?45:50),13,'#684826',mid);
+    const meter=rect(body.x+22,py+readingH-17,cw-44,8);
     fill(meter,'#a57d47');fill(inset(meter,1),'#d8ba84');
-    fill(rect(meter.x+1,meter.y+1,(meter.w-2)*a.rate,7),a.passed?'#789d48':'#d58938');
+    fill(rect(meter.x+1,meter.y+1,(meter.w-2)*a.rate,meter.h-2),a.passed?'#789d48':'#d58938');
     py+=readingH;
-    const ribbon=rect(body.x+6,py,cw-12,30);
-    const ends=(w,h)=>[[0,0],[w,0],[w-7,h/2],[w,h],[0,h],[7,h/2]];
-    shape(ribbon,ends,'#bd8b49');shape(inset(ribbon,1),ends,a.stars===3?'#ffe29a':'#f7dba6');
-    text(message,cx,py+15,compact?13:15,a.stars===3?'#765022':amber,mid);
-    py+=41;
     const checks=rect(body.x+2,py,cw-4,checkHeight);
     fill(checks,'#c79d63');fill(inset(checks,1),'#f9eac5');
-    text(a.passed?'三星条件':'通关目标',cx,py+15,14,'#704927',mid);
+    text(a.passed?'三星条件':'通关目标',cx,py+12,13,'#704927',mid);
     function check(x,y,labels,met){
       shape(rect(x,y-8,15,15),(w,h)=>octagon(w,h,3),met?'#577842':'#a75534');
       text(met?'✓':'×',x+7.5,y,11,'#fff5d8',mid);
       labels.forEach((label,i)=>text(label,x+20,y+15*i,12,met?green:amber,{weight:800}));
     }
     if(a.passed){
-      check(firstCol,py+40,['浇到至少 90%'],coverage);
-      check(secondCol,py+40,['用时最多 '+timeGoal+' 秒'],quick);
-      check(firstCol,py+66,challengeLines,a.challenge);
-      check(secondCol,py+66,['没用复活'],noRevive);
+      check(firstCol,py+33,['浇到至少 90%'],coverage);
+      check(secondCol,py+33,['用时最多 '+timeGoal+' 秒'],quick);
+      check(firstCol,py+54,challengeLines,a.challenge);
+      check(secondCol,py+54,['没用复活'],noRevive);
     }else{
-      check(firstCol,py+34,['浇到至少 60%'],false);
-      text('要浇到 '+need+' 格',secondCol,py+34,12,amber,{weight:800});
+      check(firstCol,py+32,['浇到至少 60%'],false);
+      text('还差 '+Math.max(1,need-a.cnt)+' 格',secondCol,py+32,12,amber,{weight:800});
     }
-    py+=checkHeight+10;
-    const score=rect(body.x+2,py,cw-4,62);
-    fill(score,'#f2dfb4');rule(score.x,score.y,score.w,'#c29b60');rule(score.x,score.y+61,score.w,'#c29b60');
+    py+=checkHeight+gap;
+    const score=rect(body.x+2,py,cw-4,scoreH);
+    fill(score,'#f2dfb4');rule(score.x,score.y,score.w,'#c29b60');rule(score.x,score.y+score.h-1,score.w,'#c29b60');
     const shownTime=!Number.isInteger(timeGoal)&&quick&&seconds>timeGoal?r.elapsed.toFixed(1):seconds;
     const values=[shownTime+' 秒',count(a.points,380),'+'+count(a.gold,540)];
     for(const [i,label] of ['本关用时','本关积分','本关金币'].entries()){
       const x=score.x+score.w*(i+.5)/3;
-      if(i)fill(rect(score.x+score.w*i/3,py+11,1,39),'#d2b382');
-      text(label,x,py+15,12,'#805a32',mid);
-      if(i===2)image('coin',rect(x-16-width(values[i],20,850)/2,py+34,14,14));
-      text(values[i],x+(i===2?8:0),py+42,20,i===2?'#9a5e22':'#61442c',mid);
+      if(i)fill(rect(score.x+score.w*i/3,py+8,1,34),'#d2b382');
+      text(label,x,py+11,11,'#805a32',mid);
+      if(i===2)image('coin',rect(x-16-width(values[i],20,850)/2,py+26,14,14));
+      text(values[i],x+(i===2?8:0),py+34,20,i===2?'#9a5e22':'#61442c',mid);
     }
-    py+=62;
-    text(a.firstClear?'第一次过关，金币已收到':a.passed?'这关的金币已经领过了':'用过的道具已放回背包',
-      cx,py+15,12,'#725032',mid);
-    py+=30;
+    py+=scoreH+gap;
     if(a.quote){
       const [npc]=a.quote,nh=quoteH,f=clamp((elapsed-170)/500,0,1);
       ctx.save();ctx.globalAlpha=f;ctx.translate(0,6*(1-f));
       image(npc,rect(body.x+4,py,compact?38:47,nh));
       const bubble=rect(body.x+(compact?48:59),py,cw-(compact?53:64),nh);
       shape(bubble,(w,h)=>octagon(w,h,4),'#b99256');shape(inset(bubble,1),(w,h)=>octagon(w,h,3),'#fff0c9');
-      text(NPC[npc],bubble.x+8,bubble.y+12,11,'#886338',{weight:800});
-      quoteLines.forEach((line,i)=>text(line,bubble.x+8,bubble.y+29+i*15,12,'#584229',{weight:650}));
-      ctx.restore();py+=nh+8;
+      text(NPC[npc],bubble.x+8,bubble.y+10,11,'#886338',{weight:800});
+      quoteLines.forEach((line,i)=>text(line,bubble.x+8,bubble.y+25+i*15,12,'#584229',{weight:650}));
+      ctx.restore();py+=nh+gap;
     }
-    const wallet=rect(body.x+3,py,cw-6,33);
+    const wallet=rect(body.x+3,py,cw-6,walletH);
     fill(wallet,'#354c32');fill(inset(wallet,2),'#4c6842');
-    text('累计金币',wallet.x+9,py+17,13,'#f4e6ba',{weight:900});
+    text('累计金币',wallet.x+9,py+16,13,'#f4e6ba',{weight:900});
     const right=wallet.x+wallet.w-12,gold=String(state.profile.gold);
     image('coin',rect(right-width(gold,20,900)-24,py+7,18,18));
-    text(gold,right,py+17,20,'#fff0c4',{align:'right',weight:900});
-    if(clearedAll)details.push('全部 '+LEVELS.length+' 关已通关。');
-    details.forEach((line,i)=>text(line,body.x+3,py+46+i*18,12,'#597646',{weight:750}));
+    text(gold,right,py+16,20,'#fff0c4',{align:'right',weight:900});
+    details.forEach((line,i)=>text(line,body.x+3,py+walletH+12+i*detailStep,12,'#597646',{weight:750}));
     ctx.restore();
-    rule(footer.x,footer.y-10,footer.w,'#b79a62',true);
+    rule(footer.x,(share||footer).y-5,footer.w,'#b79a62',true);
     if(share)button(share,'share-challenge',state.shareFailed?'分享暂不可用 · 重试':'邀请好友挑战','wood');
     const bw=(footer.w-8)/2;
     button(rect(footer.x,footer.y,bw,footer.h),'retry','重试本关','wood',12);

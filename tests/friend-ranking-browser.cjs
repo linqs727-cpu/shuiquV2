@@ -8,6 +8,15 @@ function socialShim(key){
   const shared=document.createElement('canvas'), ctx=shared.getContext('2d');
   const fills=ctx.fillText.bind(ctx), clear=ctx.clearRect.bind(ctx);
   const state=window.socialTest={allowed:false,prompts:0,reads:0,writes:[],texts:[],shares:[]};
+  let frame,screenText=[];
+  const drawText=CanvasRenderingContext2D.prototype.fillText;
+  CanvasRenderingContext2D.prototype.fillText=function(label,...args){
+    if(this.canvas.parentElement===document.body)screenText.push(String(label));
+    return drawText.call(this,label,...args);
+  };
+  Object.defineProperty(window,'v36',{get:()=>frame,set(next){
+    frame=next;state.screenText=screenText;screenText=[];
+  }});
   const entry=(nickname,clear,stars,score)=>({
     nickname,KVDataList:[{key,value:JSON.stringify({clear,stars,score})}],
   });
@@ -113,23 +122,44 @@ async function main(){
     await tap('flow');await sees('result');
     await page.waitForFunction(()=>socialTest.writes.length===1);
     assert.deepEqual(await read(()=>socialTest.writes.map(({clear,stars})=>({clear,stars}))),[{clear:1,stars:3}]);
+    await read(()=>{testInsets={top:59,bottom:34};hostSignal('resize');});
+    const settlement=await read(()=>({labels:socialTest.screenText,scroll:v36.ui.scrollLimit,
+      buttons:v36.ui.hits.filter(h=>['share-challenge','retry','next'].includes(h.action))}));
+    assert.ok(!settlement.labels.some(text=>/拿到三星|金币已收到/.test(text)));
+    for(const label of ['三星条件','本关用时','本关积分','本关金币','累计金币'])assert.ok(settlement.labels.includes(label),label);
+    assert.ok(settlement.scroll<1,'iPhone 安全区内结算信息无需滚动');
+    assert.equal(settlement.buttons.length,3);
+    for(const {b} of settlement.buttons)assert.ok(b.y>=59&&b.y+b.h<=844-34);
     await tap('share-challenge');
     assert.equal(await read(()=>socialTest.shares[0].query),'challenge=canal-level-v1&level=1&stars=3');
     assert.equal(await read(()=>v36.state.round.revives),0);
+    await read(()=>{testInsets={top:0,bottom:0};hostSignal('resize');});
     await tap('retry');await sees('');
     for(let remaining=2;remaining>0;remaining--){
       await tap('flow');await sees('revive');
       assert.ok(await has('revive-free'));
       assert.equal(await has('share-challenge'),false);
+      if(remaining===2){
+        await page.setViewportSize({width:320,height:568});
+        await read(()=>{testInsets={top:20,bottom:0};hostSignal('resize');});
+        const buttons=await read(()=>v36.ui.hits.filter(h=>['revive-free','revive-skip'].includes(h.action)));
+        assert.equal(buttons.length,2);
+        assert.equal(buttons[0].b.y,buttons[1].b.y);
+        for(const {b} of buttons)assert.ok(b.y>=20&&b.y+b.h<=568);
+      }
       await tap('revive-free');
       if(await read(()=>v36.state.overlay==='lesson'))await tap('lesson');
       await sees('');await tap('repair-finish');
+      if(remaining===2){
+        await page.setViewportSize({width:390,height:844});
+        await read(()=>{testInsets={top:0,bottom:0};hostSignal('resize');});
+      }
     }
     await tap('flow');await sees('result');
     assert.deepEqual(await read(()=>[v36.state.round.revives,v36.state.round.result.passed,socialTest.writes.length]),[2,false,1]);
     assert.equal(await has('share-challenge'),false);
     assert.deepEqual(errors,[]);
-    console.log('PASS 好友榜首访、拒绝授权、本机成绩、排序并列、分页、同步、分享打开、解锁保护和两次免费复活');
+    console.log('PASS 好友榜、分享、紧凑结算、两次免费复活和短屏按钮');
   }finally{await browser.close();}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
