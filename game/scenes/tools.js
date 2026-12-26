@@ -63,7 +63,7 @@ function cellAllowed(r,k){
   return l.phase==='move'?r.mode?.id==='real':!r.mode;
 }
 
-function createTools(state,{ sound, say, now, random, startClock }){
+function createTools(state,{ sound, say, sayAfterPaving, now, random, startClock }){
   function clearMode(r){r.mode=null;r.moveFrom=null;}
   function reject(message=prompt(state.round)){sound.play('invalid');if(message)say(message);}
   function feedback(id,detail={}){
@@ -187,7 +187,7 @@ function createTools(state,{ sound, say, now, random, startClock }){
       state.queueMotion={kind:'return',time:now()};
     }else if(id==='ten'){
       r.pipes[k]={mask:15,source:'skill'};
-      settled(r,ROLES[r.role].use);feedback(id,{k,mask:15});
+      settled(r);sayAfterPaving(ROLES[r.role].use);feedback(id,{k,mask:15});
     }else{
       if(terrain==='rock')delete r.terrain[k];else delete r.pipes[k];
       settled(r,terrain==='rock'?'石块炸开啦！底下这格也算在内，可以铺水渠了。':ROLES[r.role].use);
@@ -199,7 +199,7 @@ function createTools(state,{ sound, say, now, random, startClock }){
     if(!repair)return;
     if(action==='repair-finish'){
       r.repair=null;r.wet=new Set();r.lastTick=now();state.toolFX.length=0;
-      sound.play('select');say('接着铺吧！倒计时继续，这局最多拿两星。');return;
+      sound.play('select');sayAfterPaving('接着铺吧！倒计时继续，这局最多拿两星。');return;
     }
     if(!repair.left)return;
     if(action==='cell'){

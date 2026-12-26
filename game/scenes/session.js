@@ -1,4 +1,4 @@
-const { NAMES, LEVELS, inside, pos, blocked, freshRound, matchedPorts, irrigation } = require('../shared/rules');
+const { NAMES, LEVELS, inside, key, pos, blocked, canPlace, freshRound, matchedPorts, irrigation } = require('../shared/rules');
 const { ROLES } = require('../shared/catalog');
 const { levelTip } = require('../shared/level-copy');
 const { loadProgress,saveProgress,recordBest } = require('../shared/progress');
@@ -45,6 +45,16 @@ function createSession(host) {
     state.speech = speech;
     state.speechAt = host.now();
   }
+  function sayAfterPaving(speech) {
+    const r=state.round;
+    if(r.tutorialStep<2||teaching(r)||!Object.keys(r.pipes).length){say(speech);return;}
+    for(let row=0;row<r.level.n;row++){
+      for(let col=0;col<r.level.n;col++){
+        if(canPlace(r,key(row,col))){say(speech);return;}
+      }
+    }
+    say('水渠都铺好啦，放水看看成果吧！');
+  }
   function overlay(type) {
     const old = state.overlay;
     state.overlay = type;
@@ -86,7 +96,7 @@ function createSession(host) {
     profile.lastIndex=index;profile.lastRole=r.role;
     profile.checkpoint = null;
     persist();
-    say(prompt(r)||(index===0?initialSpeech:r.assisted?'这次少了几块石头，三星也不用做本关挑战。':
+    sayAfterPaving(prompt(r)||(index===0?initialSpeech:r.assisted?'这次少了几块石头，三星也不用做本关挑战。':
       levelTip(r.level)||ROLES[r.role].enter));
     overlay('');
     sound.play('start');
@@ -185,7 +195,7 @@ function createSession(host) {
       if (r.tutorialStep === 1) r.lastTick = now;
       r.tutorialStep = 2;
       const remind=r.index===1&&!r.undoHintShown;r.undoHintShown=true;
-      say('铺好了' + NAMES[mask] + (remind?'。放错了？再点一下刚铺的那段就能收回。':'。接着把下一段对齐吧。'));
+      sayAfterPaving('铺好了' + NAMES[mask] + (remind?'。放错了？再点一下刚铺的那段就能收回。':'。接着把下一段对齐吧。'));
     }
     lessons();
   }
@@ -411,7 +421,7 @@ function createSession(host) {
   restore();
   return { state,tick,dispatch,hidden,attachSound(value){
     sound=value;
-    tools=createTools(state,{sound,say,now:host.now,random:host.random,startClock});
+    tools=createTools(state,{sound,say,sayAfterPaving,now:host.now,random:host.random,startClock});
     campaign=createCampaign(state,host,{start,overlay,goHome,showResult,finalizeFailure,persist,say,sound,lessons});
     state.campaign=campaign;
   }};

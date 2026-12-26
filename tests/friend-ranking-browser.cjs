@@ -115,10 +115,20 @@ async function main(){
     const route=await read(()=>v36.state.round.tutorialRoute);
     await tap('cell',route[0]);await sees('lesson');await tap('lesson');await sees('');
     await tap('cell',route[0]);
-    for(const cell of route){
+    for(const cell of route.slice(0,-1)){
       await tap('cell',cell);
       if(await read(()=>v36.state.overlay==='lesson'))await tap('lesson');
     }
+    const fullBoardCue='水渠都铺好啦，放水看看成果吧！';
+    const hasFullBoardCue=()=>page.evaluate(cue=>socialTest.screenText.join('').includes(cue),fullBoardCue);
+    assert.equal(await hasFullBoardCue(),false);
+    await tap('cell',route.at(-1));
+    assert.equal(await read(()=>v36.state.speech),fullBoardCue);
+    assert.equal(await hasFullBoardCue(),true);
+    await tap('cell',route.at(-1));
+    assert.equal(await hasFullBoardCue(),false);
+    await tap('cell',route.at(-1));
+    assert.equal(await hasFullBoardCue(),true);
     await tap('flow');await sees('result');
     await page.waitForFunction(()=>socialTest.writes.length===1);
     assert.deepEqual(await read(()=>socialTest.writes.map(({clear,stars})=>({clear,stars}))),[{clear:1,stars:3}]);

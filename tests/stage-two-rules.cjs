@@ -90,6 +90,7 @@ function build(h,r,{useRock=false}={}){
   }
 }
 const first=harness({introSeen:true,lessons});
+const fullBoardCue='水渠都铺好啦，放水看看成果吧！';
 for(const [i,l] of legacyLevels.entries()){
   const r=first.level(i),layout=solution(r.level,r.terrain);
   if(l.id===12){
@@ -97,6 +98,7 @@ for(const [i,l] of legacyLevels.entries()){
     assert.equal(r.roleLesson.phase,'done');
     for(const k of layout.order.slice(l.pre+2))first.cell(k);
   }else build(first,r,{useRock:l.id===3});
+  if(l.id===14)check('spring and prelaid pipes allow the board-full cue',first.s.speech,fullBoardCue);
   first.flow();
   assert.equal(first.s.overlay,'result','result '+l.id);
   assert.ok(r.result.passed,'V36 queue clears '+l.id+' ('+r.result.rate+')');
@@ -106,6 +108,14 @@ for(const [i,l] of legacyLevels.entries()){
 }
 check('one profile cleared all twenty levels through ordinary actions',first.s.profile.rewards,cleared(20));
 check('fixed debut roles',report.progression.filter(row=>[8,10,12].includes(row.id)).map(row=>row.role),[1,2,3]);
+
+const skillClear=harness({rewards:cleared(8),lessons});
+const skillRound=skillClear.level(7);
+const skillRoute=solution(skillRound.level,skillRound.terrain).order.slice(skillRound.level.pre);
+for(const cell of skillRoute.slice(0,-1))skillClear.cell(cell);
+assert.notEqual(skillClear.s.speech,fullBoardCue,'one empty field still needs a pipe');
+skillClear.tap('skill');skillClear.cell(skillRoute.at(-1));
+check('a skill pipe can complete the board and show the cue',skillClear.s.speech,fullBoardCue);
 
 async function services(){
 for(const index of [0,5,49]){
